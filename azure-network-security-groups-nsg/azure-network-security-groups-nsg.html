@@ -200,7 +200,7 @@ footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);font-si
 <figcaption>Figure 1. A Standard public IP needs an NSG that allows the traffic. Adding nsg1 with one rule opened SSH.</figcaption>
 </figure>
 
-<div class="note"><p><strong>Two things that are easy to mix up.</strong> The <em>private subnet</em> setting on SUBNET1 (from the <a href="../azure-vnet-private-subnet-lab/azure-vnet-private-subnet-lab.html">VNet post</a>) controls <em>outbound</em> internet access for VMs <em>without</em> a public IP. It has nothing to do with this problem. Inbound SSH was blocked by the Standard public IP's secure-by-default behaviour, and an NSG is what opens it.</p></div>
+<div class="note"><p><strong>Two things that are easy to mix up.</strong> The <em>private subnet</em> setting on SUBNET1 (from the VNet post) controls <em>outbound</em> internet access for VMs <em>without</em> a public IP. It has nothing to do with this problem. Inbound SSH was blocked by the Standard public IP's secure-by-default behaviour, and an NSG is what opens it.</p></div>
 
 <!-- 2 -->
 <h2 id="what">2. What is an NSG?</h2>
