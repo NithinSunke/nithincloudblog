@@ -67,7 +67,7 @@
 </style>
 
 <h1>Renewing the SSL Certificate of an ESXi 8 Host</h1>
-<div class="meta">By Sunke Nithin · August 2, 2024 &nbsp; <span class="tag">Virtualization</span><span class="tag">Vmware</span><span class="tag">Security</span></div>
+<div class="meta">By Sunke Nithin · August 2, 2024 &nbsp; <span class="tag">Virtualization</span><span class="tag">VMware</span><span class="tag">Security</span><span class="tag">Backup</span></div>
 <p class="lead">An ESXi host serves its Host Client and API with the certificate in <code>/etc/vmware/ssl/rui.crt</code> and its key <code>rui.key</code>. In my LAB the certificates come from my own CA, managed in <strong>XCA</strong>. Replacing an expiring certificate takes a few commands.</p>
 <h2><span class="num">1</span>Issue the New Certificate in XCA</h2>
 <ul><li>Create a new key and certificate (or sign a CSR) with your intermediate CA.</li><li>Use the host's FQDN as the common name <strong>and</strong> as a Subject Alternative Name (DNS: <code>vesxi01.scslabs.xyz</code>, plus the IP if you browse by IP). Browsers ignore the CN; without a SAN the certificate isn't trusted.</li><li>Key: RSA 2048 or larger; extended key usage <em>TLS Web Server Authentication</em>.</li><li>Export the certificate as a <strong>PEM chain</strong> (host certificate followed by the intermediate) and the private key as unencrypted PEM.</li></ul>

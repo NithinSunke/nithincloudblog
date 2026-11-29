@@ -67,7 +67,7 @@
 </style>
 
 <h1>Don't Allow Direct Root Login over SSH on Linux</h1>
-<div class="meta">By Sunke Nithin · April 16, 2025 &nbsp; <span class="tag">Linux</span><span class="tag">Linux</span><span class="tag">Security</span></div>
+<div class="meta">By Sunke Nithin · April 16, 2025 &nbsp; <span class="tag">Linux</span><span class="tag">SSH</span><span class="tag">Security</span><span class="tag">Administration</span></div>
 <p class="lead"><code>root</code> exists on every Linux server, so it's the first account attackers try over SSH. Turn off direct root login: people log in with their own accounts and use <code>sudo</code> — that adds a second name an attacker has to guess, and every admin action is traceable to a person.</p>
 <div class="warn">Before changing anything, make sure a normal user can log in <strong>and</strong> use <code>sudo</code>, and keep your current session open until you have tested a new one. Otherwise you can lock yourself out.</div>
 <h2><span class="num">1</span>Become Root and Back Up the Config</h2>
