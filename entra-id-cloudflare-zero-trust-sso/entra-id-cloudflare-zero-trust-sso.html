@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Securing My Homelab with Microsoft Entra ID and Cloudflare Zero Trust</title>
+<meta name="description" content="Step-by-step guide to integrating Microsoft Entra ID with Cloudflare Zero Trust: app registration, admin consent, group-based Access and WARP enrollment policies, with troubleshooting.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Zero Trust · Homelab · Hands-on Lab</span>
+    <h1>Securing My Homelab with Microsoft Entra ID and Cloudflare Zero Trust</h1>
+    <p class="lead">My homelab apps, SSH servers and Proxmox sit behind Cloudflare Tunnel and Zero Trust, with one-time PIN logins. In this post I replace that with Microsoft Entra ID single sign-on, with MFA and group-based access, all on the free Entra tier.</p>
+    <div class="meta">By Nithin Sunke · 29 November 2026 · 12 min read</div>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+<article>
+
+  <nav class="toc" aria-label="Contents">
+    <strong>In this post</strong>
+    <ol>
+      <li><a href="#overview">Overview and prerequisites</a></li>
+      <li><a href="#s1">Register an app in Entra ID</a></li>
+      <li><a href="#s2">Create a client secret</a></li>
+      <li><a href="#s3">API permissions and admin consent</a></li>
+      <li><a href="#s4">Add Entra ID in Cloudflare and test</a></li>
+      <li><a href="#s5">Create the access group</a></li>
+      <li><a href="#s6">Protect an Access application</a></li>
+      <li><a href="#s7">Lock down WARP device enrollment</a></li>
+      <li><a href="#trouble">Troubleshooting</a></li>
+      <li><a href="#best">Hardening tips</a></li>
+    </ol>
+  </nav>
+
+  <h2 id="overview">1. Overview and prerequisites</h2>
+  <p>Entra ID becomes the login method for Cloudflare Access apps and for Cloudflare One Client (WARP) enrollment. Access is granted by membership in one Entra security group, <code>Homelab-Admins</code>, and Entra enforces MFA.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 760 120" role="img" aria-label="Login flow from user to Cloudflare Access to Entra ID and back">
+      <rect class="dg-node" x="10" y="35" width="130" height="50" rx="8"/><text class="dg-t" x="75" y="65" text-anchor="middle">User / WARP</text>
+      <rect class="dg-vnet" x="200" y="35" width="160" height="50" rx="8"/><text class="dg-t" x="280" y="58" text-anchor="middle">Cloudflare Access</text><text class="dg-s" x="280" y="76" text-anchor="middle">checks group policy</text>
+      <rect class="dg-zone" x="420" y="35" width="160" height="50" rx="8"/><text class="dg-t" x="500" y="58" text-anchor="middle">Entra ID</text><text class="dg-s" x="500" y="76" text-anchor="middle">sign-in + MFA</text>
+      <rect class="dg-node" x="630" y="35" width="120" height="50" rx="8"/><text class="dg-t" x="690" y="65" text-anchor="middle">App / tunnel</text>
+      <path class="dg-net" d="M140 60 L200 60"/><path class="dg-net" d="M360 52 L420 52"/><path class="dg-net" d="M420 70 L360 70"/><path class="dg-net" d="M360 60 L360 60"/><path class="dg-net" d="M580 60 L630 60"/>
+      <text class="dg-s" x="390" y="28" text-anchor="middle">redirect</text><text class="dg-s" x="390" y="100" text-anchor="middle">token: email + groups</text>
+    </svg>
+    <figcaption>Access sends the user to Entra; Entra returns a token with the email and group IDs; Access allows only Homelab-Admins members.</figcaption>
+  </figure>
+  <ul>
+    <li>A Cloudflare Zero Trust organization (team domain <code>&lt;team&gt;.cloudflareaccess.com</code>)</li>
+    <li>A Microsoft Entra tenant; Entra ID Free is enough</li>
+    <li>Global Administrator rights in Entra, to grant admin consent</li>
+  </ul>
+
+  <h2 id="s1">2. Register an app in Entra ID</h2>
+  <ol>
+    <li>In the Azure portal, open <strong>App registrations → New registration</strong>.</li>
+    <li>Name: <code>Cloudflare Access</code>. Supported account types: <strong>Single tenant</strong>.</li>
+    <li>Redirect URI: platform <strong>Web</strong>, value <code>https://&lt;team&gt;.cloudflareaccess.com/cdn-cgi/access/callback</code>.</li>
+    <li>Click <strong>Register</strong>, then copy the <strong>Application (client) ID</strong> and <strong>Directory (tenant) ID</strong> from Overview.</li>
+  </ol>
+  <figure class="small"><img loading="lazy" src="images/fig01.png" alt="Register an application form with name Cloudflare Access, single tenant and Web redirect URI"></figure>
+  <figure><img loading="lazy" src="images/fig02.png" alt="App overview showing client ID, object ID and tenant ID (masked)"></figure>
+
+  <h2 id="s2">3. Create a client secret</h2>
+  <p>Go to <strong>Certificates &amp; secrets → New client secret</strong>, choose 730 days (24 months) and click Add. Copy the secret <strong>Value</strong> right away, not the Secret ID: it is shown only once.</p>
+  <figure><img loading="lazy" src="images/fig03.png" alt="Add a client secret panel with description and 730 days expiry"></figure>
+
+  <h2 id="s3">4. API permissions and admin consent</h2>
+  <p>Under <strong>API permissions → Add a permission → Microsoft Graph → Delegated</strong>, add:</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Permission</th><th>Purpose</th><th>Admin consent</th></tr></thead>
+    <tbody>
+      <tr><td>openid, email, profile, offline_access</td><td>Sign-in and basic profile</td><td>No</td></tr>
+      <tr><td>User.Read</td><td>Read the signed-in user</td><td>No</td></tr>
+      <tr><td>Directory.Read.All</td><td>Read directory data</td><td>Yes</td></tr>
+      <tr><td>Group.Read.All</td><td>Read group membership (Support groups)</td><td>Yes</td></tr>
+    </tbody>
+  </table></div>
+  <p>Then click <strong>Grant admin consent for &lt;your directory&gt;</strong>. Every row should show a green tick.</p>
+  <div class="note warn"><strong>This was my fix</strong>Without admin consent, Directory.Read.All and Group.Read.All stay "Not granted" and no group claims reach Cloudflare.</div>
+  <figure><img loading="lazy" src="images/fig04.png" alt="Configured permissions all granted for the directory"></figure>
+
+  <h2 id="s4">5. Add Entra ID in Cloudflare and test</h2>
+  <ol>
+    <li>In Zero Trust, go to <strong>Integrations → Identity providers → Add an identity provider → Microsoft Entra ID</strong>.</li>
+    <li>Paste the Application ID, the secret value and the Directory ID. Leave Azure cloud as Default and turn <strong>Support groups</strong> on. Save.</li>
+    <li>Click <strong>Test</strong> next to Microsoft Entra ID and sign in.</li>
+  </ol>
+  <figure><img loading="lazy" src="images/fig05.png" alt="Identity provider integrations list in Cloudflare Zero Trust"></figure>
+  <figure><img loading="lazy" src="images/fig06.png" alt="Microsoft Entra ID form with application ID, secret, directory ID and Support groups on (IDs masked)"></figure>
+  <p>A good test shows "Your connection works!" with your email, <code>mfa</code> in <code>amr</code>, and a <code>groups</code> list.</p>
+  <figure class="small"><img loading="lazy" src="images/fig07.png" alt="Cloudflare Access test result: connection works, with name, email and group ID masked"></figure>
+
+  <h2 id="s5">6. Create the access group</h2>
+  <p>In Entra, create a <strong>Security</strong> group named <code>Homelab-Admins</code> with <strong>Assigned</strong> membership, copy its <strong>Object ID</strong>, and add your users under <strong>Members</strong>.</p>
+  <div class="note warn"><strong>Owners are not members</strong>Cloudflare only sees members in the groups claim. A user who is only an owner is denied by group policies.</div>
+  <figure><img loading="lazy" src="images/fig08.png" alt="All groups list showing Homelab-Admins security group (Object ID masked)"></figure>
+  <figure><img loading="lazy" src="images/fig09.png" alt="Add members panel for Homelab-Admins (names masked)"></figure>
+
+  <h2 id="s6">7. Protect an Access application</h2>
+  <p>In <strong>Access controls → Applications → your app → Policies</strong>, create an <strong>Allow</strong> policy with <strong>Include → Azure Groups → &lt;group Object ID&gt;</strong>. On the <strong>Login methods</strong> tab select Microsoft Entra ID, and set the session to 8–24 hours.</p>
+  <div class="note ok"><strong>Harmless error</strong>"Failed to retrieve SCIM groups due to an unexpected error" appears without SCIM provisioning. The pasted Object ID still works, because groups come from the login token.</div>
+  <figure><img loading="lazy" src="images/fig10.png" alt="Create new policy with Include Azure Groups rule (group ID masked)"></figure>
+
+  <h2 id="s7">8. Lock down WARP device enrollment</h2>
+  <p>In <strong>Team &amp; Resources → Devices → Management → Device enrollment permissions</strong>, add the same Azure Groups policy, allow Microsoft Entra ID under Authentication, run <strong>Test policies</strong> and save. Then re-enroll a device: in the client, log out of Zero Trust, log in with your team name and choose Microsoft Entra ID.</p>
+  <figure><img loading="lazy" src="images/fig11.png" alt="Device enrollment policies with the Azure AD policy, policy tester showing users approved, and Entra ID as an allowed identity provider (emails masked)"></figure>
+
+  <h2 id="trouble">9. Troubleshooting</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>No groups in the Test result</td><td>Admin consent missing or Support groups off</td><td>Grant admin consent; turn Support groups on</td></tr>
+      <tr><td>AADSTS50011</td><td>Redirect URI mismatch</td><td>Web redirect URI must equal the callback URL exactly</td></tr>
+      <tr><td>AADSTS7000215</td><td>Secret ID pasted, or secret expired</td><td>Paste the secret Value; rotate if expired</td></tr>
+      <tr><td>AADSTS50020</td><td>Account not in the tenant</td><td>Invite as guest or use a tenant account</td></tr>
+      <tr><td>Test works, app denies</td><td>User is an owner, not a member</td><td>Add the user under Members</td></tr>
+      <tr><td>Only "Global Administrator" in groups</td><td>No group memberships yet</td><td>Add the user to Homelab-Admins</td></tr>
+      <tr><td>New member still denied</td><td>Groups read only at login</td><td>Visit <code>/cdn-cgi/access/logout</code> and sign in again</td></tr>
+      <tr><td>"Failed to retrieve SCIM groups"</td><td>No SCIM provisioning</td><td>Harmless; paste the Object ID</td></tr>
+      <tr><td>Sign-in prompt every few minutes</td><td>15-minute policy session</td><td>Raise to 8–24 hours</td></tr>
+      <tr><td>WARP "Unable to authenticate"</td><td>Enrollment policy or provider missing</td><td>Fix step 8; run Test policies</td></tr>
+      <tr><td>Login breaks after months</td><td>Client secret expired</td><td>Rotate the secret before expiry</td></tr>
+    </tbody>
+  </table></div>
+  <p>Check Cloudflare <strong>Insights &amp; Logs → Logs → Access</strong> for allow/deny reasons, and Entra <strong>Sign-in logs</strong> for AADSTS codes.</p>
+
+  <h2 id="best">10. Hardening tips</h2>
+  <ul>
+    <li>Rotate the client secret before its 24-month expiry.</li>
+    <li>Enforce MFA with Security Defaults (free) or Conditional Access (P1).</li>
+    <li>Keep one break-glass login until Entra login is proven, then remove temporary email policies.</li>
+    <li>Turn on PKCE in the Cloudflare identity provider.</li>
+    <li>Review Entra and Cloudflare Access logs monthly.</li>
+  </ul>
+
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/identity/idp-integration/entra-id/">Microsoft Entra ID integration, Cloudflare docs</a></li>
+    <li><a href="https://learn.microsoft.com/entra/identity-platform/quickstart-register-app">Register an application, Microsoft Learn</a></li>
+    <li><a href="https://learn.microsoft.com/entra/identity/enterprise-apps/grant-admin-consent">Grant tenant-wide admin consent, Microsoft Learn</a></li>
+  </ul>
+
+</article>
+</div>
+</main>
+
+<footer>
+  <p>Written by Nithin Sunke · Homelab Zero Trust series</p>
+</footer>
+
+</body>
+</html>
