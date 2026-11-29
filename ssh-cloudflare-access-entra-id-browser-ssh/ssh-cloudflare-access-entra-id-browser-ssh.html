@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Browser SSH to an OCI Server with Cloudflare Access and Microsoft Entra ID</title>
+<meta name="description" content="Publish SSH through Cloudflare Tunnel, protect it with an Entra ID group policy, use the browser terminal, and fix access-denied and Ubuntu password login issues on OCI.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Zero Trust · Homelab · Hands-on Lab</span>
+    <h1>Browser SSH to an OCI Server with Cloudflare Access and Microsoft Entra ID</h1>
+    <p class="lead">I published SSH on my OCI Mesh node through Cloudflare Tunnel, protected it with an Access app that only lets in members of an Entra ID group, and opened a terminal right in the browser. This post covers the setup, the "account does not have access" error, and why Ubuntu on OCI refused my password.</p>
+    <div class="meta">By Nithin Sunke · 29 November 2026 · 10 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol>
+    <li><a href="#pre">Prerequisites</a></li>
+    <li><a href="#s1">Publish SSH through the tunnel</a></li>
+    <li><a href="#s2">Create the Access application</a></li>
+    <li><a href="#s3">Test the login</a></li>
+    <li><a href="#s4">Fix: "That account does not have access"</a></li>
+    <li><a href="#s5">Fix: Ubuntu password login refused</a></li>
+    <li><a href="#files">File transfers</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+    <li><a href="#best">Hardening</a></li>
+  </ol></nav>
+
+  <h2 id="pre">1. Prerequisites</h2>
+  <ul>
+    <li>Entra ID already set up as a Cloudflare Zero Trust identity provider, with a <code>Homelab-Admins</code> group and an Azure Groups policy (see my <a href="../entra-id-cloudflare-zero-trust-sso/entra-id-cloudflare-zero-trust-sso.html">Entra ID + Cloudflare post</a>).</li>
+    <li>A Cloudflare Tunnel (cloudflared) running on or near the server.</li>
+    <li>Here cloudflared runs on the OCI Mesh node itself. That works, but the Mesh node's device profile needs Split Tunnel exclusions for the Cloudflare Tunnel endpoints, or the tunnel can't stay connected.</li>
+  </ul>
+
+  <h2 id="s1">2. Publish SSH through the tunnel</h2>
+  <ol>
+    <li>Go to <strong>Networks → Tunnels → your tunnel → Published applications → Add</strong>.</li>
+    <li>Subdomain <code>clflrtnl</code>, domain <code>&lt;your-domain&gt;</code>.</li>
+    <li>Service URL <code>ssh://10.0.1.7:22</code>. Because cloudflared runs on the same host, <code>ssh://localhost:22</code> is even simpler: it never touches the security list or the Mesh routing.</li>
+  </ol>
+  <figure><img loading="lazy" src="images/fig01.png" alt="Add published application with subdomain clflrtnl and service URL ssh://10.0.1.7:22"></figure>
+  <div class="note warn"><strong>Protect it straight away</strong>Until an Access app covers this hostname, anyone with cloudflared can reach the SSH port. Create step 3 right after the route.</div>
+
+  <h2 id="s2">3. Create the Access application</h2>
+  <ol>
+    <li><strong>Access controls → Applications → Add an application → Self-hosted and private → Public DNS</strong>.</li>
+    <li>Add the public hostname <code>clflrtnl.&lt;your-domain&gt;</code>.</li>
+    <li>Turn on <strong>Allow access through browser-based RDP, SSH, or VNC sessions</strong> and pick <strong>SSH</strong>. (In the older dashboard this was "Browser rendering".)</li>
+  </ol>
+  <figure><img loading="lazy" src="images/fig02.png" alt="Create new self-hosted application, destinations with the public hostname"></figure>
+  <figure><img loading="lazy" src="images/fig03.png" alt="Browser-based sessions toggle on with SSH selected"></figure>
+  <ol start="4">
+    <li>Under <strong>Access policies</strong>, add the existing <strong>azure policy</strong> (Allow, Include Azure Groups = Homelab-Admins).</li>
+    <li>Under <strong>Authentication → Identity</strong>, choose Microsoft Entra ID. Remove other providers and turn on <strong>instant authentication</strong> if you want users sent straight to Entra.</li>
+  </ol>
+  <figure><img loading="lazy" src="images/fig04.png" alt="Access policies with azure policy and authentication identity providers"></figure>
+  <figure><img loading="lazy" src="images/fig05.png" alt="Authentication section with identity providers"></figure>
+  <ol start="6"><li>Set a session duration (I used 24 hours) and click <strong>Create</strong>.</li></ol>
+  <figure><img loading="lazy" src="images/fig06.png" alt="Preview: all authenticated users via SSH, azure policy, destination hostname, 24 hours"></figure>
+
+  <h2 id="s3">4. Test the login</h2>
+  <p>Open <code>https://clflrtnl.&lt;your-domain&gt;</code> in a private window, pick <strong>Azure AD · Microsoft Entra ID</strong>, sign in and complete MFA. A member of the group gets the SSH login page; anyone else is stopped.</p>
+
+  <h2 id="s4">5. Fix: "That account does not have access"</h2>
+  <p>My first attempts were all blocked.</p>
+  <figure class="small"><img loading="lazy" src="images/fig07.png" alt="Cloudflare Access page: That account does not have access"></figure>
+  <p>The Access logs (<strong>Insights &amp; Logs → Logs → Access</strong>) showed why: I had tried two accounts, and neither could match the policy.</p>
+  <figure><img loading="lazy" src="images/fig08.png" alt="Access authentication logs: six blocked Browser SSH attempts, emails masked"></figure>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Account tried</th><th>Why blocked</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>Personal email via Cloudflare login</td><td>Not an Entra account, so no Azure groups in the token</td><td>Sign in with Entra, or add an Emails include as break-glass</td></tr>
+      <tr><td>Entra account that was only a group <em>owner</em></td><td>Cloudflare sees members only</td><td>Add the user under <strong>Members</strong>, then log out at <code>/cdn-cgi/access/logout</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>After signing in with an Entra account that is a member of Homelab-Admins, Access let me through to the SSH login.</p>
+
+  <h2 id="s5">6. Fix: Ubuntu password login refused</h2>
+  <p>The browser terminal offers <strong>Password</strong> and <strong>Private Key</strong> tabs. OCI Ubuntu images use keys only: the <code>ubuntu</code> user has no password and password SSH is off.</p>
+  <figure class="small"><img loading="lazy" src="images/fig09.png" alt="Browser SSH login with Password and Private Key tabs"></figure>
+  <p><strong>Quickest:</strong> paste the OCI private key (the whole file, BEGIN to END) into the Private Key tab. The Password box there is only for a key passphrase.</p>
+  <p><strong>What I did:</strong> enable password login. Set a password first:</p>
+  <pre><code>sudo passwd ubuntu</code></pre>
+  <figure><img loading="lazy" src="images/fig10.png" alt="Terminal: sudo passwd ubuntu, password updated successfully"></figure>
+  <p>Then the gotcha: OCI images ship <code>/etc/ssh/sshd_config.d/60-cloudimg-settings.conf</code> with <code>PasswordAuthentication no</code>. sshd keeps the <em>first</em> value it reads, so a <code>99-*.conf</code> file saying "yes" is ignored. Name yours so it sorts first:</p>
+  <pre><code>echo "PasswordAuthentication yes" | sudo tee /etc/ssh/sshd_config.d/01-pass.conf
+sudo sshd -t &amp;&amp; sudo systemctl restart ssh
+sudo sshd -T | grep -i passwordauthentication   # should print yes</code></pre>
+  <div class="note ok"><strong>Result</strong>Entra login with MFA, then password login as ubuntu, and a working shell in the browser.</div>
+
+  <h2 id="files">7. File transfers</h2>
+  <p>The browser terminal can't move files. For that, route normal SSH through cloudflared from your laptop:</p>
+  <pre><code># ~/.ssh/config
+Host clflrtnl.&lt;your-domain&gt;
+  ProxyCommand /opt/homebrew/bin/cloudflared access ssh --hostname %h</code></pre>
+  <p>Then <code>scp</code>, <code>rsync</code>, <code>sftp</code> and VS Code Remote-SSH all work, after the same Entra login in your browser.</p>
+
+  <h2 id="trouble">8. Troubleshooting</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td>"That account does not have access"</td><td>Check Access logs; user must be a group member and use Entra login</td></tr>
+      <tr><td>New member still blocked</td><td>Log out at <code>/cdn-cgi/access/logout</code>; groups load at login</td></tr>
+      <tr><td>Browser SSH option missing</td><td>New dashboard: "Allow access through browser-based RDP, SSH, or VNC sessions" on Application details</td></tr>
+      <tr><td>"Private key cannot be empty"</td><td>Paste a key, or switch to the Password tab</td></tr>
+      <tr><td>Password rejected</td><td>Set a password and make sure <code>sshd -T</code> shows <code>passwordauthentication yes</code></td></tr>
+      <tr><td>Tunnel unhealthy on a Mesh node</td><td>Add Split Tunnel exclusions for Cloudflare Tunnel endpoints</td></tr>
+      <tr><td>websocket bad handshake</td><td>Route service type must be SSH and the target reachable from cloudflared</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2 id="best">9. Hardening</h2>
+  <ul>
+    <li>Move to <strong>short-lived certificates</strong>: Cloudflare issues an SSH certificate from your Entra login, so no passwords or keys are needed. Then set <code>PasswordAuthentication no</code> again.</li>
+    <li>Close port 22 to the internet in the OCI security list or NSG; keep the tunnel and Mesh as the only ways in.</li>
+    <li>Keep one break-glass route (OCI console connection, or an Emails rule for your own address).</li>
+  </ul>
+
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/applications/non-http/browser-rendering/">Browser-rendered terminal, Cloudflare docs</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/identity/users/short-lived-certificates/">Short-lived certificates, Cloudflare docs</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-mesh/tips/">Running Mesh and cloudflared on one host, Cloudflare docs</a></li>
+  </ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Zero Trust series</p></footer>
+</body>
+</html>
