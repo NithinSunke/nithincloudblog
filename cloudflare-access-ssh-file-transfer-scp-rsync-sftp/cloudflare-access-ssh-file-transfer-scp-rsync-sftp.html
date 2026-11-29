@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH and File Transfers through Cloudflare Access: scp, rsync and SFTP with Entra ID Login</title>
+<meta name="description" content="Use cloudflared ProxyCommand to SSH and transfer files with scp, rsync, SFTP, VS Code and GUI clients through Cloudflare Access with Entra ID login, plus the WARP private-IP alternative.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Zero Trust · Homelab · Hands-on Lab</span>
+    <h1>SSH and File Transfers through Cloudflare Access: scp, rsync and SFTP with Entra ID Login</h1>
+    <p class="lead">The browser SSH terminal is handy, but it can't move files. In this post I connect from my Mac terminal through Cloudflare Access with cloudflared, sign in with Microsoft Entra ID, and use scp, rsync, SFTP, VS Code and GUI clients. I also cover the WARP alternative that needs no cloudflared at all.</p>
+    <div class="meta">By Nithin Sunke · 29 November 2026 · 8 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol>
+    <li><a href="#why">Why the browser terminal isn't enough</a></li>
+    <li><a href="#s1">Install cloudflared</a></li>
+    <li><a href="#s2">Add the host to ~/.ssh/config</a></li>
+    <li><a href="#s3">First connection and Entra login</a></li>
+    <li><a href="#s4">Copy files: scp, rsync, SFTP</a></li>
+    <li><a href="#s5">VS Code and GUI clients</a></li>
+    <li><a href="#warp">Alternative: WARP and the private IP</a></li>
+    <li><a href="#trouble">Troubleshooting</a></li>
+  </ol></nav>
+
+  <h2 id="why">1. Why the browser terminal isn't enough</h2>
+  <p>In my <a href="../ssh-cloudflare-access-entra-id-browser-ssh/ssh-cloudflare-access-entra-id-browser-ssh.html">previous post</a> I published SSH on an OCI server as <code>clflrtnl.&lt;your-domain&gt;</code> behind an Access app that allows only my Entra ID group. The browser terminal works for commands, but has no upload or download. A normal SSH client can do both, as long as its traffic goes through Cloudflare Access. That's what <code>cloudflared access ssh</code> does.</p>
+  <figure class="diagram">
+    <svg viewBox="0 0 760 110" role="img" aria-label="Mac ssh client through cloudflared to Cloudflare Access, tunnel, then OCI server">
+      <rect class="dg-node" x="10" y="30" width="150" height="50" rx="8"/><text class="dg-t" x="85" y="53" text-anchor="middle">Mac: ssh / scp</text><text class="dg-s" x="85" y="70" text-anchor="middle">ProxyCommand</text>
+      <rect class="dg-vnet" x="210" y="30" width="160" height="50" rx="8"/><text class="dg-t" x="290" y="53" text-anchor="middle">Cloudflare Access</text><text class="dg-s" x="290" y="70" text-anchor="middle">Entra login + policy</text>
+      <rect class="dg-zone" x="420" y="30" width="150" height="50" rx="8"/><text class="dg-t" x="495" y="53" text-anchor="middle">Cloudflare Tunnel</text><text class="dg-s" x="495" y="70" text-anchor="middle">cloudflared on OCI</text>
+      <rect class="dg-node" x="620" y="30" width="130" height="50" rx="8"/><text class="dg-t" x="685" y="53" text-anchor="middle">OCI server</text><text class="dg-s" x="685" y="70" text-anchor="middle">sshd :22</text>
+      <path class="dg-net" d="M160 55 L210 55"/><path class="dg-net" d="M370 55 L420 55"/><path class="dg-net" d="M570 55 L620 55"/>
+    </svg>
+    <figcaption>No inbound port is open: SSH rides the Access-protected tunnel.</figcaption>
+  </figure>
+
+  <h2 id="s1">2. Install cloudflared on the Mac</h2>
+  <pre><code>brew install cloudflared
+cloudflared --version</code></pre>
+  <figure class="small"><img loading="lazy" src="images/fig02.png" alt="cloudflared --version output showing version 2026.11.2"></figure>
+
+  <h2 id="s2">3. Add the host to ~/.ssh/config</h2>
+  <p>An alias keeps every command short. <code>ProxyCommand</code> sends the SSH connection through cloudflared:</p>
+  <pre><code>Host oci-ssh
+  HostName clflrtnl.&lt;your-domain&gt;
+  User ubuntu
+  ProxyCommand /opt/homebrew/bin/cloudflared access ssh --hostname %h
+  # IdentityFile ~/Downloads/ssh-key-xxxx.key   # uncomment to use your OCI key instead of a password</code></pre>
+  <figure><img loading="lazy" src="images/fig01.png" alt="cat ~/.ssh/config showing the oci-ssh host block"></figure>
+  <p>On Intel Macs the path is <code>/usr/local/bin/cloudflared</code>; <code>which cloudflared</code> tells you. If you use a key, run <code>chmod 600</code> on it first.</p>
+
+  <h2 id="s3">4. First connection and Entra login</h2>
+  <pre><code>ssh oci-ssh</code></pre>
+  <p>cloudflared opens a browser for Cloudflare Access. Sign in with Entra ID and MFA; the page then says a token was returned to your machine. Back in the terminal, accept the host key once and enter the ubuntu password (or the key is used).</p>
+  <figure><img loading="lazy" src="images/fig03.png" alt="Terminal: ssh oci-ssh opens Access login URL (token masked), host key accepted, password prompt, Ubuntu welcome"></figure>
+  <figure class="small"><img loading="lazy" src="images/fig04.png" alt="Cloudflare Access success page: a token has been returned to the machine"></figure>
+  <div class="note warn"><strong>Treat that URL as secret</strong>The login URL cloudflared prints contains a one-time token. Don't paste it into chats or screenshots unmasked.</div>
+  <p>The token is cached for the app's session duration (24 hours in my setup), so later commands connect without the browser step.</p>
+
+  <h2 id="s4">5. Copy files: scp, rsync, SFTP</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Task</th><th>Command</th></tr></thead>
+    <tbody>
+      <tr><td>Upload a file</td><td><code>scp ./backup.tar.gz oci-ssh:/home/ubuntu/</code></td></tr>
+      <tr><td>Download a file</td><td><code>scp oci-ssh:/var/log/syslog ./</code></td></tr>
+      <tr><td>Upload a folder</td><td><code>scp -r ./project oci-ssh:/home/ubuntu/</code></td></tr>
+      <tr><td>Sync only changes</td><td><code>rsync -avz --progress ./project/ oci-ssh:/home/ubuntu/project/</code></td></tr>
+      <tr><td>Resume a big copy</td><td><code>rsync -avz --partial --progress big.iso oci-ssh:/home/ubuntu/</code></td></tr>
+      <tr><td>Interactive SFTP</td><td><code>sftp oci-ssh</code> then <code>put</code>, <code>get</code>, <code>ls</code>, <code>exit</code></td></tr>
+    </tbody>
+  </table></div>
+  <p>My first upload, a small file to <code>/tmp</code>, took one password prompt and finished instantly:</p>
+  <figure><img loading="lazy" src="images/fig05.png" alt="scp -pr skills-lock.json oci-ssh:/tmp completing at 100%"></figure>
+  <p>For root-owned folders, upload to your home directory, then move it: <code>ssh oci-ssh "sudo mv ~/app.conf /etc/app/"</code>.</p>
+
+  <h2 id="s5">6. VS Code and GUI clients</h2>
+  <p><strong>VS Code:</strong> install <em>Remote - SSH</em>, run <strong>Remote-SSH: Connect to Host → oci-ssh</strong>. It reads your SSH config, so the ProxyCommand and Entra login just work, and you can drag files into the Explorer.</p>
+  <p><strong>Cyberduck, FileZilla, WinSCP</strong> don't run ProxyCommand. Open a local listener and leave it running:</p>
+  <pre><code>cloudflared access tcp --hostname clflrtnl.&lt;your-domain&gt; --url localhost:2222</code></pre>
+  <p>Then connect the client by SFTP to <code>localhost</code>, port <code>2222</code>, user <code>ubuntu</code>.</p>
+  <p><strong>Windows:</strong> <code>winget install Cloudflare.cloudflared</code>, then use the same config block with <code>ProxyCommand "C:\Program Files (x86)\cloudflared\cloudflared.exe" access ssh --hostname %h</code>.</p>
+
+  <h2 id="warp">7. Alternative: WARP and the private IP</h2>
+  <p>If the laptop runs the Cloudflare One (WARP) client enrolled in the org, and the OCI subnet is routed over the Mesh, plain SSH to the private IP works with no cloudflared:</p>
+  <pre><code>ssh ubuntu@10.0.1.7
+scp ./file.tar.gz ubuntu@10.0.1.7:/home/ubuntu/</code></pre>
+  <p>It needs WARP connected in Traffic mode, a route for <code>10.0.1.0/24</code>, Split Tunnels that don't exclude it (the default Exclude list contains <code>10.0.0.0/8</code>), and the OCI security list allowing port 22 from the Mesh range.</p>
+  <div class="table-scroll"><table>
+    <thead><tr><th></th><th>WARP + private IP</th><th>cloudflared + hostname</th></tr></thead>
+    <tbody>
+      <tr><td>Extra software</td><td>None beyond WARP</td><td>cloudflared</td></tr>
+      <tr><td>Entra check</td><td>At device enrollment</td><td>Per app, every session</td></tr>
+      <tr><td>Who can reach it</td><td>Any enrolled device, unless you add a Gateway or private Access policy</td><td>Only Homelab-Admins members</td></tr>
+    </tbody>
+  </table></div>
+  <p>The public hostname still needs cloudflared; over WARP, use the private IP.</p>
+
+  <h2 id="trouble">8. Troubleshooting</h2>
+  <div class="table-scroll"><table>
+    <thead><tr><th>Symptom</th><th>Fix</th></tr></thead>
+    <tbody>
+      <tr><td><code>Could not resolve hostname oci-ssh</code></td><td>Check the <code>Host oci-ssh</code> block and its indentation</td></tr>
+      <tr><td><code>cloudflared: command not found</code> in ProxyCommand</td><td>Use the full path from <code>which cloudflared</code></td></tr>
+      <tr><td><code>websocket: bad handshake</code></td><td>Access denied you: sign in with an Entra account that is a group member</td></tr>
+      <tr><td>Browser opens every time</td><td>Session expired, or the app's session duration is short</td></tr>
+      <tr><td><code>Permission denied (password)</code></td><td>Check the password and that <code>sshd -T</code> shows <code>passwordauthentication yes</code></td></tr>
+      <tr><td>GUI client can't connect</td><td>Keep the <code>cloudflared access tcp</code> listener running; connect to localhost:2222</td></tr>
+      <tr><td>WARP: connection times out to 10.0.1.7</td><td>Remove <code>10.0.0.0/8</code> from Split Tunnel Exclude; check the route and security list</td></tr>
+    </tbody>
+  </table></div>
+
+  <h2>References</h2>
+  <ul>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/use-cases/ssh/">SSH with Cloudflare Tunnel, Cloudflare docs</a></li>
+    <li><a href="https://developers.cloudflare.com/cloudflare-one/applications/non-http/cloudflared-authentication/arbitrary-tcp/">Arbitrary TCP with cloudflared, Cloudflare docs</a></li>
+    <li><a href="https://code.visualstudio.com/docs/remote/ssh">VS Code Remote - SSH</a></li>
+  </ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Zero Trust series</p></footer>
+</body>
+</html>
