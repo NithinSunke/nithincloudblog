@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zero-Trust Access to OCI and a Homelab from One JumpServer</title>
+<meta name="description" content="Run JumpServer on an OCI VM as a single zero-trust entry point for both OCI private subnets and a Proxmox homelab, using Tailscale subnet routing, NSGs and Cloudflare Access.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">PAM · OCI · Zero Trust</span>
+    <h1>Zero-Trust Access to OCI and a Homelab from One JumpServer</h1>
+    <p class="lead">Part 5 of the PAM series. I move JumpServer to an OCI VM so it is always on, then use it as the only way into both my OCI private subnets and my Proxmox homelab: Cloudflare Access in front, Tailscale back to the house, and firewalls that trust nothing but JumpServer.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 10 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#1-why-move-jumpserver-to-oci">Why move JumpServer to OCI</a></li><li><a href="#2-architecture">Architecture</a></li><li><a href="#3-create-the-jumpserver-vm-on-oci">Create the JumpServer VM on OCI</a></li><li><a href="#4-connect-oci-to-the-homelab-with-tailscale">Connect OCI to the homelab with Tailscale</a></li><li><a href="#5-make-jumpserver-the-only-way-in">Make JumpServer the only way in</a></li><li><a href="#6-onboard-both-environments-in-jumpserver">Onboard both environments in JumpServer</a></li><li><a href="#7-prove-it-works">Prove it works</a></li><li><a href="#8-back-up-and-monitor">Back up and monitor</a></li></ol></nav>
+<h2 id="1-why-move-jumpserver-to-oci">1. Why move JumpServer to OCI</h2>
+<p>A PAM server in the homelab goes down with the homelab: a power cut or a Proxmox upgrade and you can't reach anything. On OCI it is always on, it sits next to the cloud workloads, and the homelab becomes just another network behind it.</p>
+<p>The zero-trust rules I follow:</p>
+<ul>
+<li><strong>No direct admin access to any target.</strong> SSH, RDP and database ports accept connections only from JumpServer.</li>
+<li><strong>Verify identity twice.</strong> Cloudflare Access before the portal, JumpServer password and MFA at the portal.</li>
+<li><strong>No inbound ports.</strong> JumpServer has no public IP; the tunnel and Tailscale both connect outbound.</li>
+<li><strong>Least privilege, recorded.</strong> Access per group and node, with time windows, rotated passwords and recorded sessions.</li>
+</ul>
+<h2 id="2-architecture">2. Architecture</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Component</th>
+<th>Detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Users</td>
+<td>Browser or SSH client</td>
+<td>Cloudflare Access login, then JumpServer MFA</td>
+</tr>
+<tr>
+<td>Entry</td>
+<td>Cloudflare Tunnel</td>
+<td><code>pam.snvcloud.dpdns.org</code> → JumpServer, no public IP</td>
+</tr>
+<tr>
+<td>PAM</td>
+<td>JumpServer on OCI VM</td>
+<td>Private subnet, e.g. 10.0.1.8</td>
+</tr>
+<tr>
+<td>OCI targets</td>
+<td>VMs and DB systems</td>
+<td>Private subnets; NSGs allow admin ports from 10.0.1.8 only</td>
+</tr>
+<tr>
+<td>Home link</td>
+<td>Tailscale</td>
+<td>Subnet router in the homelab advertises 192.168.1.0/24</td>
+</tr>
+<tr>
+<td>Homelab targets</td>
+<td>Proxmox VMs</td>
+<td>ufw allows admin ports from JumpServer's Tailscale IP only</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-create-the-jumpserver-vm-on-oci">3. Create the JumpServer VM on OCI</h2>
+<ol>
+<li><strong>Network:</strong> a VCN with a private subnet (e.g. <code>10.0.1.0/24</code>), a NAT gateway for outbound internet, and a service gateway for Object Storage backups.</li>
+<li><strong>Shape:</strong> an x86 VM.Standard.E4/E5.Flex with 2 OCPU and 16 GB, or the Always Free Ampere A1 (up to 4 OCPU / 24 GB). A1 is ARM: before committing, check that the JumpServer installer pulls arm64 images for your version.</li>
+<li><strong>Image:</strong> Ubuntu 24.04, boot volume 100 GB, no public IP.</li>
+<li>Reach it for setup through the OCI Bastion service or a temporary Cloudflare Tunnel.</li>
+<li>Install JumpServer exactly as in <a href="../install-jumpserver-ce-on-proxmox-vm/install-jumpserver-ce-on-proxmox-vm.html">Install JumpServer CE</a>, with <code>DOMAINS=10.0.1.8,pam.snvcloud.dpdns.org</code>.</li>
+</ol>
+<p>Then publish it with a Cloudflare Tunnel and Access as in <a href="../jumpserver-cloudflare-tunnel-lets-encrypt/jumpserver-cloudflare-tunnel-lets-encrypt.html">part 4</a>.</p>
+<h2 id="4-connect-oci-to-the-homelab-with-tailscale">4. Connect OCI to the homelab with Tailscale</h2>
+<p>Tailscale works behind home NAT with no router port forwarding, which makes it the simplest link.</p>
+<p><strong>On a small homelab VM (the subnet router):</strong></p>
+<pre><code class="language-bash">curl -fsSL https://tailscale.com/install.sh | sh
+echo 'net.ipv4.ip_forward = 1' | sudo tee /etc/sysctl.d/99-tailscale.conf
+sudo sysctl -p /etc/sysctl.d/99-tailscale.conf
+sudo tailscale up --advertise-routes=192.168.1.0/24
+</code></pre>
+<p>Approve the route in the Tailscale admin console (Machines → the router → Edit route settings).</p>
+<p><strong>On the JumpServer VM:</strong></p>
+<pre><code class="language-bash">curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up --accept-routes
+ping 192.168.1.10   # a homelab host
+</code></pre>
+<p><strong>Lock it down with Tailscale ACLs</strong> so only JumpServer can use the home route:</p>
+<pre><code class="language-json">{
+  &quot;tagOwners&quot;: { &quot;tag:pam&quot;: [&quot;autogroup:admin&quot;] },
+  &quot;acls&quot;: [
+    { &quot;action&quot;: &quot;accept&quot;, &quot;src&quot;: [&quot;tag:pam&quot;], &quot;dst&quot;: [&quot;192.168.1.0/24:22,3389,1521,1433&quot;] }
+  ]
+}
+</code></pre>
+<p>Tag the JumpServer node <code>tag:pam</code>. Other devices on your tailnet can no longer reach the homelab's admin ports.</p>
+<p>Alternatives: plain WireGuard (the homelab peer dials out to the OCI VM, which needs UDP 51820 open), or OCI Site-to-Site VPN if you have a static public IP and an IPsec-capable router at home.</p>
+<h2 id="5-make-jumpserver-the-only-way-in">5. Make JumpServer the only way in</h2>
+<p><strong>OCI targets:</strong> create an NSG <code>nsg-admin-from-pam</code> and attach it to every target VNIC:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>Source</th>
+<th>Protocol / port</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Ingress</td>
+<td>10.0.1.8/32</td>
+<td>TCP 22</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>10.0.1.8/32</td>
+<td>TCP 3389</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>10.0.1.8/32</td>
+<td>TCP 1521</td>
+</tr>
+<tr>
+<td>Ingress</td>
+<td>10.0.1.8/32</td>
+<td>TCP 1433</td>
+</tr>
+</tbody>
+</table></div>
+<p>Remove any older rules that allow these ports from <code>0.0.0.0/0</code> or the whole VCN.</p>
+<p><strong>Homelab targets:</strong> traffic from JumpServer arrives through the subnet router, so allow the router's LAN IP (the source after its NAT) and nothing else:</p>
+<pre><code class="language-bash">sudo ufw default deny incoming
+sudo ufw allow from 192.168.1.5 to any port 22 proto tcp   # 192.168.1.5 = subnet router
+sudo ufw enable
+</code></pre>
+<p>On Windows targets, scope the Remote Desktop firewall rule to the same IP. For Oracle, add <code>tcp.validnode_checking = yes</code> and <code>tcp.invited_nodes = (192.168.1.5, 10.0.1.8)</code> in <code>sqlnet.ora</code>.</p>
+<h2 id="6-onboard-both-environments-in-jumpserver">6. Onboard both environments in JumpServer</h2>
+<ol>
+<li>Create nodes <code>/OCI/Linux</code>, <code>/OCI/DB</code>, <code>/Homelab/Linux</code>, <code>/Homelab/Windows</code>.</li>
+<li>Add each target with its private IP (10.0.x.x or 192.168.1.x); JumpServer reaches homelab IPs through Tailscale automatically.</li>
+<li>Vault the privileged accounts and enable <em>Change secret</em> rotation.</li>
+<li>Grant groups access per node, for example <code>dba-team</code> → <code>/OCI/DB</code> and <code>/Homelab/DB</code>, connect only, working hours.</li>
+</ol>
+<h2 id="7-prove-it-works">7. Prove it works</h2>
+<ul>
+<li>From your laptop, <code>ssh opc@&lt;oci-target&gt;</code> and <code>ssh root@192.168.1.10</code> should <strong>time out</strong>.</li>
+<li><code>https://pam.snvcloud.dpdns.org</code> should show the Cloudflare Access login first, then JumpServer.</li>
+<li>Through JumpServer, both an OCI and a homelab asset connect, and both sessions appear under <strong>Audits → Session audit</strong> with a replay.</li>
+<li>A blocked command such as <code>rm -rf /</code> is refused and logged.</li>
+</ul>
+<h2 id="8-back-up-and-monitor">8. Back up and monitor</h2>
+<ul>
+<li>Daily <code>./jmsctl.sh backup_db</code> plus <code>/opt/jumpserver/config</code>, copied to an OCI Object Storage bucket with versioning (through the service gateway).</li>
+<li>Weekly boot volume backup policy on the JumpServer VM.</li>
+<li>JumpServer syslog to OCI Logging or a SIEM, with alerts on failed logins and blocked commands.</li>
+</ul>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://tailscale.com/kb/1019/subnets">Tailscale subnet routers</a></li>
+<li><a href="https://docs.oracle.com/en-us/iaas/Content/Network/Concepts/networksecuritygroups.htm">OCI network security groups</a></li>
+<li><a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/">Cloudflare Tunnel</a></li>
+<li>Previous: <a href="../jumpserver-cloudflare-tunnel-lets-encrypt/jumpserver-cloudflare-tunnel-lets-encrypt.html">Exposing JumpServer with Cloudflare Tunnel and Let's Encrypt</a></li>
+</ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Open-source PAM series, part 5 of 5</p></footer>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exposing JumpServer Securely with Cloudflare Tunnel and Let&#x27;s Encrypt</title>
+<meta name="description" content="Publish JumpServer over HTTPS with Cloudflare Tunnel and Cloudflare Access, no open ports or server certificates, and add a Let&#x27;s Encrypt certificate for LAN access using the certbot Cloudflare DNS plugin.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">PAM · Cloudflare · Zero Trust</span>
+    <h1>Exposing JumpServer Securely with Cloudflare Tunnel and Let&#x27;s Encrypt</h1>
+    <p class="lead">Part 4 of the PAM series. Instead of copying certificates onto the server and opening ports on my router, I publish JumpServer through a Cloudflare Tunnel, protect it with Cloudflare Access, and use a Let&#x27;s Encrypt certificate only for LAN access.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 9 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#1-two-ways-to-get-https">Two ways to get HTTPS</a></li><li><a href="#2-publish-jumpserver-with-a-cloudflare-tunnel">Publish JumpServer with a Cloudflare Tunnel</a></li><li><a href="#3-put-cloudflare-access-in-front">Put Cloudflare Access in front</a></li><li><a href="#4-what-works-through-the-tunnel">What works through the tunnel</a></li><li><a href="#5-lets-encrypt-for-lan-https">Let's Encrypt for LAN HTTPS</a></li><li><a href="#6-troubleshooting">Troubleshooting</a></li></ol></nav>
+<h2 id="1-two-ways-to-get-https">1. Two ways to get HTTPS</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Cloudflare Tunnel</th>
+<th>Let's Encrypt on the server</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Certificate</td>
+<td>Issued and renewed by Cloudflare at its edge</td>
+<td>Issued to pam01, renewed by certbot</td>
+</tr>
+<tr>
+<td>Inbound ports</td>
+<td>None; the tunnel connects outbound</td>
+<td>None with DNS-01 validation</td>
+</tr>
+<tr>
+<td>Reachable from</td>
+<td>Anywhere, through Cloudflare</td>
+<td>Your LAN (or wherever DNS points)</td>
+</tr>
+<tr>
+<td>Extra protection</td>
+<td>Cloudflare Access identity check</td>
+<td>JumpServer login only</td>
+</tr>
+</tbody>
+</table></div>
+<p>I use both: the tunnel for remote access, and a Let's Encrypt certificate so LAN users also get HTTPS.</p>
+<h2 id="2-publish-jumpserver-with-a-cloudflare-tunnel">2. Publish JumpServer with a Cloudflare Tunnel</h2>
+<p>Prerequisite: your domain (here <code>snvcloud.dpdns.org</code>) uses Cloudflare as its DNS.</p>
+<ol>
+<li>In the Cloudflare dashboard, open <strong>Zero Trust → Networks → Tunnels → Create a tunnel</strong>, choose <em>Cloudflared</em>, name it <code>pam01</code>.</li>
+<li>Copy the install command for Debian/Ubuntu and run it on pam01. It installs <code>cloudflared</code> as a service with the tunnel token:</li>
+</ol>
+<pre><code class="language-bash">sudo cloudflared service install &lt;your-tunnel-token&gt;
+systemctl status cloudflared
+</code></pre>
+<ol start="3">
+<li>Add a <strong>public hostname</strong>: subdomain <code>pam</code>, domain <code>snvcloud.dpdns.org</code>, service type <strong>HTTP</strong>, URL <code>localhost:80</code>.</li>
+<li>Tell JumpServer about the new name, otherwise you'll see the "Configuration file has problems" banner:</li>
+</ol>
+<pre><code class="language-bash">vi /opt/jumpserver/config/config.txt
+# DOMAINS=10.0.1.8,pam.snvcloud.dpdns.org
+cd /opt/jumpserver-installer-* &amp;&amp; ./jmsctl.sh restart
+</code></pre>
+<p>Browse to <code>https://pam.snvcloud.dpdns.org</code>. The certificate is Cloudflare's, valid and auto-renewed, and nothing on the server changed.</p>
+<h2 id="3-put-cloudflare-access-in-front">3. Put Cloudflare Access in front</h2>
+<p>A PAM login page should never be open to the whole internet. Add an Access application:</p>
+<ol>
+<li><strong>Zero Trust → Access → Applications → Add an application → Self-hosted.</strong></li>
+<li>Application domain: <code>pam.snvcloud.dpdns.org</code>. Session duration: 8 hours.</li>
+<li>Policy <em>Allow admins</em>: action <strong>Allow</strong>, include <strong>Emails</strong> = your address (or an Entra ID / Google group). Login method: one-time PIN or your identity provider.</li>
+</ol>
+<p>Now a visitor must pass Cloudflare Access first, then JumpServer's password and MFA. That's two independent identity checks before anyone even sees the PAM login.</p>
+<h2 id="4-what-works-through-the-tunnel">4. What works through the tunnel</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Feature</th>
+<th>Through an HTTP tunnel?</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web UI and admin console</td>
+<td>Yes</td>
+<td>Browser</td>
+</tr>
+<tr>
+<td>Web terminal (SSH), RDP and DB web sessions</td>
+<td>Yes</td>
+<td>Browser, over WebSockets</td>
+</tr>
+<tr>
+<td>SSH client to port 2222</td>
+<td>Not directly</td>
+<td>Add an SSH route and use <code>cloudflared access ssh</code>, or use the web terminal</td>
+</tr>
+<tr>
+<td>Desktop DB clients (SQL Developer, SSMS)</td>
+<td>Not directly</td>
+<td>A TCP route with <code>cloudflared access tcp</code>, or connect on the LAN</td>
+</tr>
+<tr>
+<td>Integration application API from app servers</td>
+<td>Blocked by Access</td>
+<td>Use the LAN URL, or an Access service token</td>
+</tr>
+</tbody>
+</table></div>
+<p>For SSH clients, add a second public hostname (<code>pam-ssh</code>, type <strong>SSH</strong>, URL <code>localhost:2222</code>) with its own Access policy, then on your laptop:</p>
+<pre><code># ~/.ssh/config
+Host pam
+  HostName pam-ssh.snvcloud.dpdns.org
+  User nithin
+  ProxyCommand cloudflared access ssh --hostname %h
+</code></pre>
+<p><code>ssh pam</code> opens a browser for the Access login, then JumpServer's asset menu.</p>
+<h2 id="5-lets-encrypt-for-lan-https">5. Let's Encrypt for LAN HTTPS</h2>
+<p>On the LAN, users hit <code>https://pam.snvlab.local</code> or the same public name resolved to 192.168.1.50 by local DNS. Get a free certificate with DNS validation, so no port needs to be open:</p>
+<ol>
+<li>Create a Cloudflare API token with <strong>Zone → DNS → Edit</strong> for your zone only.</li>
+<li>Install certbot with the Cloudflare plugin and save the token:</li>
+</ol>
+<pre><code class="language-bash">sudo apt -y install certbot python3-certbot-dns-cloudflare
+sudo mkdir -p /root/.secrets
+echo 'dns_cloudflare_api_token = &lt;token&gt;' | sudo tee /root/.secrets/cloudflare.ini
+sudo chmod 600 /root/.secrets/cloudflare.ini
+sudo certbot certonly --dns-cloudflare \
+  --dns-cloudflare-credentials /root/.secrets/cloudflare.ini \
+  -d pam.snvcloud.dpdns.org
+</code></pre>
+<ol start="3">
+<li>Copy the certificate into JumpServer's nginx folder and point the config at it:</li>
+</ol>
+<pre><code class="language-bash">cp /etc/letsencrypt/live/pam.snvcloud.dpdns.org/fullchain.pem /opt/jumpserver/config/nginx/cert/pam.pem
+cp /etc/letsencrypt/live/pam.snvcloud.dpdns.org/privkey.pem  /opt/jumpserver/config/nginx/cert/pam.key
+</code></pre>
+<p>In <code>config.txt</code> set <code>HTTPS_PORT=443</code>, <code>SERVER_NAME=pam.snvcloud.dpdns.org</code>, <code>SSL_CERTIFICATE=pam.pem</code>, <code>SSL_CERTIFICATE_KEY=pam.key</code>, then <code>./jmsctl.sh restart</code>.</p>
+<ol start="4">
+<li>Automate renewal with a deploy hook, so the files are copied and JumpServer restarted whenever certbot renews:</li>
+</ol>
+<pre><code class="language-bash">cat &gt; /etc/letsencrypt/renewal-hooks/deploy/jumpserver.sh &lt;&lt;'HOOK'
+#!/bin/sh
+cp /etc/letsencrypt/live/pam.snvcloud.dpdns.org/fullchain.pem /opt/jumpserver/config/nginx/cert/pam.pem
+cp /etc/letsencrypt/live/pam.snvcloud.dpdns.org/privkey.pem  /opt/jumpserver/config/nginx/cert/pam.key
+cd /opt/jumpserver-installer-* &amp;&amp; ./jmsctl.sh restart
+HOOK
+chmod +x /etc/letsencrypt/renewal-hooks/deploy/jumpserver.sh
+certbot renew --dry-run
+</code></pre>
+<p>If you use the Let's Encrypt certificate and HTTPS on the server, you can point the tunnel at <code>https://localhost:443</code> instead; with the default HTTP service, leave it on <code>localhost:80</code>.</p>
+<h2 id="6-troubleshooting">6. Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>"Configuration file has problems" on the tunnel URL</td>
+<td>Add the hostname to <code>DOMAINS=</code> and restart</td>
+</tr>
+<tr>
+<td>Tunnel shows <em>Down</em></td>
+<td><code>systemctl status cloudflared</code>; the VM needs outbound 443 and 7844</td>
+</tr>
+<tr>
+<td>Redirect loop or 502</td>
+<td>Tunnel service URL must match what JumpServer listens on (<code>http://localhost:80</code>)</td>
+</tr>
+<tr>
+<td>Web terminal disconnects</td>
+<td>Check WebSockets are allowed (on by default in Cloudflare)</td>
+</tr>
+<tr>
+<td><code>websocket: bad handshake</code> with <code>cloudflared access ssh</code></td>
+<td>Access denied you: check the policy for the SSH hostname</td>
+</tr>
+<tr>
+<td>certbot DNS error</td>
+<td>Token needs DNS Edit permission on the right zone</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="references">References</h2>
+<ul>
+<li><a href="https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/">Cloudflare Tunnel documentation</a></li>
+<li><a href="https://developers.cloudflare.com/cloudflare-one/applications/configure-apps/self-hosted-apps/">Cloudflare Access self-hosted applications</a></li>
+<li><a href="https://certbot-dns-cloudflare.readthedocs.io/">certbot-dns-cloudflare</a></li>
+</ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Open-source PAM series, part 4 of 5</p></footer>
+</body>
+</html>
