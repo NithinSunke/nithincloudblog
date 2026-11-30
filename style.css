@@ -1211,6 +1211,7 @@ ol.sources a { overflow-wrap: anywhere; }
 .home .post[data-topic="Homelab"]          { --topic: #0f766e; }
 .home .post[data-topic="Windows"]          { --topic: #1565c0; }
 .home .post[data-topic="PostgreSQL"]       { --topic: #31648c; }
+.home .post[data-topic="Security"]         { --topic: #7c2d12; }
 
 /* ---------------- responsive ---------------- */
 
