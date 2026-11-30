@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Home Lab Architecture: Proxmox, OCI and Cloudflare Zero Trust</title>
+<meta name="description" content="A detailed walkthrough of my hybrid lab: Proxmox VE 9 at home, an OCI tenancy with JumpServer as the IAM/PAM gateway, and Cloudflare Zero Trust for DNS, mesh VPN, WARP and tunnels with Entra ID SSO.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+<style>figure.arch img{width:100%;height:auto;border:1px solid var(--line);border-radius:8px}figure.arch figcaption{font-size:14px;color:var(--muted);margin-top:8px}</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Homelab · Proxmox · OCI · Cloudflare · Zero Trust · Architecture</span>
+    <h1>My Home Lab Architecture: Proxmox, OCI and Cloudflare Zero Trust</h1>
+    <p class="lead">How my Proxmox homelab and OCI tenancy work as one private network: Cloudflare Zero Trust for DNS, mesh VPN, WARP and tunnels, JumpServer as the single audited front door, and Entra ID SSO everywhere.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 15 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+<h2 id="introduction">Introduction</h2>
+<p>My lab spans two sites: a Proxmox server at home and an Oracle Cloud Infrastructure (OCI) tenancy called <code>ocilabs</code>. Cloudflare Zero Trust ties them together. It provides DNS, a private mesh between the sites, a VPN for my laptop, and tunnels that publish web apps without opening a single port on my router.</p>
+<p>On top of that network sits a <strong>jump server</strong> (JumpServer CE) in OCI. It is the one front door for SSH, RDP, database and web access to everything in both sites. Every login goes through single sign-on with Microsoft Entra ID.</p>
+<p>This post walks through the whole design, layer by layer: what runs where, what each part is for, and how traffic actually flows. If you are building a similar hybrid lab, you can use it as a reference.</p>
+<figure class="arch"><img src="images/homelab-architecture.png" alt="Proxmox, OCI and Cloudflare Zero Trust architecture" loading="lazy"><figcaption>The full architecture: homelab layer, Proxmox hypervisor layer, OCI tenancy and Cloudflare Zero Trust in the middle.</figcaption></figure>
+<h2 id="design-goals">Design Goals</h2>
+<p>I built the lab around five rules:</p>
+<ol>
+<li><strong>No inbound ports.</strong> Neither the home router nor OCI exposes SSH, RDP or web ports to the internet. All access is outbound through Cloudflare.</li>
+<li><strong>One identity.</strong> Microsoft Entra ID (free tier) is the single sign-on provider, with MFA, for Cloudflare Access, Proxmox and published apps.</li>
+<li><strong>One front door for privileged access.</strong> Admin sessions go through the jump server, so they are authorised, recorded and auditable.</li>
+<li><strong>Private site-to-site connectivity.</strong> Homelab and OCI talk over private IP addresses as if they were one network.</li>
+<li><strong>Everything as code.</strong> Proxmox VMs and OCI resources are created from a GitLab repo with Terraform, Ansible and shell scripts.</li>
+</ol>
+<h2 id="the-big-picture">The Big Picture</h2>
+<p>The lab has three zones:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Zone</th>
+<th>Where</th>
+<th>Address space</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Homelab</td>
+<td>My home network</td>
+<td>192.168.1.0/24</td>
+<td>Proxmox VE 9 host with LXC containers and Oracle Database VMs</td>
+</tr>
+<tr>
+<td>OCI tenancy <code>ocilabs</code></td>
+<td>Oracle Cloud</td>
+<td>VCN 10.0.0.0/16</td>
+<td>Jump server (IAM / PAM), lab VMs, OCI mesh node, cloud services</td>
+</tr>
+<tr>
+<td>Cloudflare Zero Trust</td>
+<td>Cloudflare edge</td>
+<td>—</td>
+<td>DNS, mesh VPN, WARP client access, tunnels, Access policies</td>
+</tr>
+</tbody>
+</table></div>
+<p>Everything uses one domain, <code>scslabs.dpdns.org</code> (a free DigitalPlat domain delegated to Cloudflare). The Cloudflare Zero Trust team name is <code>scslabs</code>.</p>
+<h2 id="layer-1-the-homelab-physical-network">Layer 1: The Homelab (Physical Network)</h2>
+<p>The home network is deliberately simple:</p>
+<ul>
+<li><strong>Main home router</strong>: the ISP router and internet uplink.</li>
+<li><strong>TP-Link router configured as an extender</strong>: gives the lab its own wired segment. A dedicated LAN cable runs from it to the Proxmox host, so lab traffic does not depend on Wi-Fi.</li>
+<li><strong>Smart switch</strong>: managed switching for the lab LAN, ready for VLANs later.</li>
+</ul>
+<p>Because all remote access goes out through Cloudflare, <strong>no port forwarding is configured on either router</strong>. If someone scans my home IP, there is nothing listening.</p>
+<h2 id="layer-2-the-physical-server">Layer 2: The Physical Server</h2>
+<p>One physical server runs everything at home:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Component</th>
+<th>Spec</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>CPU</td>
+<td>12-core Intel Xeon</td>
+<td>Runs many VMs and containers at once</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>64 GB RAM</td>
+<td>Enough for two Oracle databases plus a set of LXCs</td>
+</tr>
+<tr>
+<td>SSD</td>
+<td>250 GB</td>
+<td>Proxmox OS and fast disks for VMs and LXCs</td>
+</tr>
+<tr>
+<td>HDD</td>
+<td>3 TB</td>
+<td>Bulk storage, backups, ISO images, NFS share</td>
+</tr>
+<tr>
+<td>External drives</td>
+<td>2 × 1 TB</td>
+<td>Extra backup copies and archive</td>
+</tr>
+</tbody>
+</table></div>
+<p>The split is simple: <strong>SSD for speed, HDD for capacity</strong>. Database VMs with heavy I/O sit on the SSD. Backups and large files sit on the HDD.</p>
+<h2 id="layer-3-proxmox-ve-9-hypervisor">Layer 3: Proxmox VE 9 (Hypervisor)</h2>
+<p>Proxmox VE 9 runs two kinds of workloads: lightweight <strong>LXC containers</strong> for services and full <strong>virtual machines</strong> for Oracle Database.</p>
+<h3 id="lxc-containers">LXC containers</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Container</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Certificate Authority (CA)</strong></td>
+<td>Internal CA built on HashiCorp Vault PKI at <code>ca.scslabs.dpdns.org</code>. Issues HTTPS certificates to internal apps over ACME. Proxmox (<code>pve01.scslabs.dpdns.org</code>) gets its certificate from it automatically.</td>
+</tr>
+<tr>
+<td><strong>GitLab Runner</strong></td>
+<td>Runs the pipelines in my private <code>homelab</code> GitLab repo. Terraform and Ansible jobs create Proxmox VMs and OCI resources from code.</td>
+</tr>
+<tr>
+<td><strong>Immich</strong></td>
+<td>Self-hosted photo and video library for the family.</td>
+</tr>
+<tr>
+<td><strong>Homelab mesh node</strong></td>
+<td>Runs Cloudflare's connector. It is the homelab end of the site-to-site mesh and routes 192.168.1.0/24 into Cloudflare.</td>
+</tr>
+</tbody>
+</table></div>
+<p>Why LXC for these? They are small Linux services that do not need their own kernel. Containers start in seconds and use a fraction of the RAM a VM would.</p>
+<h3 id="virtual-machines">Virtual machines</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>VM</th>
+<th>OS</th>
+<th>Used for</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>ol8db01</strong></td>
+<td>Oracle Linux 8</td>
+<td>Primary Oracle Database lab</td>
+</tr>
+<tr>
+<td><strong>ol8db02</strong></td>
+<td>Oracle Linux 8</td>
+<td>Second Oracle Database for Data Guard, GoldenGate replication and migration testing</td>
+</tr>
+</tbody>
+</table></div>
+<p>Oracle Database gets full VMs because it needs its own kernel parameters, large shared memory and predictable storage. Having two database VMs lets me practise anything that needs a source and a target: Data Guard, refreshable clones, GoldenGate, ZDM-style migrations.</p>
+<h2 id="layer-4-the-oci-tenancy-ocilabs">Layer 4: The OCI Tenancy <code>ocilabs</code></h2>
+<p>The cloud side lives in an OCI tenancy named <code>ocilabs</code>, on a VCN of 10.0.0.0/16.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Resource</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Jump server (pam01, 10.0.1.8)</strong></td>
+<td>JumpServer CE, the IAM and privileged-access gateway. It holds the asset inventory, accounts and permissions, and records every session.</td>
+</tr>
+<tr>
+<td><strong>OCI mesh node</strong></td>
+<td>Runs the Cloudflare connector on the OCI side. It routes 10.0.0.0/16 into the same mesh as the homelab.</td>
+</tr>
+<tr>
+<td><strong>Lab VMs</strong></td>
+<td>General OCI practice: compute, networking and database exercises.</td>
+</tr>
+<tr>
+<td><strong>Cloud resources</strong></td>
+<td>OCI services used from home too, such as Object Storage.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="why-the-jump-server-lives-in-oci">Why the jump server lives in OCI</h3>
+<p>I put the jump server in the cloud rather than at home for three reasons:</p>
+<ul>
+<li><strong>Always on.</strong> If my home power or internet drops, I can still log in and reach the OCI side.</li>
+<li><strong>Central position.</strong> Over the mesh it reaches both 10.0.0.0/16 and 192.168.1.0/24, so one console covers both sites.</li>
+<li><strong>Clean public entry point.</strong> One hostname, published through a Cloudflare Tunnel, is the only way in for browser-based admin access.</li>
+</ul>
+<h2 id="layer-5-cloudflare-zero-trust-the-glue">Layer 5: Cloudflare Zero Trust (The Glue)</h2>
+<p>Cloudflare does four jobs in this design.</p>
+<h3 id="1-dns">1. DNS</h3>
+<p>All lab names resolve through Cloudflare DNS, public and private. I retired my Technitium DNS server, so there is one place to manage every record.</p>
+<h3 id="2-mesh-vpn-site-to-site">2. Mesh VPN (site-to-site)</h3>
+<p>The two mesh nodes, one LXC at home and one VM in OCI, each connect outbound to Cloudflare and advertise their subnet. Cloudflare stitches them into one private network:</p>
+<ul>
+<li>An OCI VM can reach <code>ol8db01</code> on its 192.168.1.x address.</li>
+<li>A homelab container can reach OCI Object Storage or an OCI VM on its 10.0.x.x address.</li>
+</ul>
+<p>There is no IPsec tunnel and no public IP on either side. Both connectors only make outbound connections.</p>
+<h3 id="3-warp-client-remote-access-vpn">3. WARP client (remote access VPN)</h3>
+<p>My laptop runs the Cloudflare WARP client, enrolled in the <code>scslabs</code> Zero Trust team. With WARP on, the laptop joins the private network and can reach hosts in both sites directly, subject to Zero Trust policies. With WARP off, none of it is reachable.</p>
+<h3 id="4-cloudflare-tunnel-public-access">4. Cloudflare Tunnel (public access)</h3>
+<p>For browser access without a VPN, web apps are published through Cloudflare Tunnel:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Public name</th>
+<th>Goes to</th>
+<th>Protected by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>js.scslabs.dpdns.org</code> (diagram: <code>jump.scslabs.dpdns.org</code>)</td>
+<td>JumpServer web UI on pam01</td>
+<td>Cloudflare Access + Entra ID SSO</td>
+</tr>
+<tr>
+<td><code>pve01.scslabs.dpdns.org</code></td>
+<td>Proxmox web UI</td>
+<td>Cloudflare Access + Entra ID SSO</td>
+</tr>
+</tbody>
+</table></div>
+<p>Cloudflare Access sits in front of every published app. A visitor must sign in with Entra ID and pass MFA before Cloudflare even forwards the request to my server.</p>
+<h2 id="how-traffic-flows">How Traffic Flows</h2>
+<p>Here are the four paths you will see in the diagram, step by step.</p>
+<h3 id="flow-1-admin-from-anywhere-through-the-jump-server">Flow 1: Admin from anywhere through the jump server</h3>
+<ol>
+<li>I open <code>https://js.scslabs.dpdns.org</code> in a browser.</li>
+<li>Cloudflare Access redirects me to Entra ID. I sign in and approve MFA.</li>
+<li>Cloudflare forwards the request through the tunnel to JumpServer on pam01.</li>
+<li>JumpServer shows only the assets I am authorised for.</li>
+<li>I open a session to, say, <code>ol8db01</code>. JumpServer connects over the mesh to 192.168.1.x and records the session.</li>
+</ol>
+<p>On a Mac, the JumpServer desktop client (the <code>Client_5_2_1_aarch64.dmg</code> build for Apple Silicon) lets the web portal open sessions in native SSH and RDP apps.</p>
+<h3 id="flow-2-direct-private-access-with-warp">Flow 2: Direct private access with WARP</h3>
+<ol>
+<li>I turn on WARP on the laptop.</li>
+<li>The laptop joins the Zero Trust network.</li>
+<li>I SSH straight to a private IP in either site. Zero Trust policies decide what is allowed.</li>
+</ol>
+<p>I use this for heavy work like file transfers and database tools, and keep the jump server for audited admin sessions.</p>
+<h3 id="flow-3-site-to-site">Flow 3: Site-to-site</h3>
+<ol>
+<li>A job on an OCI VM connects to <code>ol8db02</code> on 192.168.1.x.</li>
+<li>The OCI mesh node sends the packet into Cloudflare.</li>
+<li>Cloudflare delivers it to the homelab mesh node, which forwards it on the LAN.</li>
+</ol>
+<p>This is what makes hybrid exercises possible, such as replicating from a home database to OCI or backing up home VMs to Object Storage.</p>
+<h3 id="flow-4-internal-https">Flow 4: Internal HTTPS</h3>
+<ol>
+<li>An internal app requests a certificate from <code>ca.scslabs.dpdns.org</code> over ACME.</li>
+<li>Vault PKI issues it, and the app renews automatically.</li>
+<li>Devices that trust my root CA see a valid padlock on internal names.</li>
+</ol>
+<h2 id="identity-and-access-model">Identity and Access Model</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Who decides</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Can I reach the app at all?</td>
+<td>Cloudflare Access</td>
+<td>Entra ID SSO + MFA, policy per application</td>
+</tr>
+<tr>
+<td>Can I reach the private network?</td>
+<td>Cloudflare Zero Trust</td>
+<td>WARP device enrolment + network policies</td>
+</tr>
+<tr>
+<td>Which servers can I open sessions to?</td>
+<td>JumpServer</td>
+<td>Users, assets, accounts and authorisation rules</td>
+</tr>
+<tr>
+<td>What did I do there?</td>
+<td>JumpServer</td>
+<td>Session recording and command audit</td>
+</tr>
+</tbody>
+</table></div>
+<p>Identity is checked at the edge first and again at the jump server. A stolen password alone gets an attacker nowhere, because MFA comes before anything reaches my network.</p>
+<h2 id="automation">Automation</h2>
+<p>The <code>homelab</code> repo in GitLab holds:</p>
+<ul>
+<li><strong>Terraform</strong> for OCI resources (VCN, subnets, compute) and Proxmox VMs.</li>
+<li><strong>Ansible</strong> for configuring hosts after they boot: packages, users, Oracle prerequisites.</li>
+<li><strong>Shell scripts</strong> for Proxmox chores, such as downloading cloud images and building cloud-init templates.</li>
+</ul>
+<p>The GitLab Runner LXC executes these pipelines from inside the homelab. That means it can reach Proxmox locally and OCI over the API without storing credentials on my laptop.</p>
+<h2 id="backups">Backups</h2>
+<ul>
+<li>VM and LXC backups go to the <strong>3 TB HDD</strong>.</li>
+<li>Copies go to the <strong>external drives</strong> for a second medium.</li>
+<li>An off-site copy can go to <strong>OCI Object Storage</strong> over the mesh, which completes the 3-2-1 rule: three copies, two media, one off-site.</li>
+</ul>
+<h2 id="lessons-learned">Lessons Learned</h2>
+<ul>
+<li><strong>Outbound-only connectivity changes everything.</strong> With Cloudflare connectors there is no VPN appliance to patch and no port to forward.</li>
+<li><strong>Put the jump server where it is always up.</strong> Running it in OCI means home outages do not lock me out of the cloud side.</li>
+<li><strong>LXC for services, VMs for databases.</strong> Containers keep the RAM free for Oracle.</li>
+<li><strong>Run your own CA early.</strong> Once the internal CA issued certificates over ACME, every new app got HTTPS for free.</li>
+<li><strong>Write the architecture down.</strong> A diagram and a reference doc save hours when something breaks or you rebuild.</li>
+</ul>
+<h2 id="whats-next">What's Next</h2>
+<ul>
+<li>Segment the lab LAN into VLANs on the smart switch (management, databases, apps).</li>
+<li>Add the Proxmox UI and the Oracle databases to JumpServer as assets.</li>
+<li>Move more apps behind Cloudflare Access and retire any remaining direct logins.</li>
+<li>Automate the off-site backup copy to OCI Object Storage.</li>
+</ul>
+<h2 id="conclusion">Conclusion</h2>
+<p>This architecture gives me one private network across home and cloud, with no open ports and one identity everywhere. Every privileged session goes through an audited front door. Proxmox carries the heavy Oracle work at home, OCI hosts the always-on access layer, and Cloudflare Zero Trust connects them.</p>
+<p>If you are starting your own hybrid lab, begin with identity and the Cloudflare connectors. Everything else plugs in on top.</p></article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab series</p></footer>
+</body>
+</html>
