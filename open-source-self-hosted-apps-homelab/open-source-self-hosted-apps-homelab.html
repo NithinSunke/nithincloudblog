@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open-Source Self-Hosted Apps for a Homelab: The Complete List by Category</title>
+<meta name="description" content="A categorized list of free, open-source self-hosted apps for homelabs: virtualization, IaC, networking, security, monitoring, storage, project management, docs and more.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+<span class="tag">Homelab · Open Source</span>
+<h1>Open-Source Self-Hosted Apps for a Homelab: The Complete List by Category</h1>
+<p class="lead">A big, categorized list of free open-source apps you can self-host on Proxmox or Docker, from hypervisors and CI to monitoring, wikis and AI, plus the small starter stack I recommend.</p>
+<div class="meta">By Nithin Sunke · 30 November 2026 · 12 min read</div>
+</div></header>
+<main><div class="wrap"><article>
+<nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#how">How to use this list</a></li><li><a href="#virt">Virtualization and infrastructure</a></li><li><a href="#iac">IaC, automation and CI/CD</a></li><li><a href="#net">Networking, DNS and proxy</a></li><li><a href="#sec">Identity and security</a></li><li><a href="#mon">Monitoring, logs and alerts</a></li><li><a href="#stor">Storage, backup and files</a></li><li><a href="#db">Databases and admin tools</a></li><li><a href="#pm">Project and task management</a></li><li><a href="#docs">Docs, wiki and notes</a></li><li><a href="#comm">Communication and collaboration</a></li><li><a href="#dash">Dashboards and homelab utilities</a></li><li><a href="#dev">Development</a></li><li><a href="#ai">AI and LLM</a></li><li><a href="#bi">Analytics and BI</a></li><li><a href="#home">Personal and home</a></li><li><a href="#start">My starter stack</a></li></ol></nav>
+<h2 id="how">How to use this list</h2><p>These are free, open-source apps you can run yourself on Proxmox, in Docker or in Kubernetes. Pick one tool per job and start small: a dashboard, uptime monitoring, backups and SSO give the biggest gain first.</p><div class="note ok"><strong>Not open source</strong>Plex and Unraid are popular in homelabs but are proprietary, so they are not listed as main picks.</div><h2 id="virt">1. Virtualization and infrastructure</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Proxmox VE</td><td>KVM/LXC hypervisor with clustering and a web UI</td></tr><tr><td>XCP-ng + Xen Orchestra</td><td>Xen-based alternative to Proxmox</td></tr><tr><td>Proxmox Backup Server</td><td>Deduplicated VM/LXC backups</td></tr><tr><td>K3s / Talos Linux</td><td>Lightweight or immutable Kubernetes</td></tr><tr><td>Rancher</td><td>Kubernetes cluster management UI</td></tr><tr><td>Portainer CE / Dockge / Komodo</td><td>Docker and Compose management in the browser</td></tr></tbody></table></div><h2 id="iac">2. IaC, automation and CI/CD</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>OpenTofu / Terraform</td><td>Infrastructure as code for Proxmox and clouds</td></tr><tr><td>Ansible + Semaphore UI / AWX</td><td>Configuration management with a web UI</td></tr><tr><td>Packer</td><td>Build VM templates</td></tr><tr><td>GitLab CE / Gitea / Forgejo</td><td>Git hosting with CI</td></tr><tr><td>Woodpecker CI / Jenkins</td><td>CI runners</td></tr><tr><td>Argo CD / Flux</td><td>GitOps for Kubernetes</td></tr><tr><td>n8n / Node-RED / Windmill</td><td>Workflow automation</td></tr><tr><td>Renovate</td><td>Automatic dependency update merge requests</td></tr></tbody></table></div><h2 id="net">3. Networking, DNS and proxy</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Traefik / Caddy / Nginx Proxy Manager</td><td>Reverse proxy with automatic HTTPS</td></tr><tr><td>AdGuard Home / Pi-hole / Technitium</td><td>DNS with ad blocking and local records</td></tr><tr><td>WireGuard / Headscale / NetBird</td><td>Self-hosted VPN and mesh</td></tr><tr><td>OPNsense / pfSense CE / OpenWrt</td><td>Firewall and router</td></tr><tr><td>NetBox / phpIPAM</td><td>IP address and inventory management</td></tr></tbody></table></div><h2 id="sec">4. Identity and security</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Authentik / Keycloak / Authelia / Zitadel</td><td>SSO, OIDC and MFA</td></tr><tr><td>Vault / OpenBao / Infisical</td><td>Secrets management</td></tr><tr><td>Vaultwarden / Passbolt</td><td>Password managers</td></tr><tr><td>step-ca</td><td>Internal certificate authority</td></tr><tr><td>CrowdSec / Fail2ban</td><td>Block abusive IPs</td></tr><tr><td>Wazuh</td><td>SIEM and endpoint security</td></tr><tr><td>Trivy / Greenbone OpenVAS</td><td>Vulnerability scanning</td></tr><tr><td>Teleport / Apache Guacamole / Warpgate / JumpServer</td><td>Bastion and remote access</td></tr><tr><td>RustDesk / MeshCentral</td><td>Remote desktop</td></tr></tbody></table></div><h2 id="mon">5. Monitoring, logs and alerts</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Prometheus + Grafana</td><td>Metrics and dashboards</td></tr><tr><td>VictoriaMetrics</td><td>Lighter Prometheus-compatible store</td></tr><tr><td>Zabbix / Checkmk / LibreNMS</td><td>Classic infrastructure and network monitoring</td></tr><tr><td>Netdata / Beszel / Glances</td><td>Quick per-host monitoring</td></tr><tr><td>Loki / Graylog / OpenSearch</td><td>Log aggregation</td></tr><tr><td>Grafana Alloy / Fluent Bit / Vector</td><td>Log and metric shippers</td></tr><tr><td>SigNoz / Jaeger</td><td>Tracing and APM</td></tr><tr><td>Uptime Kuma / Gatus</td><td>Uptime checks and status pages</td></tr><tr><td>ntfy / Gotify / Apprise</td><td>Push notifications</td></tr><tr><td>Diun / What's Up Docker</td><td>Container update alerts</td></tr></tbody></table></div><h2 id="stor">6. Storage, backup and files</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>TrueNAS / OpenMediaVault</td><td>NAS</td></tr><tr><td>MinIO / Garage / SeaweedFS</td><td>S3-compatible object storage</td></tr><tr><td>Ceph / Longhorn</td><td>Distributed storage</td></tr><tr><td>Restic / BorgBackup / Kopia / Duplicati</td><td>File-level backup</td></tr><tr><td>Nextcloud / Seafile / Syncthing</td><td>File sync and sharing</td></tr><tr><td>FileBrowser</td><td>Web file manager</td></tr><tr><td>Immich / PhotoPrism</td><td>Photo library</td></tr><tr><td>Paperless-ngx</td><td>Document scanning and search</td></tr></tbody></table></div><h2 id="db">7. Databases and admin tools</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>PostgreSQL / MariaDB / MongoDB / Valkey</td><td>Databases and cache</td></tr><tr><td>pgAdmin / Adminer / CloudBeaver</td><td>Database web UIs</td></tr><tr><td>Supabase / Appwrite / PocketBase</td><td>Backend-as-a-service</td></tr><tr><td>Hasura / PostgREST</td><td>Instant APIs over Postgres</td></tr></tbody></table></div><h2 id="pm">8. Project and task management</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Plane</td><td>Jira/Linear-style issues, cycles and modules</td></tr><tr><td>OpenProject / Redmine / Taiga</td><td>Classic project management</td></tr><tr><td>Leantime / Huly</td><td>Projects plus docs and time</td></tr><tr><td>WeKan / Kanboard / Planka</td><td>Kanban boards</td></tr><tr><td>Vikunja / Super Productivity</td><td>Personal tasks</td></tr><tr><td>Kimai / Traggo / ActivityWatch</td><td>Time tracking</td></tr></tbody></table></div><h2 id="docs">9. Docs, wiki and notes</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>BookStack / Wiki.js / Outline / Docmost</td><td>Team wiki and runbooks</td></tr><tr><td>DokuWiki / XWiki</td><td>File- or Java-based wikis</td></tr><tr><td>Joplin / Trilium / SiYuan / Logseq / AFFiNE</td><td>Notes and knowledge bases</td></tr><tr><td>Memos</td><td>Quick notes</td></tr><tr><td>draw.io / Excalidraw / Penpot</td><td>Diagrams and design</td></tr></tbody></table></div><h2 id="comm">10. Communication and collaboration</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Mattermost / Rocket.Chat / Zulip</td><td>Team chat</td></tr><tr><td>Matrix (Synapse) + Element</td><td>Federated chat</td></tr><tr><td>Jitsi Meet / BigBlueButton</td><td>Video calls</td></tr><tr><td>Mailcow / Mail-in-a-Box / Stalwart</td><td>Mail servers</td></tr><tr><td>OnlyOffice / Collabora / CryptPad</td><td>Office suites</td></tr><tr><td>Cal.com</td><td>Scheduling</td></tr><tr><td>Formbricks / LimeSurvey</td><td>Forms and surveys</td></tr></tbody></table></div><h2 id="dash">11. Dashboards and homelab utilities</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Homepage / Homarr / Dashy / Glance</td><td>Start page for all your services</td></tr><tr><td>Speedtest Tracker / LibreSpeed</td><td>Internet speed history</td></tr><tr><td>Linkwarden / Linkding / Karakeep</td><td>Bookmarks with page archiving</td></tr><tr><td>IT-Tools / CyberChef / Stirling-PDF</td><td>Toolbox utilities</td></tr><tr><td>PrivateBin / PairDrop</td><td>Paste and file sharing</td></tr></tbody></table></div><h2 id="dev">12. Development</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>code-server / Coder</td><td>VS Code in the browser</td></tr><tr><td>Harbor / Nexus OSS / Verdaccio</td><td>Container and package registries</td></tr><tr><td>SonarQube CE</td><td>Code quality</td></tr><tr><td>Hoppscotch / Bruno</td><td>API testing</td></tr><tr><td>GlitchTip / Sentry</td><td>Error tracking</td></tr></tbody></table></div><h2 id="ai">13. AI and LLM</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Ollama</td><td>Run local models</td></tr><tr><td>Open WebUI / LibreChat / AnythingLLM</td><td>Chat UIs for local and hosted models</td></tr><tr><td>LocalAI</td><td>OpenAI-compatible local API</td></tr><tr><td>Flowise / Dify</td><td>LLM app builders</td></tr><tr><td>SearXNG</td><td>Private meta search engine</td></tr></tbody></table></div><h2 id="bi">14. Analytics and BI</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Apache Superset / Metabase / Redash</td><td>BI dashboards</td></tr><tr><td>Umami / Plausible / Matomo</td><td>Privacy-friendly web analytics</td></tr><tr><td>Airbyte / Apache Airflow</td><td>Data pipelines</td></tr></tbody></table></div><h2 id="home">15. Personal and home</h2><div class="table-scroll"><table><thead><tr><th>App</th><th>What it does</th></tr></thead><tbody><tr><td>Home Assistant</td><td>Smart home</td></tr><tr><td>Firefly III / Actual Budget</td><td>Personal finance</td></tr><tr><td>Mealie / Tandoor</td><td>Recipes</td></tr><tr><td>Homebox / Grocy</td><td>Home inventory</td></tr><tr><td>Jellyfin / Navidrome / Audiobookshelf</td><td>Media servers</td></tr></tbody></table></div><h2 id="start">My starter stack</h2>
+<ol><li><strong>Homepage</strong> as the front door</li><li><strong>Uptime Kuma</strong> + <strong>ntfy</strong> for alerts</li><li><strong>Proxmox Backup Server</strong> for backups</li><li><strong>Authentik</strong> or Entra ID behind Cloudflare Access for SSO</li><li><strong>Vaultwarden</strong> for passwords</li><li><strong>Portainer</strong> or Dockge for containers</li><li><strong>Prometheus + Grafana</strong> once the basics are running</li></ol>
+<p>Run every web UI behind a reverse proxy or Cloudflare Tunnel with an Access policy. Never expose admin pages directly to the internet.</p>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab series</p></footer>
+</body></html>

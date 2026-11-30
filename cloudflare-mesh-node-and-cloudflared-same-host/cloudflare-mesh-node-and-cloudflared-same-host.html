@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Running Cloudflare Tunnel (cloudflared) on a Cloudflare Mesh Node</title>
+<meta name="description" content="How to run cloudflared and a Cloudflare Mesh node (WARP Connector) on the same Linux host: why the tunnel fails, the Split Tunnel fix, verification and gotchas.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+<span class="tag">Zero Trust · Cloudflare</span>
+<h1>Running Cloudflare Tunnel (cloudflared) on a Cloudflare Mesh Node</h1>
+<p class="lead">Can you install Cloudflare Tunnel on the same Linux host as a Cloudflare Mesh node? Yes, but the Mesh node captures cloudflared's traffic unless you exclude it. Here is why, the fix, and when to use a separate host instead.</p>
+<div class="meta">By Nithin Sunke · 30 November 2026 · 7 min read</div>
+</div></header>
+<main><div class="wrap"><article>
+<nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#what">Two connectors, two jobs</a></li><li><a href="#problem">The problem</a></li><li><a href="#fix">The fix: Split Tunnel exclusions</a></li><li><a href="#install">Install cloudflared</a></li><li><a href="#verify">Verify both are healthy</a></li><li><a href="#route">Publishing a service on the same host</a></li><li><a href="#gotchas">Other gotchas</a></li><li><a href="#rec">My recommendation</a></li></ol></nav>
+
+<h2 id="what">1. Two connectors, two jobs</h2>
+<div class="table-scroll"><table><thead><tr><th></th><th>Cloudflare Mesh node (warp-cli)</th><th>Cloudflare Tunnel (cloudflared)</th></tr></thead><tbody><tr><td>Formerly</td><td>WARP Connector</td><td>Argo Tunnel</td></tr><tr><td>Job</td><td>Site-to-site and private network routing, both directions</td><td>Publish specific apps (HTTP, SSH, RDP, TCP) on public hostnames</td></tr><tr><td>Traffic</td><td>Captures the host's outbound traffic and sends it through Cloudflare</td><td>Makes outbound connections to Cloudflare edge</td></tr><tr><td>Typical use in my lab</td><td>Link home LAN and OCI VCN</td><td>Expose web apps and SSH behind Access</td></tr></tbody></table></div>
+<p>On my OCI VM (10.0.1.7) I wanted both: the VM is the Mesh node for the VCN, and I also wanted cloudflared on it to publish SSH as a public hostname protected by Cloudflare Access.</p>
+
+<h2 id="problem">2. The problem: Mesh swallows cloudflared's traffic</h2>
+<p>Cloudflare's docs confirm both can run on the same Linux host. The catch is that the Mesh node captures outbound traffic and routes it through Cloudflare, which can stop cloudflared from making its own outbound connections to the tunnel edge. The symptom is a tunnel that flaps or never becomes healthy, with connection timeouts in the cloudflared logs.</p>
+<div class="note warn"><strong>Routing tricks don't help</strong>The Mesh node's kernel-level integration overrides manual <code>ip route</code> and <code>iptables</code> rules. Split Tunnels is the only supported way to run both.</div>
+
+<h2 id="fix">3. The fix: Split Tunnel exclusions</h2>
+<ol>
+<li>In Zero Trust, go to <strong>Team &amp; Resources → Devices → Device profiles</strong> and open the profile that applies to Mesh nodes (it matches the connector identity, <code>warp_connector@&lt;team&gt;.cloudflareaccess.com</code>).</li>
+<li>Under <strong>Split Tunnels</strong> (Exclude mode), add the Cloudflare Tunnel destinations: the <code>region1.v2.argotunnel.com</code> and <code>region2.v2.argotunnel.com</code> hostnames, the API and update hosts, and their IP ranges, exactly as listed on Cloudflare's "Tunnel with firewall" page.</li>
+<li>Save. The profile pushes to the node within a minute.</li>
+</ol>
+
+<h2 id="install">4. Install cloudflared on the Mesh node</h2>
+<pre><code># on the Mesh node
+curl -L https://pkg.cloudflare.com/cloudflare-main.gpg | sudo tee /usr/share/keyrings/cloudflare-main.gpg &gt;/dev/null
+echo "deb [signed-by=/usr/share/keyrings/cloudflare-main.gpg] https://pkg.cloudflare.com/cloudflared any main" | sudo tee /etc/apt/sources.list.d/cloudflared.list
+sudo apt update &amp;&amp; sudo apt install -y cloudflared
+sudo cloudflared service install &lt;TUNNEL_TOKEN&gt;</code></pre>
+
+<h2 id="verify">5. Verify both are healthy</h2>
+<pre><code>warp-cli status                     # Status update: Connected
+systemctl status cloudflared        # active (running)
+journalctl -u cloudflared -n 50     # "Registered tunnel connection" x4, no timeouts</code></pre>
+<p>In the dashboard, the tunnel shows <strong>Healthy</strong> and the Mesh node shows connected.</p>
+
+<h2 id="route">6. Publishing a service on the same host</h2>
+<p>When cloudflared and the target are on the same machine, point the route at <code>localhost</code>, for example <code>ssh://localhost:22</code>. Loopback traffic never leaves the host, so the Mesh routing and the OCI security list don't get involved.</p>
+
+<h2 id="gotchas">7. Other gotchas</h2>
+<ul>
+<li><strong>No DNS server on a Mesh node.</strong> Mesh nodes run in Traffic and DNS mode and redirect the host's DNS to Cloudflare Gateway, which conflicts with AdGuard, Pi-hole, Technitium, BIND, Unbound or AD DNS on the same machine. Put DNS on a different host and route to it.</li>
+<li><strong>Updates interrupt traffic.</strong> Updating the cloudflare-warp package briefly disconnects the node and everything routed through it. Schedule it.</li>
+<li><strong>Double encapsulation and MTU.</strong> Traffic from your private network to a remote WARP client is wrapped twice, so large packets get fragmented. If big transfers stall, lower the MTU or MSS clamp.</li>
+</ul>
+
+<h2 id="rec">8. My recommendation</h2>
+<p>It works, but for a homelab the simpler design is a <strong>separate small VM or LXC for cloudflared</strong>, next to the Mesh node. No Split Tunnel exclusions, no DNS surprises, and either can be restarted without taking down the other. Combine them only when you are short on hosts, as on a single OCI Always Free VM.</p>
+<h2>References</h2>
+<ul><li><a href="https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-mesh/tips/">Cloudflare Mesh tips: running Mesh and cloudflared on one host</a></li><li><a href="https://developers.cloudflare.com/mesh/best-practices/">Cloudflare Mesh best practices</a></li></ul>
+
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab series</p></footer>
+</body></html>

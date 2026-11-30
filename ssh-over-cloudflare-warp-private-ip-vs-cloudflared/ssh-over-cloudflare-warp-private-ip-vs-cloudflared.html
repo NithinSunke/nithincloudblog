@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSH over Cloudflare WARP to Private IPs vs cloudflared and Public Hostnames</title>
+<meta name="description" content="Two ways to SSH and copy files through Cloudflare Zero Trust: plain SSH to private IPs over the WARP client, or cloudflared with an Access-protected hostname. Requirements, the Split Tunnel gotcha and a comparison.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+<span class="tag">Zero Trust · SSH</span>
+<h1>SSH over Cloudflare WARP to Private IPs vs cloudflared and Public Hostnames</h1>
+<p class="lead">With the Cloudflare One (WARP) client you can SSH and scp straight to a server's private IP with no cloudflared. Here is what has to be in place, the Split Tunnel gotcha that blocks it, and how it compares to the cloudflared hostname method.</p>
+<div class="meta">By Nithin Sunke · 30 November 2026 · 7 min read</div>
+</div></header>
+<main><div class="wrap"><article>
+<nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#two">Two ways to SSH</a></li><li><a href="#req">What has to be true</a></li><li><a href="#test">Quick test</a></li><li><a href="#cmp">WARP vs cloudflared</a></li><li><a href="#lock">Per-user checks on private IPs</a></li><li><a href="#which">Which should you use?</a></li></ol></nav>
+
+<h2 id="two">1. Two ways to SSH through Cloudflare</h2>
+<p>In <a href="../cloudflare-access-ssh-file-transfer-scp-rsync-sftp/cloudflare-access-ssh-file-transfer-scp-rsync-sftp.html">my file transfer post</a> I used cloudflared as an SSH ProxyCommand to reach a public hostname protected by Access. If your laptop already runs the Cloudflare One (WARP) client, there is a second way: SSH straight to the server's <strong>private IP</strong>, with no cloudflared at all.</p>
+<pre><code>ssh ubuntu@10.0.1.7
+scp ./file.tar.gz ubuntu@10.0.1.7:/home/ubuntu/
+rsync -avz ./project/ ubuntu@10.0.1.7:/home/ubuntu/project/
+sftp ubuntu@10.0.1.7</code></pre>
+<p>GUI clients (Cyberduck, FileZilla, WinSCP) and VS Code Remote-SSH work the same way: just use <code>10.0.1.7:22</code>.</p>
+
+<h2 id="req">2. What has to be true</h2>
+<ol>
+<li><strong>WARP connected and enrolled</strong> in your Zero Trust org, in Traffic mode (not DNS-only).</li>
+<li><strong>A route for the subnet.</strong> <code>10.0.1.0/24</code> must be advertised by the OCI Mesh node, or added as a tunnel route under <strong>Networks → Routes</strong>.</li>
+<li><strong>Split Tunnels let it in.</strong> The default <em>Exclude</em> list contains <code>10.0.0.0/8</code>, which keeps 10.0.1.7 out of WARP. Remove it, or replace it with ranges that skip your lab subnets (see my <a href="../cloudflare-warp-split-tunnel-home-lan/cloudflare-warp-split-tunnel-home-lan.html">Split Tunnel post</a>).</li>
+<li><strong>OCI allows port 22</strong> from the Mesh/WARP source range (for example <code>100.96.0.0/12</code>) or from inside the VCN, in the security list or NSG.</li>
+</ol>
+<div class="note warn"><strong>The most common failure</strong>Connection times out to 10.0.1.7? Nine times out of ten it's <code>10.0.0.0/8</code> still sitting in the Split Tunnel Exclude list.</div>
+
+<h2 id="test">3. Quick test</h2>
+<pre><code>warp-cli status            # Connected
+nc -zv 10.0.1.7 22         # succeeded
+traceroute -n 10.0.1.7     # first hop should be WARP, not your home router</code></pre>
+
+<h2 id="cmp">4. WARP vs cloudflared: side by side</h2>
+<div class="table-scroll"><table><thead><tr><th></th><th>WARP + private IP</th><th>cloudflared + public hostname</th></tr></thead><tbody><tr><td>Software on laptop</td><td>WARP client only</td><td>cloudflared (plus a ProxyCommand line)</td></tr><tr><td>Address you use</td><td>10.0.1.7</td><td>clflrtnl.&lt;your-domain&gt;</td></tr><tr><td>Identity check</td><td>When the device enrolls</td><td>Every session, per application</td></tr><tr><td>Who can reach the server</td><td>Any enrolled device, unless restricted</td><td>Only users the Access policy allows</td></tr><tr><td>Browser SSH terminal</td><td>No</td><td>Yes</td></tr><tr><td>Works from a device without WARP</td><td>No</td><td>Yes</td></tr><tr><td>Best for</td><td>Your own managed laptop</td><td>Occasional access, other users, tight per-app control</td></tr></tbody></table></div>
+<p>The public hostname does not answer plain SSH over WARP; it still needs cloudflared. Over WARP, always use the private IP.</p>
+
+<h2 id="lock">5. Keeping a per-user check on the private IP</h2>
+<p>With only WARP, every enrolled device can reach port 22. Add one of these to bring back identity checks:</p>
+<ul>
+<li><strong>Private Access application:</strong> Access → Applications → Self-hosted and private → <em>Private destinations</em>, destination <code>10.0.1.7</code> port 22, with your Entra group policy. Users get an identity prompt in the WARP client.</li>
+<li><strong>Gateway network policy:</strong> allow TCP 22 to <code>10.0.1.7</code> when the user is in Homelab-Admins, and add a block rule for everyone else below it.</li>
+</ul>
+
+<h2 id="which">6. Which should you use?</h2>
+<p>I use both. On my own Mac, with WARP always on, I SSH to private IPs: it's fast and every tool just works. For browser access from another machine, or for anyone else, the Access-protected public hostname is the safer front door.</p>
+
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab series</p></footer>
+</body></html>
