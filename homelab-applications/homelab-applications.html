@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Homelab Applications: The Tools I Use and What Each One Does</title>
+<meta name="description" content="Every application in my Proxmox + OCI homelab: URL, login account and what I use it for, grouped by category: virtualization, Cloudflare Zero Trust networking, identity, automation, secrets, monitoring, databases and tools.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Homelab · Tools · Reference</span>
+    <h1>My Homelab Applications: The Tools I Use and What Each One Does</h1>
+    <p class="lead">A single reference for every application in my Proxmox + OCI homelab: where it lives, which account I sign in with, and the job it does. 25 tools across virtualization, Cloudflare Zero Trust networking, identity, automation, monitoring and databases.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 4 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+<p>My homelab runs on a Proxmox server at home connected privately to Oracle Cloud through a Cloudflare Zero Trust mesh. Entra ID provides single sign-on with MFA, Cloudflare handles DNS and publishing, and GitLab with Terraform and Ansible builds everything. This page lists every tool in that setup.</p>
+<blockquote><p><strong>Note:</strong> passwords are deliberately not published here. Every secret lives in KeePass (for people) or Doppler (for automation). URLs in angle brackets are private lab hosts reachable only over WARP.</p></blockquote>
+<h2 id="virtualization-and-cloud">Virtualization and cloud</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Proxmox VE</strong></td><td>https://&lt;proxmox-host&gt;:8006 (private, over WARP)</td><td>root@pam / Entra SSO</td><td>Home lab hypervisor: VMs and cloud-init templates</td></tr>
+<tr><td><strong>Oracle Cloud (OCI)</strong></td><td><a href="https://cloud.oracle.com">https://cloud.oracle.com</a></td><td>—</td><td>Cloud side of the lab (VCN 10.0.0.0/16)</td></tr>
+</tbody></table></div>
+<h2 id="networking-and-dns">Networking and DNS</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Cloudflare</strong></td><td><a href="https://dash.cloudflare.com">https://dash.cloudflare.com</a></td><td>—</td><td>DNS for public and internal names (scslabs.dpdns.org), Tunnel, Email Routing</td></tr>
+<tr><td><strong>Cloudflare Zero Trust</strong></td><td><a href="https://one.dash.cloudflare.com">https://one.dash.cloudflare.com</a></td><td>Team: scslabs</td><td>Mesh VPN home lab ↔ OCI, WARP client access, Access policies</td></tr>
+<tr><td><strong>Tailscale</strong></td><td><a href="https://login.tailscale.com/admin">https://login.tailscale.com/admin</a></td><td>—</td><td>Earlier private link home lab ↔ OCI; backup access path</td></tr>
+<tr><td><strong>Email (forwarded)</strong></td><td>Cloudflare Email Routing</td><td>nsunke@scslabs.dpdns.org</td><td>Lab email address for alerts and sign-ups</td></tr>
+</tbody></table></div>
+<h2 id="identity-and-security">Identity and security</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Microsoft Entra ID (Free)</strong></td><td><a href="https://entra.microsoft.com">https://entra.microsoft.com</a></td><td>—</td><td>SSO with MFA for Cloudflare-published apps and Proxmox</td></tr>
+<tr><td><strong>GitGuardian</strong></td><td><a href="https://dashboard.gitguardian.com">https://dashboard.gitguardian.com</a></td><td>—</td><td>Secret scanning for Git repositories</td></tr>
+<tr><td><strong>Doppler</strong></td><td><a href="https://dashboard.doppler.com">https://dashboard.doppler.com</a></td><td>—</td><td>Secrets management for automation and apps</td></tr>
+<tr><td><strong>KeePass</strong></td><td>Local app</td><td>—</td><td>Password manager (the only place passwords live)</td></tr>
+</tbody></table></div>
+<h2 id="automation">Automation</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>GitLab</strong></td><td><a href="https://gitlab.com/learnvthnithin/homelab">https://gitlab.com/learnvthnithin/homelab</a></td><td>learnvthnithin</td><td>Homelab repo; CI provisions Proxmox VMs and OCI resources</td></tr>
+<tr><td><strong>HCP Terraform</strong></td><td><a href="https://app.terraform.io">https://app.terraform.io</a></td><td>nithinsunke</td><td>Infrastructure as code and remote state</td></tr>
+<tr><td><strong>Ansible / shell scripts</strong></td><td>In the GitLab repo</td><td>—</td><td>Configuration and lab automation</td></tr>
+</tbody></table></div>
+<h2 id="monitoring-and-alerts">Monitoring and alerts</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Better Stack</strong></td><td><a href="https://betterstack.com">https://betterstack.com</a></td><td>scslabs0712@gmail.com</td><td>Uptime monitoring of public web apps</td></tr>
+<tr><td><strong>Grafana Cloud (Free)</strong></td><td><a href="https://grafana.com">https://grafana.com</a></td><td>—</td><td>Metrics and logs</td></tr>
+<tr><td><strong>ntfy</strong></td><td><a href="https://ntfy.sh">https://ntfy.sh</a></td><td>Nithinsunke</td><td>Push notifications to my phone</td></tr>
+</tbody></table></div>
+<h2 id="databases">Databases</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>MongoDB Atlas (Free)</strong></td><td><a href="https://cloud.mongodb.com">https://cloud.mongodb.com</a></td><td>scslabs0712@gmail.com</td><td>Free MongoDB cluster for labs</td></tr>
+<tr><td><strong>CloudBeaver Community</strong></td><td>http://&lt;host&gt;:8978</td><td>—</td><td>Web-based database client</td></tr>
+</tbody></table></div>
+<h2 id="docs-diagrams-and-tools">Docs, diagrams and tools</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Notion</strong></td><td><a href="https://www.notion.so">https://www.notion.so</a></td><td>—</td><td>Notes and runbooks</td></tr>
+<tr><td><strong>draw.io</strong></td><td><a href="https://app.diagrams.net">https://app.diagrams.net</a></td><td>—</td><td>Architecture diagrams</td></tr>
+<tr><td><strong>IT-Tools</strong></td><td><a href="https://it-tools.tech">https://it-tools.tech</a></td><td>—</td><td>Everyday utilities (case converter, encoders, generators)</td></tr>
+</tbody></table></div>
+<h2 id="ai-assistants">AI assistants</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Application</th><th>URL</th><th>Username</th><th>What I use it for</th></tr></thead>
+<tbody>
+<tr><td><strong>Claude Pro</strong></td><td><a href="https://claude.ai">https://claude.ai</a></td><td>—</td><td>Coding, docs and troubleshooting</td></tr>
+<tr><td><strong>Gemini Pro</strong></td><td><a href="https://gemini.google.com">https://gemini.google.com</a></td><td>—</td><td>AI assistant</td></tr>
+<tr><td><strong>ChatGPT (Free)</strong></td><td><a href="https://chatgpt.com">https://chatgpt.com</a></td><td>—</td><td>AI assistant</td></tr>
+<tr><td><strong>Perplexity (Free)</strong></td><td><a href="https://www.perplexity.ai">https://www.perplexity.ai</a></td><td>—</td><td>AI search</td></tr>
+</tbody></table></div>
+<h2 id="how-it-fits-together">How It Fits Together</h2>
+<ol>
+<li><strong>Design</strong> in draw.io and document in Notion.</li>
+<li><strong>Code</strong> in GitLab; GitGuardian scans every push.</li>
+<li><strong>Secrets</strong> come from Doppler into CI and Terraform.</li>
+<li><strong>Deploy</strong> with HCP Terraform (OCI and Proxmox) and Ansible.</li>
+<li><strong>Publish</strong> through Cloudflare Tunnel behind Access with Entra ID + MFA.</li>
+<li><strong>Monitor</strong> with Grafana Cloud and Better Stack; alerts go to ntfy.</li>
+</ol>
+<h2 id="whats-next">What's Next</h2>
+<p>Still to add: Proxmox Backup Server, OPNsense with VLANs, Uptime Kuma, OpenBao and a PAM layer (JumpServer is already in progress). I'll update this page as the lab grows.</p>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab series</p></footer>
+</body>
+</html>

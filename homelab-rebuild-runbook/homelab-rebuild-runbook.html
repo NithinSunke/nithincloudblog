@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Lab Rebuild Runbook: Rebuilding My Proxmox + OCI Lab from Scratch</title>
+<meta name="description" content="Step-by-step runbook to rebuild a Proxmox + OCI homelab: Entra ID SSO and MFA, VLAN planning, Proxmox hardening, Cloudflare Zero Trust tunnel, WARP and mesh, OCI hub VCN, GitLab + Terraform + Ansible, TLS, monitoring, backups and a validation checklist.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Homelab · Proxmox · OCI · Cloudflare · Runbook</span>
+    <h1>Home Lab Rebuild Runbook: Rebuilding My Proxmox + OCI Lab from Scratch</h1>
+    <p class="lead">The exact order I follow to rebuild my homelab from bare metal: identity first, network second, everything else on top. Eight phases from Entra ID and MFA to Proxmox, Cloudflare Zero Trust, OCI, automation, monitoring and tested backups.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 14 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+<h2 id="introduction">Introduction</h2>
+<p>A homelab is never finished, and sooner or later you rebuild it: a dead SSD, a messy network you want to redo, or a fresh start with lessons learned. The worst way to rebuild is from memory.</p>
+<p>This runbook is the order I follow to rebuild my lab: a Proxmox server at home, connected privately to Oracle Cloud Infrastructure (OCI) through Cloudflare Zero Trust, with Microsoft Entra ID for single sign-on and GitLab + Terraform + Ansible for automation.</p>
+<p>The rule behind the order is simple: <strong>identity first, network second, everything else on top.</strong> Each phase depends on the one before it.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Phase</th>
+<th>What you build</th>
+<th>Depends on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>Prerequisites and backups</td>
+<td>—</td>
+</tr>
+<tr>
+<td>1</td>
+<td>Accounts, identity, secrets</td>
+<td>Phase 0</td>
+</tr>
+<tr>
+<td>2</td>
+<td>Physical network and Proxmox</td>
+<td>Phase 1</td>
+</tr>
+<tr>
+<td>3</td>
+<td>Cloudflare Zero Trust networking</td>
+<td>Phases 1–2</td>
+</tr>
+<tr>
+<td>4</td>
+<td>OCI side</td>
+<td>Phases 1, 3</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Automation</td>
+<td>Phases 1–4</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Apps, TLS and Access</td>
+<td>Phases 3–5</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Monitoring and alerts</td>
+<td>Phase 6</td>
+</tr>
+<tr>
+<td>8</td>
+<td>Backups and validation</td>
+<td>All</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="lab-architecture-at-a-glance">Lab Architecture at a Glance</h2>
+<pre><code>          You (laptop / phone)
+                 |  WARP client + Entra ID SSO + MFA
+                 v
+        Cloudflare Zero Trust (team: scslabs)
+   +-------------+---------------------------+
+   | Access      | Tunnel (cloudflared)      | Mesh / private routes
+   | (SSO gate)  | public apps               | home lab &lt;-&gt; OCI
+   v             v                           v
+ Proxmox (home lab)  &lt;------ private ------&gt;  OCI (hub VCN 10.0.0.0/16)
+ VMs, containers, DBs                         VMs, Object Storage
+        ^                                         ^
+        +---- GitLab CI -&gt; Terraform + Ansible ---+
+                   ^              |
+             Doppler (secrets)    v
+             GitGuardian (scan)   Grafana Cloud / Better Stack -&gt; ntfy
+</code></pre>
+<h2 id="phase-0-before-you-start">Phase 0: Before You Start</h2>
+<p>Rebuilding is only painless if you prepared before things broke. Make sure these exist and are current:</p>
+<ul>
+<li>&#9744; VM backups from Proxmox Backup Server, with a copy off-site in OCI Object Storage</li>
+<li>&#9744; The GitLab homelab repo is up to date (Terraform, Ansible, scripts, docs)</li>
+<li>&#9744; KeePass database copied to a second device</li>
+<li>&#9744; An export of Doppler secrets</li>
+<li>&#9744; Cloudflare tunnel token and zone ID stored in KeePass</li>
+<li>&#9744; An up-to-date list of lab applications and the draw.io network diagram</li>
+<li>&#9744; Proxmox VE ISO written to a USB stick</li>
+</ul>
+<blockquote>
+<p><strong>Tip:</strong> if any item is missing today, fix it before you need it. A runbook without backups is just a wish list.</p>
+</blockquote>
+<h2 id="phase-1-accounts-identity-and-secrets">Phase 1: Accounts, Identity and Secrets</h2>
+<p>Set up logins and secrets first, so every later step can use SSO and stored secrets instead of typed passwords.</p>
+<ol>
+<li><strong>KeePass</strong> – restore the database. Generate a unique password for every account; never reuse one.</li>
+<li><strong>Microsoft Entra ID (Free)</strong><ul>
+<li>Create the tenant admin and a separate <strong>break-glass</strong> admin with a long random password.</li>
+<li>Enforce MFA. On the free tier use <strong>per-user MFA (Enforced)</strong> for an MFA prompt on every sign-in, or Security Defaults for a lighter setup (you can't use both).</li>
+<li>Register Microsoft Authenticator (and a backup method) at <code>https://aka.ms/mysecurityinfo</code>.</li>
+</ul>
+</li>
+<li><strong>Cloudflare</strong> – confirm the domain zone is active and create a scoped API token: <em>Zone → DNS → Edit</em> for that zone only.</li>
+<li><strong>Cloudflare Zero Trust</strong> – create the team, add Entra ID as a login method, set a sensible session duration (8–24 h).</li>
+<li><strong>Email Routing</strong> – recreate the forwarding address used for lab alerts and sign-ups.</li>
+<li><strong>Doppler</strong> – recreate the project and environments; load secrets (Cloudflare token, OCI API key, DB passwords).</li>
+<li><strong>GitGuardian</strong> – connect your Git provider so every push is scanned for leaked secrets.</li>
+</ol>
+<p><strong>Check:</strong> you can sign in to Cloudflare Zero Trust with Entra ID and get an MFA prompt.</p>
+<h2 id="phase-2-physical-network-and-proxmox">Phase 2: Physical Network and Proxmox</h2>
+<p>Get the host up on a planned network before creating any VM. Re-addressing later is painful.</p>
+<h3 id="21-plan-ips-and-vlans-on-paper">2.1 Plan IPs and VLANs on paper</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>VLAN</th>
+<th>Subnet</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>10 MGMT</td>
+<td>192.168.10.0/24</td>
+<td>Proxmox UI, switch, tunnel connectors</td>
+</tr>
+<tr>
+<td>20 LAB</td>
+<td>192.168.20.0/24</td>
+<td>Lab VMs</td>
+</tr>
+<tr>
+<td>30 STORAGE</td>
+<td>192.168.30.0/24</td>
+<td>NAS / NFS, backups</td>
+</tr>
+<tr>
+<td>40 HOME</td>
+<td>192.168.1.0/24</td>
+<td>Family devices (kept separate)</td>
+</tr>
+<tr>
+<td>50 IoT/Guest</td>
+<td>192.168.50.0/24</td>
+<td>TVs, smart devices</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-switch-and-proxmox-install">2.2 Switch and Proxmox install</h3>
+<ol>
+<li>Create the VLANs on the smart switch and make the Proxmox port a trunk.</li>
+<li>Install Proxmox VE on the SSD with a static IP in MGMT.</li>
+<li>Post-install:</li>
+</ol>
+<pre><code class="language-bash"># Use the no-subscription repository, then update
+apt update &amp;&amp; apt full-upgrade -y
+</code></pre>
+<ol start="4">
+<li>Make the bridge VLAN-aware (<code>vmbr0</code> → <em>VLAN aware</em> in the network settings).</li>
+<li>Add storage: the large HDD and external drives (LVM-thin for VMs, a directory for backups).</li>
+</ol>
+<h3 id="23-harden-proxmox">2.3 Harden Proxmox</h3>
+<ul>
+<li>Enable TOTP 2FA on <code>root@pam</code> and create a named admin user for daily work.</li>
+<li>Enable the Proxmox firewall and allow ports 8006 and 22 only from MGMT and the tunnel connector. <strong>Add the allow rule before enabling the firewall</strong> or you lock yourself out.</li>
+<li>Optional: an <strong>OPNsense</strong> VM to route and firewall between VLANs.</li>
+</ul>
+<h3 id="24-vm-templates">2.4 VM templates</h3>
+<p>Build cloud-init templates (Ubuntu, Oracle Linux) from official cloud images so every later VM is a clone in seconds.</p>
+<h2 id="phase-3-cloudflare-zero-trust-networking">Phase 3: Cloudflare Zero Trust Networking</h2>
+<p>Cloudflare is my only DNS (internal and public), my VPN, and the layer that publishes apps. No ports are open on the home router.</p>
+<ol>
+<li><strong>Tunnel</strong> – install <code>cloudflared</code> in a small LXC/VM on MGMT (not on the Proxmox host itself) and create the tunnel.</li>
+<li><strong>Private network routes</strong> – advertise only the MGMT, LAB and STORAGE ranges. Never the HOME or IoT ranges.</li>
+<li><strong>WARP client</strong> – enroll your devices. In <em>Split Tunnels</em>, make sure the lab and OCI ranges go through WARP (remove <code>192.168.0.0/16</code> from the default exclude list, or switch to include mode).</li>
+<li><strong>Mesh</strong> – the OCI-side connector (Phase 4) completes home lab ↔ OCI routing.</li>
+<li><strong>DNS</strong> – internal names as DNS-only records, e.g. <code>pve.int.example.com → 192.168.10.x</code>, or Gateway resolver policies so private names resolve only for WARP users.</li>
+<li><strong>Gateway network policies</strong> – allow your identity to admin IPs and ports; block everyone else.</li>
+<li><strong>Proxmox stays private</strong> – reachable over WARP only, or (if public) behind an Access policy requiring Entra login + MFA + a WARP-connected device.</li>
+<li><strong>Fallback</strong> – keep LAN access to the Proxmox IP and a second path (e.g. a Tailscale node) for when the tunnel is down.</li>
+</ol>
+<p><strong>Check:</strong> with WARP on, the Proxmox UI opens by private IP; with WARP off from mobile data, it does not.</p>
+<h2 id="phase-4-oci-side">Phase 4: OCI Side</h2>
+<p>Build OCI with Terraform from Phase 5 where possible. These are the pieces and their order.</p>
+<ol>
+<li><strong>Compartments and IAM</strong> – a lab compartment, an admin group, and an API key for Terraform (stored in Doppler).</li>
+<li><strong>Hub VCN</strong> – <code>10.0.0.0/16</code> with public and private subnets. Plan spoke VCNs (<code>10.1.0.0/16</code>, <code>10.2.0.0/16</code>) attached via a DRG now, so you never re-address.</li>
+<li><strong>Mesh connector VM</strong> in the hub private subnet. Enable <strong>skip source/destination check</strong> on its VNIC so it can forward traffic.</li>
+<li><strong>Route tables</strong> – home lab ranges (<code>192.168.10.0/24</code>, <code>.20</code>, <code>.30</code>) → the connector VM's private IP.</li>
+<li><strong>Security lists / NSGs</strong> – allow those ranges only on the ports you need.</li>
+<li><strong>DNS</strong> – point VMs at Cloudflare and test that home lab names resolve.</li>
+<li><strong>Object Storage bucket</strong> for off-site backups.</li>
+</ol>
+<p><strong>Check:</strong> an OCI VM can ping a home lab VM, and the reverse.</p>
+<h2 id="phase-5-automation">Phase 5: Automation</h2>
+<p>Once GitLab and Terraform are wired up, every future rebuild is mostly <code>terraform apply</code> plus an Ansible run.</p>
+<ol>
+<li><strong>GitLab</strong> – clone the homelab repo and register a GitLab Runner (an LXC on the LAB VLAN).</li>
+<li><strong>HCP Terraform</strong> – workspaces for <code>oci</code> and <code>proxmox</code>, connected to the repo, with sensitive variables fed from Doppler.</li>
+<li><strong>Terraform</strong> – OCI networking and compute (Phase 4), Proxmox VMs cloned from the cloud-init templates.</li>
+<li><strong>Ansible</strong> – base hardening, Docker, Grafana Alloy agent, application roles.</li>
+<li><strong>CI pipeline:</strong></li>
+</ol>
+<pre><code>lint  -&gt;  secret / IaC scan (GitGuardian, Trivy)  -&gt;  terraform plan  -&gt;  manual approve  -&gt;  apply  -&gt;  ansible
+</code></pre>
+<h2 id="phase-6-apps-tls-and-access">Phase 6: Apps, TLS and Access</h2>
+<p>Every app gets a real TLS certificate and sits behind Entra SSO with MFA.</p>
+<ol>
+<li><strong>Proxmox certificate</strong> – Proxmox has ACME built in. Add a Let's Encrypt account and the <strong>Cloudflare DNS plugin</strong> (with your scoped API token), then order a certificate for <code>pve.int.example.com</code>. The DNS-01 challenge works even though the host is private.</li>
+<li><strong>Reverse proxy</strong> – Nginx Proxy Manager or Traefik with a wildcard <code>*.int.example.com</code> certificate, so internal apps get HTTPS without ports in URLs.</li>
+<li><strong>Docker apps</strong> – start with <code>traefik/whoami</code> (shows the headers Cloudflare passes, including the authenticated email), Uptime Kuma, Homepage, CloudBeaver and iperf3.</li>
+<li><strong>Public apps</strong> – a tunnel public hostname plus an Access application:<ul>
+<li>Include: your email</li>
+<li>Require: Authentication Method = <strong>mfa</strong></li>
+<li>Require: <strong>Gateway</strong> (WARP-connected) for admin UIs</li>
+</ul>
+</li>
+<li><strong>Edge protection</strong> – a WAF country rule, rate limiting on login pages, Bot Fight Mode, SSL <strong>Full (strict)</strong>.</li>
+<li><strong>External services</strong> – MongoDB Atlas (tight IP allow-list), Grafana Cloud, Better Stack, ntfy.</li>
+</ol>
+<h2 id="phase-7-monitoring-and-alerts">Phase 7: Monitoring and Alerts</h2>
+<p>Inside checks, outside checks, one alert channel.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Layer</th>
+<th>Tool</th>
+<th>What it watches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Metrics and logs</td>
+<td>Grafana Cloud + Grafana Alloy agent</td>
+<td>CPU, memory, disk, logs from Proxmox and OCI VMs</td>
+</tr>
+<tr>
+<td>Internal health</td>
+<td>Uptime Kuma</td>
+<td>Gateways, mesh connectors, Proxmox, OCI VMs, TLS expiry</td>
+</tr>
+<tr>
+<td>External uptime</td>
+<td>Better Stack</td>
+<td>Public URLs (keyword check on the Access login page)</td>
+</tr>
+<tr>
+<td>Platform events</td>
+<td>Cloudflare Notifications</td>
+<td>Tunnel down, Access login failures</td>
+</tr>
+<tr>
+<td>Alert delivery</td>
+<td>ntfy + email</td>
+<td>Everything above, to the phone</td>
+</tr>
+</tbody>
+</table></div>
+<p>Set at least one alert for <strong>"mesh link down"</strong>; it is the single failure that breaks the most things.</p>
+<h2 id="phase-8-backups-and-validation">Phase 8: Backups and Validation</h2>
+<h3 id="backups">Backups</h3>
+<ol>
+<li><strong>Proxmox Backup Server</strong> as a VM, writing to the large HDD; nightly jobs for all VMs.</li>
+<li>A weekly copy of backups to <strong>OCI Object Storage</strong> (3-2-1 rule: three copies, two media, one off-site).</li>
+<li>Also back up <code>/etc/pve</code>, the tunnel configuration and the KeePass file.</li>
+</ol>
+<h3 id="validation-checklist">Validation checklist</h3>
+<p>The rebuild is done when every box is ticked:</p>
+<ul>
+<li>&#9744; WARP on: Proxmox UI opens by private name with a valid certificate</li>
+<li>&#9744; WARP off: Proxmox is unreachable from outside</li>
+<li>&#9744; A public app asks for Entra password + MFA before loading</li>
+<li>&#9744; An OCI VM pings a home lab VM and back over the mesh</li>
+<li>&#9744; iperf3 between home and OCI gives the expected throughput</li>
+<li>&#9744; A test alert reaches ntfy on the phone</li>
+<li>&#9744; A VM restore from backup actually works</li>
+<li>&#9744; The application list and network diagram are updated</li>
+</ul>
+<h2 id="lessons-learned">Lessons Learned</h2>
+<ul>
+<li><strong>Identity before infrastructure.</strong> With SSO and secrets in place first, nothing in later phases needs a typed password.</li>
+<li><strong>Plan addresses once.</strong> VLANs and OCI CIDRs chosen on paper save a painful re-addressing later.</li>
+<li><strong>No open ports.</strong> Cloudflare Tunnel and WARP mean the home router exposes nothing.</li>
+<li><strong>Keep a back door.</strong> Local LAN access and a second remote path save you when the tunnel breaks.</li>
+<li><strong>Test restores, not just backups.</strong> A backup you have never restored is a hope, not a backup.</li>
+</ul>
+<h2 id="conclusion">Conclusion</h2>
+<p>With this order, a full rebuild becomes predictable: accounts and MFA, then the network and Proxmox, then Cloudflare and OCI, then automation, apps, monitoring and backups. Once Phase 5 is in place, most of the lab comes back with <code>terraform apply</code> and an Ansible run.</p>
+<p><em>Next in the series: adding a PAM layer (JumpServer / OpenBao) and VLAN segmentation with OPNsense.</em></p>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab series</p></footer>
+</body>
+</html>

@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Self-Hosted GitLab Runner on Proxmox: Fixing 3 Common Registration Errors</title>
+<meta name="description" content="Why the GitHub Actions runner failed against GitLab, how a DNS timeout blocked registration, and the clean, secure way to register gitlab-runner in a homelab.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">DevOps · GitLab · CI/CD · Homelab</span>
+    <h1>Self-Hosted GitLab Runner on Proxmox: Fixing 3 Common Registration Errors</h1>
+    <p class="lead">Why the GitHub Actions runner failed against GitLab, how a DNS timeout blocked registration, and the clean, secure way to register gitlab-runner in a homelab.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 9 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#error-1-not-configured-run-config-sh-to-configure-the-runner">Error 1: "Not configured. Run config.sh to configure the runner"</a></li><li><a href="#error-2-dns-timeout-when-registering">Error 2: DNS timeout when registering</a></li><li><a href="#error-3-api-v3-is-no-longer-supported-use-api-v4-instead">Error 3: "API V3 is no longer supported. Use API V4 instead"</a></li><li><a href="#the-correct-setup-gitlab-runner">The Correct Setup: GitLab Runner</a></li><li><a href="#best-practices">Best Practices</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>I wanted a self-hosted CI runner in my Proxmox homelab for a GitLab project. On the way, I hit three errors in a row. Each one taught me something, so this post walks through them in order and then gives the clean setup.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Runner host</td>
+<td>Ubuntu VM on Proxmox (<code>github-runner</code>)</td>
+</tr>
+<tr>
+<td>Code hosting</td>
+<td>GitLab.com (<code>gitlab.com/&lt;group&gt;/homelab</code>)</td>
+</tr>
+<tr>
+<td>Runner</td>
+<td><code>gitlab-runner</code> 19.x, shell or Docker executor</td>
+</tr>
+<tr>
+<td>Mistake to avoid</td>
+<td>Using GitHub's <code>actions-runner</code> with a GitLab token</td>
+</tr>
+</tbody>
+</table></div>
+<div class="note warn"><strong>The key lesson</strong>GitHub Actions runners and GitLab runners are different products. A GitHub runner (<code>config.sh</code>) only accepts a GitHub token, and <code>gitlab-runner</code> only accepts a GitLab <code>glrt-</code> token. They can't be mixed.</div>
+
+<h2 id="error-1-not-configured-run-config-sh-to-configure-the-runner">Error 1: "Not configured. Run config.sh to configure the runner"</h2>
+<p>The <code>actions-runner</code> systemd service started and then exited straight away:</p>
+<pre><code>run.sh: An error occurred: Not configured. Run config.(sh/cmd) to configure the runner.
+Runner listener exit with terminated error, stop the service, no retry needed.
+actions-runner.service: Deactivated successfully.
+</code></pre>
+<p><strong>Cause:</strong> the GitHub runner looks for the <code>.runner</code> and <code>.credentials</code> files that <code>config.sh</code> creates. They didn't exist, because the runner was never registered.</p>
+<p><strong>Check:</strong></p>
+<pre><code class="language-bash">ls -la /opt/actions-runner/ | grep -E '\.runner|\.credentials'
+</code></pre>
+<p>If you really want a GitHub runner, register it with a token from <strong>GitHub → repo → Settings → Actions → Runners → New self-hosted runner</strong>, and run <code>config.sh</code> as a non-root user. My code lives on GitLab, though, so the GitHub runner was the wrong tool from the start.</p>
+<h2 id="error-2-dns-timeout-when-registering">Error 2: DNS timeout when registering</h2>
+<pre><code>dial tcp: lookup gitlab.com on 192.168.1.12:53: read udp ... i/o timeout
+PANIC: Failed to verify the runner.
+</code></pre>
+<p><strong>Cause:</strong> the VM was configured to use 192.168.1.12 as its DNS server, and that server wasn't answering. This has nothing to do with the runner. Nothing on the VM could resolve names.</p>
+<p><strong>Diagnose:</strong></p>
+<pre><code class="language-bash">cat /etc/resolv.conf
+resolvectl status | grep -A2 'DNS Servers'
+ping -c2 192.168.1.12        # is the DNS server up?
+ping -c2 8.8.8.8             # is there internet at all?
+nslookup gitlab.com 8.8.8.8  # does public DNS work?
+</code></pre>
+<p><strong>Fix (systemd-resolved):</strong> point the VM at a DNS server that works, and keep a fallback.</p>
+<pre><code class="language-bash">sudo sed -i 's/^#\?DNS=.*/DNS=192.168.1.1/; s/^#\?FallbackDNS=.*/FallbackDNS=1.1.1.1 8.8.8.8/' /etc/systemd/resolved.conf
+sudo systemctl restart systemd-resolved
+resolvectl query gitlab.com
+</code></pre>
+<p>If the address came from netplan or cloud-init, fix it there too, or it will come back after a reboot.</p>
+<h2 id="error-3-api-v3-is-no-longer-supported-use-api-v4-instead">Error 3: "API V3 is no longer supported. Use API V4 instead"</h2>
+<p>Once DNS worked, I ran the GitHub runner's <code>config.sh</code> against my GitLab URL:</p>
+<pre><code>POST https://gitlab.com/api/v3/actions/runner-registration
+{&quot;error&quot;:&quot;API V3 is no longer supported. Use API V4 instead.&quot;}
+Response status code does not indicate success: 410 (Gone).
+</code></pre>
+<p><strong>Cause:</strong> <code>config.sh</code> speaks GitHub's registration API. GitLab received a GitHub-style request and rejected it. No setting fixes this. Use <code>gitlab-runner</code> instead.</p>
+<h2 id="the-correct-setup-gitlab-runner">The Correct Setup: GitLab Runner</h2>
+<h3 id="step-1-install-gitlab-runner">Step 1: Install gitlab-runner</h3>
+<pre><code class="language-bash">curl -L &quot;https://packages.gitlab.com/install/repositories/runner/gitlab-runner/script.deb.sh&quot; | sudo bash
+sudo apt install -y gitlab-runner
+gitlab-runner --version
+</code></pre>
+<h3 id="step-2-create-the-runner-in-gitlab">Step 2: Create the runner in GitLab</h3>
+<ol>
+<li>Go to <strong>Project → Settings → CI/CD → Runners → New project runner</strong>.</li>
+<li>Add tags (for example <code>homelab, shell</code>), and decide whether it can run untagged jobs.</li>
+<li>Click <strong>Create runner</strong> and copy the <code>glrt-...</code> token. It's shown only once.</li>
+</ol>
+<h3 id="step-3-register-it">Step 3: Register it</h3>
+<pre><code class="language-bash">sudo gitlab-runner register \
+  --non-interactive \
+  --url https://gitlab.com \
+  --token &quot;$GLRT_TOKEN&quot; \
+  --executor shell \
+  --description homelab-runner
+</code></pre>
+<p>For jobs in isolated containers, use the Docker executor:</p>
+<pre><code class="language-bash">sudo gitlab-runner register --non-interactive \
+  --url https://gitlab.com --token &quot;$GLRT_TOKEN&quot; \
+  --executor docker --docker-image alpine:latest \
+  --description homelab-docker-runner
+</code></pre>
+<h3 id="step-4-verify">Step 4: Verify</h3>
+<pre><code class="language-bash">sudo gitlab-runner verify
+sudo systemctl status gitlab-runner --no-pager
+sudo gitlab-runner list
+</code></pre>
+<p>In GitLab, the runner should show a green dot under <strong>Settings → CI/CD → Runners</strong>.</p>
+<h3 id="step-5-test-with-a-pipeline">Step 5: Test with a pipeline</h3>
+<p>Add a <code>.gitlab-ci.yml</code> file to the repo:</p>
+<pre><code class="language-yaml">stages: [test]
+
+hello:
+  stage: test
+  tags: [homelab]
+  script:
+    - hostname
+    - uname -a
+    - echo &quot;Runner works&quot;
+</code></pre>
+<p>Push it and watch the job run on your VM.</p>
+<h3 id="step-6-remove-the-github-runner">Step 6: Remove the GitHub runner</h3>
+<pre><code class="language-bash">sudo systemctl disable --now actions-runner
+</code></pre>
+<h2 id="best-practices">Best Practices</h2>
+<ul>
+<li><strong>Treat the <code>glrt-</code> token as a password.</strong> Put it in a variable (<code>read -s GLRT_TOKEN</code>) instead of typing it into a command line, and don't share it in screenshots. If it leaks, reset it under Settings → CI/CD → Runners.</li>
+<li><strong>Use a dedicated VM or LXC</strong> for the runner. CI jobs run arbitrary code from the repo.</li>
+<li><strong>Prefer the Docker executor</strong> for untrusted or mixed workloads. The shell executor runs jobs as the <code>gitlab-runner</code> user directly on the host.</li>
+<li><strong>Use tags</strong> so jobs only land on runners meant for them.</li>
+<li><strong>Fix DNS first.</strong> Most "runner can't connect" errors are DNS or network errors.</li>
+<li><strong>Keep the runner updated</strong> with <code>sudo apt upgrade gitlab-runner</code>. It must stay compatible with GitLab.com.</li>
+<li><strong>Set <code>concurrent</code></strong> in <code>/etc/gitlab-runner/config.toml</code> to match the VM's CPU and RAM.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Not configured. Run config.sh</code></td>
+<td>GitHub runner never registered</td>
+<td>Register it, or use <code>gitlab-runner</code> for GitLab</td>
+</tr>
+<tr>
+<td><code>lookup gitlab.com ... i/o timeout</code></td>
+<td>DNS server down</td>
+<td>Fix <code>/etc/systemd/resolved.conf</code> or netplan</td>
+</tr>
+<tr>
+<td><code>API V3 is no longer supported</code> (410)</td>
+<td>GitHub runner pointed at GitLab</td>
+<td>Use <code>gitlab-runner register</code></td>
+</tr>
+<tr>
+<td><code>403 Forbidden</code> on register</td>
+<td>Token expired or used already</td>
+<td>Create a new runner token</td>
+</tr>
+<tr>
+<td>Jobs stuck on "pending"</td>
+<td>Tag mismatch, or runner offline</td>
+<td>Check tags and <code>gitlab-runner verify</code></td>
+</tr>
+</tbody>
+</table></div>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Networking series</p></footer>
+</body>
+</html>

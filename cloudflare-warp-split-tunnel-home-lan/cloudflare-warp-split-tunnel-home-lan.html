@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare WARP Blocks Access to My Home LAN: Fixing Split Tunnels</title>
+<meta name="description" content="A homelab app works with WARP off and fails with WARP on. How to prove where traffic stops and fix the device profile&#x27;s split tunnel settings.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Cloudflare · WARP · Networking · Homelab</span>
+    <h1>Cloudflare WARP Blocks Access to My Home LAN: Fixing Split Tunnels</h1>
+    <p class="lead">A homelab app works with WARP off and fails with WARP on. How to prove where traffic stops and fix the device profile&#x27;s split tunnel settings.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 8 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#step-1-prove-the-server-is-healthy">Step 1: Prove the Server Is Healthy</a></li><li><a href="#step-2-check-whether-the-request-reaches-the-server">Step 2: Check Whether the Request Reaches the Server</a></li><li><a href="#step-3-test-from-the-client">Step 3: Test From the Client</a></li><li><a href="#why-warp-breaks-lan-access">Why WARP Breaks LAN Access</a></li><li><a href="#step-4-find-the-profile-your-device-uses">Step 4: Find the Profile Your Device Uses</a></li><li><a href="#step-5-fix-the-split-tunnel">Step 5: Fix the Split Tunnel</a></li><li><a href="#step-6-verify">Step 6: Verify</a></li><li><a href="#best-practices">Best Practices</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>A web app on my homelab (Oracle ORDS at <code>http://192.168.1.16:8181</code>) worked from every machine on the LAN, but not from my Mac. Safari showed <strong>"Can't connect to the server"</strong>. The server was healthy. The cause was <strong>Cloudflare WARP</strong> on the Mac. This post shows how to prove where traffic stops and how to fix WARP's split tunnels.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Client</td>
+<td>macOS with the Cloudflare WARP (Zero Trust) client</td>
+</tr>
+<tr>
+<td>Server</td>
+<td>Docker host on Proxmox, 192.168.1.16</td>
+</tr>
+<tr>
+<td>Symptom</td>
+<td>Works with WARP off, fails with WARP on</td>
+</tr>
+<tr>
+<td>Fix area</td>
+<td>Zero Trust → Devices → Device profiles → Split Tunnels</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-1-prove-the-server-is-healthy">Step 1: Prove the Server Is Healthy</h2>
+<p>Test from the inside out. The first test that fails shows you where the problem is.</p>
+<pre><code class="language-bash"># 1. Inside the container
+docker exec &lt;ords-container&gt; curl -s -o /dev/null -w &quot;%{http_code}\n&quot; http://localhost:8080/ords/
+
+# 2. On the Docker host
+curl -i http://localhost:8181/ords/
+curl -i http://192.168.1.16:8181/ords/
+</code></pre>
+<p>All three returned <code>302 Found</code>, so the application, Docker port mapping and host networking were fine.</p>
+<h2 id="step-2-check-whether-the-request-reaches-the-server">Step 2: Check Whether the Request Reaches the Server</h2>
+<p>The application's access log is the best clue. Requests from the host and the Docker gateway appeared, but <strong>none came from the Mac</strong>. To confirm, watch the server while you retry from the client:</p>
+<pre><code class="language-bash">tcpdump -ni any port 8181
+</code></pre>
+<p>No packets arrived. The request was lost <strong>before</strong> it reached the server, so the cause was on the client side or the network.</p>
+<h2 id="step-3-test-from-the-client">Step 3: Test From the Client</h2>
+<p>Run these <strong>on the Mac</strong> (not on the server; it's an easy mistake when you have several terminals open):</p>
+<pre><code class="language-bash">ifconfig | grep &quot;inet &quot;
+ping -c3 192.168.1.16
+nc -vz 192.168.1.16 8181
+curl -i http://192.168.1.16:8181/ords/
+</code></pre>
+<p>Then repeat with WARP off. If it works with WARP off and fails with WARP on, WARP is routing your LAN traffic away.</p>
+<h2 id="why-warp-breaks-lan-access">Why WARP Breaks LAN Access</h2>
+<p>In <strong>Exclude</strong> mode (the default), WARP sends <strong>all</strong> traffic to Cloudflare except the ranges on the exclude list. The default list includes private ranges such as <code>10.0.0.0/8</code>, <code>172.16.0.0/12</code> and <code>192.168.0.0/16</code>, so LAN traffic stays local.</p>
+<p>My profiles were missing <code>192.168.0.0/16</code>. It had been removed, probably while I was setting up the mesh network. Traffic to 192.168.1.x was therefore sent into the WARP tunnel instead of to my LAN.</p>
+<h2 id="step-4-find-the-profile-your-device-uses">Step 4: Find the Profile Your Device Uses</h2>
+<p>Device profiles are evaluated <strong>in order</strong>, and the first match wins. Editing the wrong profile changes nothing.</p>
+<ol>
+<li>Go to <strong>Zero Trust → Team &amp; Resources → Devices → Your devices</strong>, open your device, and note the profile.</li>
+<li>Or run this on the Mac:</li>
+</ol>
+<pre><code class="language-bash">warp-cli settings | grep -iE 'profile|mode'
+</code></pre>
+<h2 id="step-5-fix-the-split-tunnel">Step 5: Fix the Split Tunnel</h2>
+<h3 id="option-a-keep-lan-traffic-local-simplest">Option A: Keep LAN traffic local (simplest)</h3>
+<ol>
+<li><strong>Device profiles → (your profile) → Split Tunnels → Exclude IPs and domains</strong>.</li>
+<li><strong>Add split tunnel entries:</strong> Type <code>IP Address</code>, value <code>192.168.1.0/24</code>, description <code>Home LAN</code>.</li>
+<li>Save, then reconnect WARP (toggle it off and on).</li>
+</ol>
+<h3 id="option-b-reach-the-lan-through-cloudflare-from-anywhere">Option B: Reach the LAN through Cloudflare from anywhere</h3>
+<p>If you want to reach <code>192.168.1.x</code> while away from home:</p>
+<ol>
+<li><strong>Networks → Tunnels → your tunnel → Private networks (CIDR)</strong> → add <code>192.168.1.0/24</code>. Or use a WARP Connector or mesh node.</li>
+<li>Keep <code>192.168.1.0/24</code> <strong>off</strong> the exclude list, so WARP sends it into the tunnel.</li>
+<li>Add a Gateway network policy that allows only your users to reach that range.</li>
+<li>Make sure the return path works. See the next post in this series: when a mesh node handles the traffic, every LAN host needs a route back.</li>
+</ol>
+<h2 id="step-6-verify">Step 6: Verify</h2>
+<pre><code class="language-bash">warp-cli tunnel ip list | grep 192.168   # Option A: the range should be listed as excluded
+curl -i http://192.168.1.16:8181/ords/
+</code></pre>
+<h2 id="best-practices">Best Practices</h2>
+<ul>
+<li><strong>Don't delete the default private-range excludes</strong> unless you have a replacement plan (Option B).</li>
+<li><strong>Use one clear profile per purpose</strong> (for example "Home laptop", "Mesh nodes"), and keep the order intentional.</li>
+<li><strong>Exclude the narrowest range you need</strong> (<code>192.168.1.0/24</code> rather than all of <code>192.168.0.0/16</code>) if other private ranges are routed through Cloudflare.</li>
+<li><strong>Test after every profile change</strong>, and reconnect WARP so it picks up the new policy.</li>
+<li><strong>Use <code>tcpdump</code> on the server.</strong> It answers "did my packet arrive?" in seconds.</li>
+<li><strong>Check for an asymmetric route</strong> if some LAN hosts work over WARP and others don't. That's the next post.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Likely cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Works with WARP off, fails with WARP on</td>
+<td>LAN range not excluded</td>
+<td>Add <code>192.168.1.0/24</code> to the exclude list</td>
+</tr>
+<tr>
+<td>Edited a profile, nothing changed</td>
+<td>Device matches a different profile</td>
+<td>Check the device's profile and the profile order</td>
+</tr>
+<tr>
+<td>Some LAN hosts work, one doesn't</td>
+<td>Missing return route on that host</td>
+<td>Add a route to the WARP range via the mesh node</td>
+</tr>
+<tr>
+<td><code>curl</code> works in Terminal, Safari fails</td>
+<td>Browser or Local Network permission</td>
+<td>System Settings → Privacy &amp; Security → Local Network</td>
+</tr>
+</tbody>
+</table></div>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Networking series</p></footer>
+</body>
+</html>

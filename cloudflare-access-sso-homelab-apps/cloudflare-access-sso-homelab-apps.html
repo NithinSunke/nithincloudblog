@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare Access as SSO for Homelab Apps (vs Authentik)</title>
+<meta name="description" content="Use Cloudflare Zero Trust Access as a login gate or as an OIDC/SAML identity provider for your self-hosted apps, and when Authentik is still the better choice.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Cloudflare · Zero Trust · SSO · Homelab</span>
+    <h1>Cloudflare Access as SSO for Homelab Apps (vs Authentik)</h1>
+    <p class="lead">Use Cloudflare Zero Trust Access as a login gate or as an OIDC/SAML identity provider for your self-hosted apps, and when Authentik is still the better choice.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 11 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#how-cloudflare-access-sso-works">How Cloudflare Access SSO Works</a></li><li><a href="#cloudflare-access-vs-authentik">Cloudflare Access vs Authentik</a></li><li><a href="#prerequisites">Prerequisites</a></li><li><a href="#method-1-protect-an-app-with-an-access-login-gate">Method 1: Protect an App with an Access Login Gate</a></li><li><a href="#method-2-use-cloudflare-as-an-oidc-provider-access-for-saas">Method 2: Use Cloudflare as an OIDC Provider (Access for SaaS)</a></li><li><a href="#best-practices">Best Practices</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>Authentik is a popular self-hosted SSO provider for homelabs. If you already use Cloudflare Zero Trust, you may not need it: <strong>Cloudflare Access</strong> can act as single sign-on for your applications too. This post compares the two and walks through both ways to use Cloudflare Access.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Product</td>
+<td>Cloudflare Zero Trust → Access</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Free plan, up to 50 users</td>
+</tr>
+<tr>
+<td>Protocols</td>
+<td>Access login gate, OIDC, SAML 2.0</td>
+</tr>
+<tr>
+<td>Upstream login</td>
+<td>Entra ID, Google, GitHub, Okta, generic OIDC/SAML, email one-time PIN</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="how-cloudflare-access-sso-works">How Cloudflare Access SSO Works</h2>
+<p>Cloudflare Access doesn't store users or passwords. It always passes the login to an <strong>identity provider (IdP)</strong> you connect, such as Entra ID, Google, GitHub, or the built-in <strong>one-time PIN</strong> sent by email. After the user signs in, Access applies your policy (who, from which country, which device) and issues a signed token.</p>
+<p>You can use it in two ways:</p>
+<ol>
+<li><strong>Login gate (self-hosted application).</strong> Cloudflare sits in front of the app. Users authenticate at Cloudflare before any request reaches your server. This works for any app, even one with no SSO support.</li>
+<li><strong>Identity provider for the app (Access for SaaS: OIDC or SAML).</strong> The app has an "OpenID Connect" or "SAML" login option, and Cloudflare is the provider. The user's identity flows into the app, so the account is created automatically and the user is signed in as themselves.</li>
+</ol>
+<h2 id="cloudflare-access-vs-authentik">Cloudflare Access vs Authentik</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th></th>
+<th>Cloudflare Access</th>
+<th>Authentik</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Hosting</td>
+<td>Cloudflare's cloud, nothing to run</td>
+<td>Self-hosted container</td>
+</tr>
+<tr>
+<td>User store</td>
+<td>None; uses an upstream IdP or email OTP</td>
+<td>Its own users, groups and MFA</td>
+</tr>
+<tr>
+<td>Works LAN-only or offline</td>
+<td>No; needs internet and Cloudflare</td>
+<td>Yes</td>
+</tr>
+<tr>
+<td>Protocols</td>
+<td>Login gate, OIDC, SAML</td>
+<td>OIDC, SAML, LDAP, RADIUS, proxy outpost</td>
+</tr>
+<tr>
+<td>Device and location checks</td>
+<td>Yes (WARP posture, country, IP)</td>
+<td>Limited</td>
+</tr>
+<tr>
+<td>Maintenance</td>
+<td>None</td>
+<td>Updates, backups, DB</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>When to pick which:</strong></p>
+<ul>
+<li><strong>Cloudflare Access:</strong> apps exposed through Cloudflare Tunnel, little maintenance, logins with Entra ID or Google.</li>
+<li><strong>Authentik:</strong> LAN-only apps, LDAP for Proxmox, Jellyfin or NAS logins, or full local control.</li>
+<li><strong>Both:</strong> connect Authentik to Cloudflare as a generic OIDC IdP, so one user directory serves both.</li>
+</ul>
+<h2 id="prerequisites">Prerequisites</h2>
+<ul>
+<li>A domain on Cloudflare (for example <code>example.com</code>).</li>
+<li>A Cloudflare Zero Trust team (Zero Trust dashboard → Settings → team domain <code>yourteam.cloudflareaccess.com</code>).</li>
+<li>At least one login method under <strong>Settings → Authentication</strong>. One-time PIN is enabled by default.</li>
+<li>For the login gate: the app published through a <strong>Cloudflare Tunnel</strong> (<code>cloudflared</code>).</li>
+</ul>
+<h2 id="method-1-protect-an-app-with-an-access-login-gate">Method 1: Protect an App with an Access Login Gate</h2>
+<p>This example uses Grafana at <code>grafana.example.com</code>, served through a tunnel.</p>
+<h3 id="step-1-publish-the-app-through-the-tunnel">Step 1: Publish the app through the tunnel</h3>
+<p>Go to <strong>Zero Trust → Networks → Tunnels → your tunnel → Public hostname → Add</strong>:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Subdomain</td>
+<td><code>grafana</code></td>
+</tr>
+<tr>
+<td>Domain</td>
+<td><code>example.com</code></td>
+</tr>
+<tr>
+<td>Service</td>
+<td><code>http://192.168.1.20:3000</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-2-create-the-access-application">Step 2: Create the Access application</h3>
+<ol>
+<li><strong>Access → Applications → Add an application → Self-hosted.</strong></li>
+<li>Name it <code>Grafana</code>, and set the domain to <code>grafana.example.com</code>.</li>
+<li>Set the session duration (for example, 24 hours).</li>
+<li>Select the identity providers to offer (for example, Entra ID and One-time PIN).</li>
+</ol>
+<h3 id="step-3-add-a-policy">Step 3: Add a policy</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Policy name</td>
+<td><code>Admins</code></td>
+</tr>
+<tr>
+<td>Action</td>
+<td>Allow</td>
+</tr>
+<tr>
+<td>Include</td>
+<td>Emails: <code>you@example.com</code> (or an Entra ID group)</td>
+</tr>
+<tr>
+<td>Require (optional)</td>
+<td>Country: India; or a WARP device posture check</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="step-4-test">Step 4: Test</h3>
+<p>Open <code>https://grafana.example.com</code> in a private browser window. You should see the Cloudflare login page first, then Grafana.</p>
+<div class="note"><strong>Optional: trust the Access identity inside the app</strong>Cloudflare sends a <code>Cf-Access-Jwt-Assertion</code> header and a <code>Cf-Access-Authenticated-User-Email</code> header. Apps that support header (proxy) authentication can use the email header to sign the user in automatically. Only enable this if the app can't be reached any other way than through the tunnel.</div>
+
+<h2 id="method-2-use-cloudflare-as-an-oidc-provider-access-for-saas">Method 2: Use Cloudflare as an OIDC Provider (Access for SaaS)</h2>
+<p>This example uses Grafana's generic OAuth support. The same pattern works for GitLab self-managed, Portainer, Nextcloud, Proxmox (OpenID realm) and most apps with an "OpenID Connect" option.</p>
+<h3 id="step-1-create-a-saas-application">Step 1: Create a SaaS application</h3>
+<ol>
+<li><strong>Access → Applications → Add an application → SaaS.</strong></li>
+<li>Name it <code>Grafana OIDC</code>, and choose <strong>OIDC</strong> as the authentication protocol.</li>
+<li>Set the redirect URL to the app's callback, for example <code>https://grafana.example.com/login/generic_oauth</code>.</li>
+<li>Select scopes: <code>openid</code>, <code>email</code>, <code>profile</code> and <code>groups</code>.</li>
+<li>Add an Allow policy, as in Method 1.</li>
+<li>Save, and copy the <strong>Client ID</strong>, <strong>Client secret</strong> and <strong>Issuer / configuration endpoint</strong>.</li>
+</ol>
+<h3 id="step-2-configure-the-app">Step 2: Configure the app</h3>
+<p>For Grafana, in <code>grafana.ini</code> or as environment variables:</p>
+<pre><code class="language-ini">[auth.generic_oauth]
+enabled = true
+name = Cloudflare
+client_id = &lt;CLIENT_ID&gt;
+client_secret = &lt;CLIENT_SECRET&gt;
+scopes = openid email profile groups
+auth_url = https://&lt;team&gt;.cloudflareaccess.com/cdn-cgi/access/sso/oidc/&lt;CLIENT_ID&gt;/authorization
+token_url = https://&lt;team&gt;.cloudflareaccess.com/cdn-cgi/access/sso/oidc/&lt;CLIENT_ID&gt;/token
+api_url = https://&lt;team&gt;.cloudflareaccess.com/cdn-cgi/access/sso/oidc/&lt;CLIENT_ID&gt;/userinfo
+email_attribute_path = email
+allow_sign_up = true
+</code></pre>
+<div class="note"><strong>Use the configuration endpoint</strong>Copy the exact URLs from the SaaS application page in the dashboard. If the app supports OIDC discovery, paste the <code>.well-known/openid-configuration</code> URL and let it fill the rest.</div>
+
+<h3 id="step-3-test">Step 3: Test</h3>
+<p>Click <strong>Sign in with Cloudflare</strong> on the Grafana login page. You're redirected to Cloudflare, sign in with your IdP, and come back logged in as yourself.</p>
+<h2 id="best-practices">Best Practices</h2>
+<ul>
+<li><strong>Combine both methods for exposed apps:</strong> a login gate keeps unauthenticated traffic away from the app, and OIDC signs the user in.</li>
+<li><strong>Allow by group, not by single emails.</strong> Manage group membership in Entra ID or Google.</li>
+<li><strong>Require MFA at the IdP</strong>, and add device posture (WARP connected, OS version) for admin apps.</li>
+<li><strong>Keep session durations short</strong> for sensitive apps (Proxmox, Portainer, Vault) and longer for low-risk dashboards.</li>
+<li><strong>Don't expose the origin directly.</strong> Publish only through Cloudflare Tunnel, and block direct access at the firewall.</li>
+<li><strong>Store client secrets in a secret manager</strong> (Vault, <code>.env</code> with tight permissions), never in Git.</li>
+<li><strong>Keep a break-glass local admin</strong> in each app, in case Cloudflare or the IdP is down.</li>
+<li><strong>Use Authentik or LDAP for LAN-only needs.</strong> Cloudflare Access only protects traffic that goes through Cloudflare.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Redirect loop after login</td>
+<td>Clear cookies, and check that the app's public URL matches the Access domain exactly</td>
+</tr>
+<tr>
+<td><code>redirect_uri mismatch</code></td>
+<td>Make the redirect URL in the SaaS app match the app's callback exactly, including the trailing path</td>
+</tr>
+<tr>
+<td>"You don't have access"</td>
+<td>The policy doesn't include the user; check Access → Logs for the reason</td>
+</tr>
+<tr>
+<td>User signs in but has no email</td>
+<td>Add the <code>email</code> scope, and map <code>email_attribute_path</code></td>
+</tr>
+<tr>
+<td>Works from the internet, not on the LAN</td>
+<td>LAN DNS resolves to the local IP and skips Cloudflare; use split DNS or always go through the tunnel</td>
+</tr>
+</tbody>
+</table></div>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Networking series</p></footer>
+</body>
+</html>

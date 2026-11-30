@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Persistent Static Routes in Proxmox LXC Containers: 4 Methods That Work</title>
+<meta name="description" content="Why an if-up.d script never ran in my LXC, and four reliable ways to persist routes: a systemd service, a networkd drop-in, OpenRC and a Proxmox hook script.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Proxmox · Linux · Networking · Homelab</span>
+    <h1>Persistent Static Routes in Proxmox LXC Containers: 4 Methods That Work</h1>
+    <p class="lead">Why an if-up.d script never ran in my LXC, and four reliable ways to persist routes: a systemd service, a networkd drop-in, OpenRC and a Proxmox hook script.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 7 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#why-the-if-up-d-script-didn-t-run">Why the if-up.d Script Didn't Run</a></li><li><a href="#step-1-identify-the-init-system-and-network-manager">Step 1: Identify the Init System and Network Manager</a></li><li><a href="#step-2-test-the-routes-without-making-them-permanent">Step 2: Test the Routes Without Making Them Permanent</a></li><li><a href="#method-1-systemd-oneshot-service-recommended">Method 1: systemd Oneshot Service (recommended)</a></li><li><a href="#method-2-systemd-networkd-drop-in">Method 2: systemd-networkd Drop-in</a></li><li><a href="#method-3-alpine-openrc-containers">Method 3: Alpine (OpenRC) Containers</a></li><li><a href="#method-4-proxmox-hook-script-managed-from-the-host">Method 4: Proxmox Hook Script (managed from the host)</a></li><li><a href="#step-3-verify-after-a-reboot">Step 3: Verify After a Reboot</a></li><li><a href="#clean-up">Clean Up</a></li><li><a href="#which-method-to-use">Which Method to Use</a></li><li><a href="#best-practices">Best Practices</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>I needed every Proxmox LXC container to have two extra routes, <code>100.64.0.0/10</code> and <code>10.0.0.0/16</code> via <code>192.168.1.5</code>, for Cloudflare WARP mesh return traffic. My first attempt, a script in <code>/etc/network/if-up.d/</code>, silently did nothing. This post explains why and covers four methods that do work.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Platform</td>
+<td>Proxmox VE, Debian/Ubuntu LXC containers</td>
+</tr>
+<tr>
+<td>Routes</td>
+<td><code>100.64.0.0/10</code> and <code>10.0.0.0/16</code> via <code>192.168.1.5</code></td>
+</tr>
+<tr>
+<td>Recommended method</td>
+<td>systemd oneshot service inside the container</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="why-the-if-up-d-script-didn-t-run">Why the if-up.d Script Didn't Run</h2>
+<pre><code class="language-bash">root@ca:~# ip route
+default via 192.168.1.1 dev eth0 proto static
+192.168.1.0/24 dev eth0 proto kernel scope link src 192.168.1.8
+</code></pre>
+<p>The script existed, but the routes weren't there. The reasons:</p>
+<ul>
+<li>Scripts in <code>if-up.d</code> only run when <strong>ifupdown</strong> brings up an interface. Many container templates use <strong>systemd-networkd</strong> instead.</li>
+<li>Even with ifupdown, the script only runs the next time the interface is brought up, not when you create it.</li>
+<li>Proxmox manages the container's network configuration from the CT's network settings and rewrites it. Edits to the main file can be lost.</li>
+</ul>
+<h2 id="step-1-identify-the-init-system-and-network-manager">Step 1: Identify the Init System and Network Manager</h2>
+<pre><code class="language-bash">ps -p 1 -o comm=                                  # systemd or init/openrc
+systemctl is-active networking systemd-networkd  # which network manager is running
+which ip                                          # /usr/sbin/ip or /sbin/ip
+</code></pre>
+<p>Debian and Ubuntu LXCs run <strong>systemd as PID 1</strong>, just like a VM, so systemd services work normally. Even unprivileged containers can change routes in their own network namespace.</p>
+<h2 id="step-2-test-the-routes-without-making-them-permanent">Step 2: Test the Routes Without Making Them Permanent</h2>
+<pre><code class="language-bash">ip route replace 100.64.0.0/10 via 192.168.1.5
+ip route replace 10.0.0.0/16 via 192.168.1.5
+ip route get 100.96.0.1
+</code></pre>
+<p>Confirm the application works before you make anything permanent.</p>
+<h2 id="method-1-systemd-oneshot-service-recommended">Method 1: systemd Oneshot Service (recommended)</h2>
+<p>This works whether the container uses ifupdown or systemd-networkd.</p>
+<pre><code class="language-bash">cat &gt; /etc/systemd/system/warp-routes.service &lt;&lt;'EOF'
+[Unit]
+Description=Return routes for WARP mesh via 192.168.1.5
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/ip route replace 100.64.0.0/10 via 192.168.1.5
+ExecStart=/usr/sbin/ip route replace 10.0.0.0/16 via 192.168.1.5
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+systemctl daemon-reload
+systemctl enable --now warp-routes
+systemctl status warp-routes --no-pager
+ip route
+</code></pre>
+<p>Use the path from <code>which ip</code> in the <code>ExecStart</code> lines.</p>
+<h2 id="method-2-systemd-networkd-drop-in">Method 2: systemd-networkd Drop-in</h2>
+<p>If <code>systemd-networkd</code> is active, add routes natively with a drop-in file, which Proxmox won't overwrite:</p>
+<pre><code class="language-bash">mkdir -p /etc/systemd/network/eth0.network.d
+cat &gt; /etc/systemd/network/eth0.network.d/warp.conf &lt;&lt;'EOF'
+[Route]
+Destination=100.64.0.0/10
+Gateway=192.168.1.5
+
+[Route]
+Destination=10.0.0.0/16
+Gateway=192.168.1.5
+EOF
+systemctl restart systemd-networkd
+</code></pre>
+<h2 id="method-3-alpine-openrc-containers">Method 3: Alpine (OpenRC) Containers</h2>
+<p>Alpine doesn't use systemd. Use a <code>local.d</code> start script instead:</p>
+<pre><code class="language-bash">cat &gt; /etc/local.d/warp-routes.start &lt;&lt;'EOF'
+#!/bin/sh
+ip route replace 100.64.0.0/10 via 192.168.1.5
+ip route replace 10.0.0.0/16 via 192.168.1.5
+EOF
+chmod +x /etc/local.d/warp-routes.start
+rc-update add local default
+</code></pre>
+<div class="note warn"><strong>Don't mix methods</strong>Running Method 3 on a systemd container fails with "No such file or directory" and "rc-update: command not found". That's harmless, but it means you picked the wrong method. Check PID 1 first.</div>
+
+<h2 id="method-4-proxmox-hook-script-managed-from-the-host">Method 4: Proxmox Hook Script (managed from the host)</h2>
+<p>To manage routes centrally without changing anything inside the containers, attach a hook script that runs after each container starts.</p>
+<pre><code class="language-bash">mkdir -p /var/lib/vz/snippets
+cat &gt; /var/lib/vz/snippets/warp-routes.sh &lt;&lt;'EOF'
+#!/bin/bash
+# $1 = CTID, $2 = phase
+if [ &quot;$2&quot; = &quot;post-start&quot; ]; then
+  sleep 5
+  pct exec &quot;$1&quot; -- ip route replace 100.64.0.0/10 via 192.168.1.5
+  pct exec &quot;$1&quot; -- ip route replace 10.0.0.0/16 via 192.168.1.5
+fi
+EOF
+chmod +x /var/lib/vz/snippets/warp-routes.sh
+
+pct set &lt;CTID&gt; --hookscript local:snippets/warp-routes.sh
+</code></pre>
+<p>Attach it to every container in one go:</p>
+<pre><code class="language-bash">for ct in $(pct list | awk 'NR&gt;1 {print $1}'); do
+  pct set &quot;$ct&quot; --hookscript local:snippets/warp-routes.sh
+done
+</code></pre>
+<h2 id="step-3-verify-after-a-reboot">Step 3: Verify After a Reboot</h2>
+<pre><code class="language-bash">pct reboot &lt;CTID&gt;          # on the Proxmox host
+pct exec &lt;CTID&gt; -- ip route
+pct exec &lt;CTID&gt; -- ip route get 100.96.0.1   # via 192.168.1.5
+</code></pre>
+<h2 id="clean-up">Clean Up</h2>
+<p>Remove the script that never ran:</p>
+<pre><code class="language-bash">rm -f /etc/network/if-up.d/warp-routes
+</code></pre>
+<h2 id="which-method-to-use">Which Method to Use</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Situation</th>
+<th>Method</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A few Debian or Ubuntu LXCs</td>
+<td>1: systemd service</td>
+</tr>
+<tr>
+<td>Container uses systemd-networkd</td>
+<td>2: networkd drop-in</td>
+</tr>
+<tr>
+<td>Alpine containers</td>
+<td>3: OpenRC <code>local.d</code></td>
+</tr>
+<tr>
+<td>Many containers, central control</td>
+<td>4: Proxmox hook script</td>
+</tr>
+<tr>
+<td>Your router supports static routes</td>
+<td>Skip all of these and add the route on the router</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="best-practices">Best Practices</h2>
+<ul>
+<li><strong>Check PID 1 and the network manager first.</strong> Most "my route didn't stick" problems come from using a method for the wrong init system.</li>
+<li><strong>Use <code>ip route replace</code></strong> so the scripts are idempotent and safe to rerun.</li>
+<li><strong>Use full binary paths</strong> in systemd units (<code>/usr/sbin/ip</code>).</li>
+<li><strong>Don't edit the Proxmox-managed <code>/etc/network/interfaces</code></strong> inside a container. Use drop-ins or services instead.</li>
+<li><strong>Bake the change into your container template</strong> or automation (Ansible, a cloud-init-style script), so new containers get it.</li>
+<li><strong>Prefer a single router route</strong> when the router supports it. It's one change for the whole LAN.</li>
+<li><strong>Reboot to test.</strong> A route that only works until the next restart is a future outage.</li>
+</ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Networking series</p></footer>
+</body>
+</html>

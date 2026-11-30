@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cloudflare WARP Mesh in a Proxmox Homelab: Fixing Asymmetric Return Routing</title>
+<meta name="description" content="Why the Proxmox host answers over WARP but its VMs and LXCs don&#x27;t, and how to fix it with a router static route or per-guest return routes.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Cloudflare · Networking · Proxmox · Homelab</span>
+    <h1>Cloudflare WARP Mesh in a Proxmox Homelab: Fixing Asymmetric Return Routing</h1>
+    <p class="lead">Why the Proxmox host answers over WARP but its VMs and LXCs don&#x27;t, and how to fix it with a router static route or per-guest return routes.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 10 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#the-symptom">The Symptom</a></li><li><a href="#how-the-traffic-flows">How the Traffic Flows</a></li><li><a href="#step-1-confirm-the-diagnosis">Step 1: Confirm the Diagnosis</a></li><li><a href="#step-2-choose-where-to-fix-it">Step 2: Choose Where to Fix It</a></li><li><a href="#step-3-docker-hosts">Step 3: Docker Hosts</a></li><li><a href="#step-4-verify">Step 4: Verify</a></li><li><a href="#best-practices">Best Practices</a></li><li><a href="#troubleshooting">Troubleshooting</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>With Cloudflare WARP connected, I could reach my Proxmox host and some homelab servers, but a few VMs and LXC containers wouldn't respond. The WARP settings were fine. The problem was <strong>asymmetric routing</strong>: requests reached the servers through the mesh node, but the replies went to the wrong gateway.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>LAN</td>
+<td>192.168.1.0/24, router 192.168.1.1</td>
+</tr>
+<tr>
+<td>WARP mesh node</td>
+<td>192.168.1.5 (advertises the LAN to Cloudflare)</td>
+</tr>
+<tr>
+<td>WARP client range</td>
+<td>100.64.0.0/10 (CGNAT range used by WARP devices)</td>
+</tr>
+<tr>
+<td>Extra routed range</td>
+<td>10.0.0.0/16 (remote network behind the mesh)</td>
+</tr>
+<tr>
+<td>Hypervisor</td>
+<td>Proxmox VE (VMs and LXC containers)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="the-symptom">The Symptom</h2>
+<ul>
+<li>From a WARP-connected laptop: the Proxmox host at <code>192.168.1.10</code> <strong>works</strong>.</li>
+<li>A Docker VM at <code>192.168.1.16</code> and an LXC at <code>192.168.1.8</code> <strong>time out</strong>.</li>
+<li>The same machines work fine from inside the LAN.</li>
+</ul>
+<h2 id="how-the-traffic-flows">How the Traffic Flows</h2>
+<ol>
+<li>The laptop (WARP address in <code>100.64.0.0/10</code>) sends a request to <code>192.168.1.16</code>.</li>
+<li>Cloudflare delivers it to the <strong>mesh node, 192.168.1.5</strong>, which forwards it onto the LAN. The source address is still the WARP address.</li>
+<li>The server replies to <code>100.x.x.x</code>. It has no specific route for that range, so it sends the reply to its <strong>default gateway, 192.168.1.1</strong>.</li>
+<li>The router doesn't know about the WARP range either. It drops the reply, or sends it out to the internet, where it's lost.</li>
+</ol>
+<p>The Proxmox host worked because it <strong>already had return routes</strong>:</p>
+<pre><code class="language-text"># /etc/network/interfaces on the Proxmox host
+auto vmbr0
+iface vmbr0 inet static
+        address 192.168.1.10/24
+        gateway 192.168.1.1
+        bridge-ports nic0
+        post-up ip route add 10.0.0.0/16 via 192.168.1.5 || true
+        post-up ip route add 100.64.0.0/10 via 192.168.1.5 || true
+</code></pre>
+<p>The VMs and containers on that host don't inherit the host's routes. Each guest has its own routing table.</p>
+<h2 id="step-1-confirm-the-diagnosis">Step 1: Confirm the Diagnosis</h2>
+<p>On a guest that fails:</p>
+<pre><code class="language-bash">ip route
+ip route get 100.96.0.1
+</code></pre>
+<p>If the output shows <code>via 192.168.1.1</code>, replies to WARP clients go to the router, which confirms the problem. It should show <code>via 192.168.1.5</code>.</p>
+<p>To be sure, watch the guest while you connect from the WARP laptop:</p>
+<pre><code class="language-bash">tcpdump -ni any 'port 8181 or icmp'
+</code></pre>
+<p>If incoming packets from <code>100.x.x.x</code> appear, but the client still times out, the reply path is broken.</p>
+<h2 id="step-2-choose-where-to-fix-it">Step 2: Choose Where to Fix It</h2>
+<h3 id="option-a-static-route-on-the-router-recommended">Option A: Static route on the router (recommended)</h3>
+<p>Add one route on the LAN router:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Destination</th>
+<th>Mask</th>
+<th>Gateway</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>100.64.0.0</td>
+<td>255.192.0.0 (/10)</td>
+<td>192.168.1.5</td>
+</tr>
+<tr>
+<td>10.0.0.0</td>
+<td>255.255.0.0 (/16)</td>
+<td>192.168.1.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>Every device on the LAN is then fixed at once, including devices you add later.</p>
+<div class="note warn"><strong>Router limitation</strong>Some consumer routers drop this "hairpin" traffic, where a reply enters and leaves through the same LAN interface. If it still fails after you add the route, use Option B.</div>
+
+<h3 id="option-b-routes-on-each-guest">Option B: Routes on each guest</h3>
+<p>Test without making a permanent change first:</p>
+<pre><code class="language-bash">ip route replace 100.64.0.0/10 via 192.168.1.5
+ip route replace 10.0.0.0/16 via 192.168.1.5
+ip route get 100.96.0.1     # should now say: via 192.168.1.5
+</code></pre>
+<p>Retry from the WARP client. When it works, make the routes permanent with the method that matches the guest:</p>
+<p><strong>Ubuntu VM with netplan</strong> (<code>/etc/netplan/*.yaml</code>, under the interface):</p>
+<pre><code class="language-yaml">      routes:
+        - to: default
+          via: 192.168.1.1
+        - to: 100.64.0.0/10
+          via: 192.168.1.5
+        - to: 10.0.0.0/16
+          via: 192.168.1.5
+</code></pre>
+<pre><code class="language-bash">sudo netplan try &amp;&amp; sudo netplan apply
+</code></pre>
+<p><strong>Debian VM with ifupdown</strong> (<code>/etc/network/interfaces</code>):</p>
+<pre><code class="language-text">        post-up ip route replace 100.64.0.0/10 via 192.168.1.5
+        post-up ip route replace 10.0.0.0/16 via 192.168.1.5
+</code></pre>
+<p><strong>LXC containers:</strong> Proxmox regenerates the container's network configuration, so use a systemd unit. The next post covers this in detail.</p>
+<h2 id="step-3-docker-hosts">Step 3: Docker Hosts</h2>
+<p>Docker publishes ports through iptables DNAT and the <code>FORWARD</code> chain. With the return route in place, published ports normally work. If they don't, allow the WARP range explicitly:</p>
+<pre><code class="language-bash">iptables -I DOCKER-USER -s 100.64.0.0/10 -j ACCEPT
+</code></pre>
+<p>To make that rule persistent, use <code>iptables-persistent</code> or your firewall tool.</p>
+<h2 id="step-4-verify">Step 4: Verify</h2>
+<p>From the WARP-connected laptop:</p>
+<pre><code class="language-bash">ping -c3 192.168.1.16
+nc -vz 192.168.1.16 8181
+curl -I http://192.168.1.16:8181/ords/
+</code></pre>
+<p>On each guest:</p>
+<pre><code class="language-bash">ip route get 100.96.0.1     # via 192.168.1.5
+</code></pre>
+<h2 id="best-practices">Best Practices</h2>
+<ul>
+<li><strong>Fix routing centrally</strong> on the router when you can. Per-host routes get forgotten on new VMs.</li>
+<li><strong>If you use per-host routes, bake them into templates</strong> (cloud-init, LXC templates, or Ansible), so every new guest gets them.</li>
+<li><strong>Don't run the mesh node or WARP Connector on a busy Docker host.</strong> Use a small dedicated VM or LXC.</li>
+<li><strong>Document the routed ranges</strong> (<code>100.64.0.0/10</code>, <code>10.0.0.0/16</code>), and keep them identical everywhere.</li>
+<li><strong>Use <code>ip route replace</code></strong> instead of <code>add</code>. It's idempotent and doesn't fail when the route already exists.</li>
+<li><strong>Test with <code>ip route get</code></strong> after every change, and after a reboot.</li>
+<li><strong>Remember the firewall layers:</strong> the Proxmox datacenter, node and VM firewalls can all drop traffic too.</li>
+</ul>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause</th>
+<th>Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Proxmox host works, guests don't</td>
+<td>Only the host has return routes</td>
+<td>Add the routes on guests or on the router</td>
+</tr>
+<tr>
+<td>Packets arrive (tcpdump), no reply reaches the client</td>
+<td>Reply sent to the default gateway</td>
+<td>Route <code>100.64.0.0/10</code> via the mesh node</td>
+</tr>
+<tr>
+<td>Routes disappear after a reboot</td>
+<td>Added with <code>ip route</code> only</td>
+<td>Make them persistent (netplan, ifupdown or systemd)</td>
+</tr>
+<tr>
+<td>Docker port still fails</td>
+<td>FORWARD/DOCKER-USER policy</td>
+<td><code>iptables -I DOCKER-USER -s 100.64.0.0/10 -j ACCEPT</code></td>
+</tr>
+<tr>
+<td>Router route added, still fails</td>
+<td>Router drops hairpin traffic</td>
+<td>Use per-guest routes</td>
+</tr>
+</tbody>
+</table></div>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · Homelab Networking series</p></footer>
+</body>
+</html>
