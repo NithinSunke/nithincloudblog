@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Organizing JumpServer Assets with Nodes</title>
+<meta name="description" content="Create nested nodes in the JumpServer asset tree, move assets into them, and grant access by node so new servers are covered automatically.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">PAM · JumpServer · Homelab</span>
+    <h1>Organizing JumpServer Assets with Nodes</h1>
+    <p class="lead">Create nested nodes in the JumpServer asset tree, move assets into them, and grant access by node so new servers are covered automatically.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 4 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#introduction">Introduction</a></li><li><a href="#what-a-node-is">What a Node Is</a></li><li><a href="#step-1-create-nodes">Step 1: Create Nodes</a></li><li><a href="#example-layout-for-a-homelab">Example Layout for a Homelab</a></li><li><a href="#step-2-put-assets-in-nodes">Step 2: Put Assets in Nodes</a></li><li><a href="#step-3-authorize-by-node">Step 3: Authorize by Node</a></li><li><a href="#good-practices">Good Practices</a></li><li><a href="#summary">Summary</a></li></ol></nav>
+<h2 id="introduction">Introduction</h2>
+<p>Once you have more than a handful of assets in JumpServer, a flat list becomes hard to manage — and granting access asset by asset doesn't scale. JumpServer solves this with <strong>nodes</strong>: folders in the asset tree that you can nest, and that you can use directly in authorizations.</p>
+<h2 id="what-a-node-is">What a Node Is</h2>
+<ul>
+<li>A folder in the asset tree (left side of Console → Assets).</li>
+<li>Nodes can be nested to any depth.</li>
+<li>One asset can belong to several nodes.</li>
+<li>Users see the same tree under My assets and in the JumpServer Client.</li>
+<li>Authorizations, connectivity tests and account pushes can target a whole node.</li>
+</ul>
+<h2 id="step-1-create-nodes">Step 1: Create Nodes</h2>
+<ol>
+<li>Go to <strong>Console → Assets → Assets</strong>.</li>
+<li>In the asset tree, right-click <strong>DEFAULT</strong> (or hover and click ⋯).</li>
+<li>Choose <strong>Create node</strong>, type a name, press Enter.</li>
+<li>Right-click the new node → <strong>Create node</strong> to make a sub-node.</li>
+</ol>
+<p>The same menu renames and deletes nodes, and nodes can be dragged to reorganise the tree.</p>
+<h2 id="example-layout-for-a-homelab">Example Layout for a Homelab</h2>
+<pre><code>DEFAULT
+├── Linux
+│   ├── Oracle-DB        (ol8db01, ol8db02)
+│   └── Infra            (jumpserver, nfssrv01)
+├── Web-Apps             (proxmox, vault, portainer)
+├── Windows
+└── OCI
+</code></pre>
+<p>Group by what people need access to together — by team, environment (prod/test) or function — rather than by technology alone.</p>
+<h2 id="step-2-put-assets-in-nodes">Step 2: Put Assets in Nodes</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Goal</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>One asset</td>
+<td>Edit it and change the Node field (multi-select)</td>
+</tr>
+<tr>
+<td>Several assets, add</td>
+<td>Tick them → Actions → Add to node</td>
+</tr>
+<tr>
+<td>Several assets, move</td>
+<td>Tick them → Actions → Move to node</td>
+</tr>
+<tr>
+<td>New assets</td>
+<td>Choose the node in the create form</td>
+</tr>
+<tr>
+<td>Bulk import</td>
+<td>Fill the node path column in the import CSV</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-3-authorize-by-node">Step 3: Authorize by Node</h2>
+<p>Console → Policies → Authorizations → Create:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>dba-oracle-db</td>
+</tr>
+<tr>
+<td>User groups</td>
+<td>DBA</td>
+</tr>
+<tr>
+<td>Nodes</td>
+<td>Linux/Oracle-DB</td>
+</tr>
+<tr>
+<td>Accounts</td>
+<td>Specified accounts → oracle (or the asset's admin account)</td>
+</tr>
+<tr>
+<td>Protocols</td>
+<td>ssh</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Connect, Upload/Download</td>
+</tr>
+</tbody>
+</table></div>
+<p>Any asset added to Linux/Oracle-DB later is available to the DBA group automatically — no new authorization needed.</p>
+<h2 id="good-practices">Good Practices</h2>
+<ul>
+<li><strong>Groups to nodes:</strong> authorize user groups to nodes, not users to individual assets.</li>
+<li><strong>Separate sensitive assets:</strong> keep the JumpServer host itself and the CA/Vault in an admin-only node.</li>
+<li><strong>Environment split:</strong> use Prod and Test nodes so you can grant test access freely and prod access tightly.</li>
+<li><strong>Temporary access:</strong> set an expiry date on authorizations for contractors or one-off tasks.</li>
+<li><strong>Bulk operations:</strong> run Test connectivity on a node after network changes.</li>
+</ul>
+<h2 id="summary">Summary</h2>
+<p>Nodes take a minute to set up and save hours later: they organise the asset tree for users, and turn access control into a few node-level policies that keep working as you add servers.</p>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · PAM Lab series</p></footer>
+</body>
+</html>
