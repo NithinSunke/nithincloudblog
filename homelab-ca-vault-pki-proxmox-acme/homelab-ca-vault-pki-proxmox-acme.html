@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Homelab CA with HashiCorp Vault PKI and Proxmox ACME Certificate Renewal</title>
+<meta name="description" content="Build a two-tier private CA with HashiCorp Vault, enable its ACME server, and let Proxmox order and renew its HTTPS certificate automatically.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">PKI · Vault · Proxmox · Homelab</span>
+    <h1>Homelab CA with HashiCorp Vault PKI and Proxmox ACME Certificate Renewal</h1>
+    <p class="lead">Build a two-tier private CA with HashiCorp Vault, enable its ACME server, and let Proxmox order and renew its HTTPS certificate automatically.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 12 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#environment">Environment</a></li><li><a href="#prerequisites-internal-dns">Prerequisites: Internal DNS</a></li><li><a href="#part-1-install-vault">Part 1: Install Vault</a></li><li><a href="#part-2-build-the-pki">Part 2: Build the PKI</a></li><li><a href="#part-3-trust-the-root-ca-and-re-issue-vault-s-certificate">Part 3: Trust the Root CA and Re-issue Vault's Certificate</a></li><li><a href="#part-4-proxmox-acme-certificate">Part 4: Proxmox ACME Certificate</a></li><li><a href="#part-5-renewal-process">Part 5: Renewal Process</a></li><li><a href="#operations">Operations</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#security-notes">Security Notes</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>This runbook builds a private Certificate Authority for the homelab on a single VM using HashiCorp Vault's PKI secrets engine, enables its ACME server, and configures Proxmox VE to order and automatically renew its HTTPS certificate from it.</p>
+<p>The result:</p>
+<ul>
+<li>A two-tier PKI: <strong>SCSLabs Root CA</strong> (10 years) signs <strong>SCSLabs Intermediate CA</strong> (5 years), which issues server certificates.</li>
+<li>An ACME endpoint so Proxmox (and certbot, acme.sh, Caddy, Traefik) can request and renew certificates automatically.</li>
+<li>Proxmox serving a trusted certificate for pve01.scslabs.dpdns.org, renewed automatically before expiry.</li>
+</ul>
+<pre><code>SCSLabs Root CA (offline backup)
+   └── SCSLabs Intermediate CA  (Vault: ca.scslabs.dpdns.org:8200)
+          ├── ACME  → Proxmox pve01, other servers (auto-renew)
+          └── API/CLI → manual certificates
+Clients (Mac, Windows, Linux) trust: SCSLabs Root CA
+</code></pre>
+<h2 id="environment">Environment</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Domain</td>
+<td>scslabs.dpdns.org (public on Cloudflare, split DNS internally)</td>
+</tr>
+<tr>
+<td>CA server</td>
+<td>ca.scslabs.dpdns.org — Ubuntu 24.04 VM/LXC on Proxmox</td>
+</tr>
+<tr>
+<td>CA sizing</td>
+<td>1–2 vCPU, 1–2 GB RAM, 20 GB disk</td>
+</tr>
+<tr>
+<td>Vault port</td>
+<td>8200 (HTTPS)</td>
+</tr>
+<tr>
+<td>Proxmox host</td>
+<td>pve01.scslabs.dpdns.org → 192.168.1.10, web UI port 8006</td>
+</tr>
+<tr>
+<td>Internal DNS</td>
+<td>Technitium DNS</td>
+</tr>
+<tr>
+<td>ACME directory</td>
+<td>https://ca.scslabs.dpdns.org:8200/v1/pki_int/roles/homelab/acme/directory</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>Replace <code>&lt;CA-IP&gt;</code> with the real address of the CA VM throughout.</p>
+</blockquote>
+<h2 id="prerequisites-internal-dns">Prerequisites: Internal DNS</h2>
+<p>The domain is public, so internal clients must resolve these names to internal IPs, otherwise traffic goes through Cloudflare. In Technitium DNS add:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Type</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ca.scslabs.dpdns.org</td>
+<td>A</td>
+<td><code>&lt;CA-IP&gt;</code></td>
+</tr>
+<tr>
+<td>pve01.scslabs.dpdns.org</td>
+<td>A</td>
+<td>192.168.1.10</td>
+</tr>
+</tbody>
+</table></div>
+<p>The CA VM, Proxmox, JumpServer and client machines must all use Technitium as their DNS server. Verify from the CA VM:</p>
+<pre><code class="language-bash">dig +short pve01.scslabs.dpdns.org   # must return 192.168.1.10
+dig +short ca.scslabs.dpdns.org      # must return &lt;CA-IP&gt;
+</code></pre>
+<h2 id="part-1-install-vault">Part 1: Install Vault</h2>
+<h3>1.1 Install the package</h3>
+<pre><code class="language-bash">sudo apt update &amp;&amp; sudo apt install -y gpg wget jq
+wget -O- https://apt.releases.hashicorp.com/gpg | sudo gpg --dearmor -o /usr/share/keyrings/hashicorp.gpg
+echo &quot;deb [signed-by=/usr/share/keyrings/hashicorp.gpg] https://apt.releases.hashicorp.com $(lsb_release -cs) main&quot; | sudo tee /etc/apt/sources.list.d/hashicorp.list
+sudo apt update &amp;&amp; sudo apt install -y vault
+vault version
+</code></pre>
+<h3>1.2 Temporary self-signed listener certificate</h3>
+<p>Vault runs on HTTPS from the start. This bootstrap certificate is replaced in Part 3.</p>
+<pre><code class="language-bash">sudo mkdir -p /opt/vault/tls /opt/vault/data
+sudo openssl req -x509 -newkey rsa:4096 -sha256 -days 30 -nodes \
+  -keyout /opt/vault/tls/vault.key -out /opt/vault/tls/vault.crt \
+  -subj &quot;/CN=ca.scslabs.dpdns.org&quot; \
+  -addext &quot;subjectAltName=DNS:ca.scslabs.dpdns.org,IP:&lt;CA-IP&gt;,IP:127.0.0.1&quot;
+sudo chown -R vault:vault /opt/vault
+</code></pre>
+<h3>1.3 Configure Vault</h3>
+<pre><code class="language-bash">sudo tee /etc/vault.d/vault.hcl &gt;/dev/null &lt;&lt;'EOF'
+ui = true
+disable_mlock = true
+
+storage &quot;raft&quot; {
+  path    = &quot;/opt/vault/data&quot;
+  node_id = &quot;vault1&quot;
+}
+
+listener &quot;tcp&quot; {
+  address       = &quot;0.0.0.0:8200&quot;
+  tls_cert_file = &quot;/opt/vault/tls/vault.crt&quot;
+  tls_key_file  = &quot;/opt/vault/tls/vault.key&quot;
+}
+
+api_addr     = &quot;https://ca.scslabs.dpdns.org:8200&quot;
+cluster_addr = &quot;https://ca.scslabs.dpdns.org:8201&quot;
+EOF
+sudo systemctl enable --now vault
+sudo ufw allow 8200/tcp 2&gt;/dev/null || true
+</code></pre>
+<h3>1.4 Initialize and unseal</h3>
+<pre><code class="language-bash">export VAULT_ADDR=https://127.0.0.1:8200
+export VAULT_SKIP_VERIFY=true        # only until Part 3
+vault operator init -key-shares=5 -key-threshold=3 | tee ~/vault-init.txt
+</code></pre>
+<blockquote>
+<p><strong>Critical:</strong> store the 5 unseal keys and the root token in a password manager or offline, then delete the file from the VM.</p>
+</blockquote>
+<pre><code class="language-bash">vault operator unseal   # run 3 times with 3 different keys
+vault login             # paste the root token
+vault status            # Sealed: false
+</code></pre>
+<p>Vault seals itself on every restart and must be unsealed again (3 of 5 keys).</p>
+<h2 id="part-2-build-the-pki">Part 2: Build the PKI</h2>
+<h3>2.1 Root CA (10 years)</h3>
+<pre><code class="language-bash">vault secrets enable pki
+vault secrets tune -max-lease-ttl=87600h pki
+
+vault write -field=certificate pki/root/generate/internal \
+  common_name=&quot;SCSLabs Root CA&quot; issuer_name=&quot;root-2026&quot; ttl=87600h &gt; ~/root_ca.crt
+
+vault write pki/config/urls \
+  issuing_certificates=&quot;https://ca.scslabs.dpdns.org:8200/v1/pki/ca&quot; \
+  crl_distribution_points=&quot;https://ca.scslabs.dpdns.org:8200/v1/pki/crl&quot;
+</code></pre>
+<h3>2.2 Intermediate CA (5 years)</h3>
+<pre><code class="language-bash">vault secrets enable -path=pki_int pki
+vault secrets tune -max-lease-ttl=43800h pki_int
+
+vault write -format=json pki_int/intermediate/generate/internal \
+  common_name=&quot;SCSLabs Intermediate CA&quot; issuer_name=&quot;int-2026&quot; \
+  | jq -r .data.csr &gt; ~/pki_int.csr
+
+vault write -format=json pki/root/sign-intermediate issuer_ref=&quot;root-2026&quot; \
+  csr=@$HOME/pki_int.csr format=pem_bundle ttl=43800h \
+  | jq -r .data.certificate &gt; ~/intermediate.crt
+
+vault write pki_int/intermediate/set-signed certificate=@$HOME/intermediate.crt
+</code></pre>
+<h3>2.3 Issuing role</h3>
+<pre><code class="language-bash">vault write pki_int/roles/homelab \
+  issuer_ref=&quot;$(vault read -field=default pki_int/config/issuers)&quot; \
+  allowed_domains=&quot;scslabs.dpdns.org&quot; allow_subdomains=true allow_bare_domains=true \
+  allow_ip_sans=true key_type=rsa key_bits=2048 \
+  max_ttl=2160h ttl=720h
+</code></pre>
+<p>Any <code>*.scslabs.dpdns.org</code> name and IP SANs; 30-day default, 90-day maximum.</p>
+<h3>2.4 Enable ACME</h3>
+<pre><code class="language-bash">vault write pki_int/config/cluster \
+  path=&quot;https://ca.scslabs.dpdns.org:8200/v1/pki_int&quot; \
+  aia_path=&quot;https://ca.scslabs.dpdns.org:8200/v1/pki_int&quot;
+
+vault write pki_int/config/urls enable_templating=true \
+  issuing_certificates=&quot;{{cluster_aia_path}}/issuer/{{issuer_id}}/der&quot; \
+  crl_distribution_points=&quot;{{cluster_aia_path}}/issuer/{{issuer_id}}/crl/der&quot;
+
+vault secrets tune \
+  -passthrough-request-headers=If-Modified-Since \
+  -allowed-response-headers=Last-Modified -allowed-response-headers=Location \
+  -allowed-response-headers=Replay-Nonce -allowed-response-headers=Link \
+  pki_int
+
+vault write pki_int/config/acme enabled=true
+</code></pre>
+<p>ACME directory: <code>https://ca.scslabs.dpdns.org:8200/v1/pki_int/roles/homelab/acme/directory</code></p>
+<h2 id="part-3-trust-the-root-ca-and-re-issue-vault-s-certificate">Part 3: Trust the Root CA and Re-issue Vault's Certificate</h2>
+<h3>3.1 Distribute root_ca.crt</h3>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Platform</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Debian / Ubuntu / Proxmox</td>
+<td><code>sudo cp root_ca.crt /usr/local/share/ca-certificates/scslabs-root.crt &amp;&amp; sudo update-ca-certificates</code></td>
+</tr>
+<tr>
+<td>Oracle Linux / RHEL</td>
+<td><code>sudo cp root_ca.crt /etc/pki/ca-trust/source/anchors/ &amp;&amp; sudo update-ca-trust</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td><code>sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain root_ca.crt</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td>Double-click → Install → Local Machine → Trusted Root Certification Authorities (or GPO)</td>
+</tr>
+<tr>
+<td>Firefox</td>
+<td><code>security.enterprise_roots.enabled = true</code>, or import under Certificates → Authorities</td>
+</tr>
+</tbody>
+</table></div>
+<blockquote>
+<p>On company-managed devices, check policy before installing a private root CA.</p>
+</blockquote>
+<h3>3.2 Replace Vault's bootstrap certificate</h3>
+<pre><code class="language-bash">vault write -format=json pki_int/issue/homelab common_name=ca.scslabs.dpdns.org \
+  alt_names=ca.scslabs.dpdns.org ip_sans=&lt;CA-IP&gt;,127.0.0.1 ttl=2160h &gt; /tmp/v.json
+jq -r '.data.certificate, .data.issuing_ca' /tmp/v.json | sudo tee /opt/vault/tls/vault.crt &gt;/dev/null
+jq -r .data.private_key /tmp/v.json | sudo tee /opt/vault/tls/vault.key &gt;/dev/null
+sudo chown vault:vault /opt/vault/tls/*; rm /tmp/v.json
+sudo systemctl reload vault
+unset VAULT_SKIP_VERIFY
+export VAULT_ADDR=https://ca.scslabs.dpdns.org:8200
+vault status
+</code></pre>
+<p>Reload re-reads the certificate without sealing Vault.</p>
+<h2 id="part-4-proxmox-acme-certificate">Part 4: Proxmox ACME Certificate</h2>
+<h3>4.1 Trust the root CA on Proxmox</h3>
+<pre><code class="language-bash">cp root_ca.crt /usr/local/share/ca-certificates/scslabs-root.crt &amp;&amp; update-ca-certificates
+curl -sI https://ca.scslabs.dpdns.org:8200/v1/sys/health    # expect HTTP/2 200
+</code></pre>
+<h3>4.2 Register the ACME account</h3>
+<pre><code class="language-bash">pvenode acme account register vault admin@scslabs.dpdns.org \
+  --directory https://ca.scslabs.dpdns.org:8200/v1/pki_int/roles/homelab/acme/directory
+</code></pre>
+<p>Expected: "No Terms of Service found, proceeding" … "Registration successful" … "Task OK".</p>
+<h3>4.3 Set the domain and order</h3>
+<pre><code class="language-bash">pvenode config set --acme account=vault,domains=pve01.scslabs.dpdns.org
+pvenode acme cert order --force
+</code></pre>
+<p><code>--force</code> is required when Proxmox already has a custom certificate.</p>
+<p>This uses the HTTP-01 challenge: Vault connects to <code>http://pve01.scslabs.dpdns.org:80/.well-known/acme-challenge/…</code> and Proxmox answers on port 80 only during validation. Requirements:</p>
+<ul>
+<li>The CA VM resolves pve01.scslabs.dpdns.org to 192.168.1.10 (internal DNS, not Cloudflare).</li>
+<li>TCP 80 from the CA VM to Proxmox is allowed.</li>
+</ul>
+<p>GUI equivalent: Node → System → Certificates → ACME → account vault → Add domain → Order Certificates Now.</p>
+<h3>4.4 Verify</h3>
+<pre><code class="language-bash">openssl s_client -connect pve01.scslabs.dpdns.org:8006 &lt;/dev/null 2&gt;/dev/null | openssl x509 -noout -subject -issuer -dates
+</code></pre>
+<p>The issuer must be SCSLabs Intermediate CA.</p>
+<h3>4.5 Alternative: DNS-01 challenge (no port 80)</h3>
+<pre><code class="language-bash">pvenode acme plugin add dns cloudflare --api cf --data &quot;$(echo 'CF_Token=YOUR_TOKEN' | base64 -w0)&quot;
+pvenode config set --acmedomain0 domain=pve01.scslabs.dpdns.org,plugin=cloudflare
+pvenode config set --acme account=vault
+pvenode acme cert order --force
+</code></pre>
+<p>Vault must resolve the public <code>_acme-challenge</code> TXT record. If Technitium hosts a full zone for the domain, point Vault at a public resolver:</p>
+<pre><code class="language-bash">vault write pki_int/config/acme dns_resolver=&quot;1.1.1.1:53&quot;
+</code></pre>
+<h2 id="part-5-renewal-process">Part 5: Renewal Process</h2>
+<h3>Proxmox (automatic)</h3>
+<ul>
+<li>Proxmox's daily update job renews the ACME certificate when it is close to expiry.</li>
+<li>With a 30-day default TTL renewals are frequent; consider raising <code>ttl</code> in the role to 2160h.</li>
+<li>Check status: <code>pvenode cert info</code></li>
+<li>Force a renewal: <code>pvenode acme cert renew --force</code></li>
+</ul>
+<h3>Vault's own listener certificate</h3>
+<p>Re-run step 3.2 roughly every 60 days, or automate it with Vault Agent or a cron script.</p>
+<h3>Renewal checklist</h3>
+<ol>
+<li>Vault is unsealed (<code>vault status</code>).</li>
+<li>DNS for pve01 resolves internally.</li>
+<li>Port 80 reachable from the CA to Proxmox (HTTP-01), or the Cloudflare token is valid (DNS-01).</li>
+<li>Root CA trusted on Proxmox.</li>
+</ol>
+<h2 id="operations">Operations</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Task</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Unseal after reboot</td>
+<td><code>vault operator unseal</code> (×3)</td>
+</tr>
+<tr>
+<td>Issue a manual certificate</td>
+<td><code>vault write pki_int/issue/homelab common_name=app.scslabs.dpdns.org ttl=2160h</code></td>
+</tr>
+<tr>
+<td>Backup Vault</td>
+<td><code>vault operator raft snapshot save vault-$(date +%F).snap</code></td>
+</tr>
+<tr>
+<td>Tidy expired certs</td>
+<td><code>vault write pki_int/tidy tidy_cert_store=true tidy_revoked_certs=true safety_buffer=72h</code></td>
+</tr>
+<tr>
+<td>List issued certs</td>
+<td><code>vault list pki_int/certs</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>force: Custom certificate exists but 'force' is not set</td>
+<td>Add <code>--force</code> to <code>pvenode acme cert order</code></td>
+</tr>
+<tr>
+<td>validating challenge … failed - status: invalid</td>
+<td>Vault could not reach <code>http://pve01…:80</code>. Check <code>dig</code> on the CA VM, the firewall for TCP 80, and <code>journalctl -u vault</code></td>
+</tr>
+<tr>
+<td><code>dig</code> returns Cloudflare IPs</td>
+<td>CA VM not using Technitium; fix the resolver or add an <code>/etc/hosts</code> entry</td>
+</tr>
+<tr>
+<td>x509: certificate signed by unknown authority</td>
+<td>Root CA not trusted on that machine</td>
+</tr>
+<tr>
+<td>role not allowed / domain rejected</td>
+<td>Name outside the allowed domain — check <code>allowed_domains</code></td>
+</tr>
+<tr>
+<td>Vault is sealed</td>
+<td>Unseal with 3 keys</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="security-notes">Security Notes</h2>
+<ul>
+<li>Keep unseal keys and the root token offline, never on the CA VM.</li>
+<li>Back up the root CA material and Raft snapshots regularly.</li>
+<li>Restrict port 8200 to internal networks only.</li>
+<li>HashiCorp Vault is BSL-licensed; OpenBao is the open-source fork with identical PKI commands (replace <code>vault</code> with <code>bao</code>).</li>
+</ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · PAM Lab series</p></footer>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Runbook: Adding a Linux VM to JumpServer</title>
+<meta name="description" content="Onboard any Ubuntu, Oracle Linux or RHEL VM to JumpServer: account, SSH key, firewall, asset, authorization, nodes and bulk import.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style>
+<style>
+  .diagram { margin: 18px 0 24px; }
+  .diagram svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+  .diagram figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .dg-vnet { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.2; }
+  .dg-node { fill: var(--surface); stroke: var(--muted); stroke-width: 1; }
+  .dg-zone { fill: var(--ok-soft); stroke: var(--ok); stroke-width: 1.2; }
+  .dg-t { fill: var(--text); font-size: 14px; font-weight: 600; font-family: inherit; }
+  .dg-s { fill: var(--muted); font-size: 12.5px; font-family: inherit; }
+  .dg-net { stroke: var(--muted); stroke-width: 1.6; fill: none; }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">PAM · JumpServer · Linux · Homelab</span>
+    <h1>Runbook: Adding a Linux VM to JumpServer</h1>
+    <p class="lead">Onboard any Ubuntu, Oracle Linux or RHEL VM to JumpServer: account, SSH key, firewall, asset, authorization, nodes and bulk import.</p>
+    <div class="meta">By Nithin Sunke · 30 November 2026 · 7 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol><li><a href="#overview">Overview</a></li><li><a href="#step-1-prepare-the-linux-vm">Step 1: Prepare the Linux VM</a></li><li><a href="#step-2-create-the-asset">Step 2: Create the Asset</a></li><li><a href="#step-3-add-the-account">Step 3: Add the Account</a></li><li><a href="#step-4-test-connectivity">Step 4: Test Connectivity</a></li><li><a href="#step-5-authorize-users">Step 5: Authorize Users</a></li><li><a href="#step-6-connect">Step 6: Connect</a></li><li><a href="#step-7-audit">Step 7: Audit</a></li><li><a href="#organise-with-nodes">Organise with Nodes</a></li><li><a href="#bulk-onboarding">Bulk Onboarding</a></li><li><a href="#troubleshooting">Troubleshooting</a></li><li><a href="#security-checklist">Security Checklist</a></li></ol></nav>
+<h2 id="overview">Overview</h2>
+<p>Use this runbook to onboard any Linux VM (Ubuntu, Debian, Oracle Linux, RHEL) to the homelab JumpServer (v5.2.1-ce on pam01, 10.0.1.8) so users connect through JumpServer with vaulted credentials and recorded sessions.</p>
+<p>Flow: prepare the VM → create the asset → add the account → test → authorize users → connect → audit.</p>
+<p>Replace the example values:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Placeholder</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VM name</td>
+<td>app01</td>
+</tr>
+<tr>
+<td>VM IP</td>
+<td>10.0.1.30</td>
+</tr>
+<tr>
+<td>Login account</td>
+<td>jmsuser</td>
+</tr>
+<tr>
+<td>JumpServer user</td>
+<td>nsunke</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-1-prepare-the-linux-vm">Step 1: Prepare the Linux VM</h2>
+<h3>1.1 Create a dedicated account</h3>
+<pre><code class="language-bash"># Ubuntu / Debian
+sudo adduser jmsuser
+sudo usermod -aG sudo jmsuser
+
+# Oracle Linux / RHEL
+sudo useradd -m jmsuser &amp;&amp; sudo passwd jmsuser
+sudo usermod -aG wheel jmsuser
+</code></pre>
+<h3>1.2 Choose the authentication method</h3>
+<p><strong>Option A — SSH key (recommended):</strong></p>
+<pre><code class="language-bash">sudo -u jmsuser mkdir -p /home/jmsuser/.ssh
+sudo -u jmsuser ssh-keygen -t ed25519 -N &quot;&quot; -f /home/jmsuser/.ssh/id_ed25519
+sudo -u jmsuser bash -c 'cat ~/.ssh/id_ed25519.pub &gt;&gt; ~/.ssh/authorized_keys &amp;&amp; chmod 700 ~/.ssh &amp;&amp; chmod 600 ~/.ssh/authorized_keys'
+sudo cat /home/jmsuser/.ssh/id_ed25519     # copy into JumpServer in Step 3, then delete the file
+</code></pre>
+<p><strong>Option B — password:</strong> make sure SSH password login is enabled (Ubuntu cloud images disable it in a drop-in file):</p>
+<pre><code class="language-bash">sudo sshd -T | grep -i passwordauthentication
+grep -ri passwordauthentication /etc/ssh/sshd_config /etc/ssh/sshd_config.d/
+sudo sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf
+sudo systemctl restart ssh      # RHEL/OL: sudo systemctl restart sshd
+</code></pre>
+<h3>1.3 Allow SSH from JumpServer</h3>
+<pre><code class="language-bash"># Ubuntu (ufw)
+sudo ufw allow from 10.0.1.8 to any port 22 proto tcp
+# Oracle Linux / RHEL (firewalld)
+sudo firewall-cmd --permanent --add-rich-rule='rule family=ipv4 source address=10.0.1.8 service name=ssh accept' &amp;&amp; sudo firewall-cmd --reload
+</code></pre>
+<p>If the VM is the JumpServer host itself, allow the Docker subnet 192.168.250.0/24 instead, and use its real IP (never 127.0.0.1).</p>
+<h3>1.4 Verify from JumpServer</h3>
+<pre><code class="language-bash">nc -vz 10.0.1.30 22
+sudo docker exec jms_koko bash -c &quot;timeout 5 bash -c '&lt;/dev/tcp/10.0.1.30/22' &amp;&amp; echo OK || echo BLOCKED&quot;
+</code></pre>
+<h2 id="step-2-create-the-asset">Step 2: Create the Asset</h2>
+<p>Console → Assets → Create → Host → Linux:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>app01</td>
+</tr>
+<tr>
+<td>Address</td>
+<td>10.0.1.30 (or a hostname resolvable from JumpServer)</td>
+</tr>
+<tr>
+<td>Platform</td>
+<td>Linux</td>
+</tr>
+<tr>
+<td>Node</td>
+<td>DEFAULT or a folder like /Lab/Linux</td>
+</tr>
+<tr>
+<td>Zone</td>
+<td>empty (only for gateways)</td>
+</tr>
+<tr>
+<td>Protocols</td>
+<td>ssh 22 (the OS SSH port, not 2222)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-3-add-the-account">Step 3: Add the Account</h2>
+<p>In the asset form → Accounts → Add:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Username</td>
+<td>jmsuser</td>
+</tr>
+<tr>
+<td>Secret type</td>
+<td>SSH key (paste private key) or Password</td>
+</tr>
+<tr>
+<td>Privileged</td>
+<td>On if the account has sudo</td>
+</tr>
+<tr>
+<td>Push now</td>
+<td>Off (account already exists)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Submit.</p>
+<h2 id="step-4-test-connectivity">Step 4: Test Connectivity</h2>
+<p>Open the asset → Test connectivity, then Accounts → Test. Connectivity should show a green OK.</p>
+<h2 id="step-5-authorize-users">Step 5: Authorize Users</h2>
+<p>Console → Policies → Authorizations → Create:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name</td>
+<td>linux-admins-app01</td>
+</tr>
+<tr>
+<td>Users / Groups</td>
+<td>nsunke (prefer a user group)</td>
+</tr>
+<tr>
+<td>Assets / Nodes</td>
+<td>app01 (or the whole node)</td>
+</tr>
+<tr>
+<td>Accounts</td>
+<td>Specified accounts → jmsuser</td>
+</tr>
+<tr>
+<td>Protocols</td>
+<td>ssh</td>
+</tr>
+<tr>
+<td>Actions</td>
+<td>Connect, Upload/Download, Copy/Paste</td>
+</tr>
+<tr>
+<td>Validity</td>
+<td>Set an expiry for temporary access</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-6-connect">Step 6: Connect</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Method</th>
+<th>How</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Web terminal</td>
+<td>Log in to JumpServer → Workbench → My assets → app01 → Connect → Web CLI</td>
+</tr>
+<tr>
+<td>JumpServer Client</td>
+<td>Double-click app01 in the asset tree</td>
+</tr>
+<tr>
+<td>SSH (LAN / WARP)</td>
+<td><code>ssh nsunke@10.0.1.8 -p 2222</code>, then pick the asset</td>
+</tr>
+<tr>
+<td>SSH via Cloudflare</td>
+<td><code>ssh js</code> (ProxyCommand <code>cloudflared access ssh</code> to a tunnel hostname → 10.0.1.8:2222)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="step-7-audit">Step 7: Audit</h2>
+<p>Console → Audits → Sessions shows who connected, from where, duration, command list and a full replay. Live sessions can be monitored or terminated.</p>
+<h2 id="organise-with-nodes">Organise with Nodes</h2>
+<p>Nodes are folders in the asset tree. Right-click DEFAULT → Create node to build a structure such as Linux/Oracle-DB, Linux/Infra, Web-Apps, Windows. Authorize user groups to nodes so new assets dropped into a node are automatically available to the right team.</p>
+<h2 id="bulk-onboarding">Bulk Onboarding</h2>
+<p>For many VMs: Console → Assets → Import → download the CSV template, fill name, address, platform, node, then import. Add accounts afterwards from an account template (Accounts → Templates) so every VM gets the same jmsuser credential.</p>
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+<th>Symptom</th>
+<th>Cause / Fix</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>refused login for execution account</td>
+<td>SSH rejected the login: password auth disabled, wrong password or key. Check <code>/var/log/auth.log</code> (RHEL: <code>/var/log/secure</code>) and <code>sshd -T</code></td>
+</tr>
+<tr>
+<td>Timeout</td>
+<td>Firewall or routing between JumpServer and the VM; test with nc and the koko check</td>
+</tr>
+<tr>
+<td>Failed password for jmsuser</td>
+<td>Reset with passwd and update the JumpServer account</td>
+</tr>
+<tr>
+<td>User jmsuser not allowed</td>
+<td>Add jmsuser to AllowUsers in sshd_config</td>
+</tr>
+<tr>
+<td>Asset not visible to user</td>
+<td>Authorization inactive or expired; refresh My assets</td>
+</tr>
+<tr>
+<td>ssh -p 2222 to the public name times out</td>
+<td>Cloudflare only carries HTTPS; use the cloudflared ProxyCommand or WARP</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="security-checklist">Security Checklist</h2>
+<ul>
+<li>Dedicated account per purpose (jmsuser), never personal or default accounts.</li>
+<li>SSH keys over passwords; consider JumpServer account rotation later.</li>
+<li>Restrict SSH on the VM to JumpServer's IP so users can't bypass the bastion.</li>
+<li>Authorize groups to nodes, and set an expiry on temporary access.</li>
+<li>Enable MFA for JumpServer users and review session recordings.</li>
+</ul>
+</article></div></main>
+<footer><p>Written by Nithin Sunke · PAM Lab series</p></footer>
+</body>
+</html>
