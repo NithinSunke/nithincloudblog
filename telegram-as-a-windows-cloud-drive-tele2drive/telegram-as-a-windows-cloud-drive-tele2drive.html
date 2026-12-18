@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Telegram as a Windows Cloud Drive: Tele2Drive, and the Catches Worth Knowing</title>
+<meta name="description" content="Mount Telegram's unlimited storage as an ordinary Windows drive with Tele2Drive: getting your own API keys, verifying the installer, how files over 2GB are split, an integrity test, and the data-loss risks to know first.">
+<style>
+  :root {
+    --bg: #f6f8fb;
+    --surface: #ffffff;
+    --text: #1c2733;
+    --muted: #5b6b7c;
+    --line: #dde4ec;
+    --accent: #0067b8;
+    --accent-soft: #e6f1fa;
+    --ok: #107c41;
+    --ok-soft: #e7f5ec;
+    --warn: #8a5a00;
+    --warn-soft: #fff5dc;
+    --code-bg: #10202f;
+    --code-text: #e3edf7;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f161d;
+      --surface: #17212b;
+      --text: #e4ebf2;
+      --muted: #9aabbb;
+      --line: #2a3846;
+      --accent: #5db3f0;
+      --accent-soft: #16324a;
+      --ok: #6fd39a;
+      --ok-soft: #153526;
+      --warn: #f0c668;
+      --warn-soft: #3a2f12;
+      --code-bg: #0a1118;
+      --code-text: #dbe7f3;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+    font-size: 17px;
+    line-height: 1.7;
+  }
+  header.hero {
+    background: linear-gradient(135deg, #003a6c 0%, #0067b8 60%, #2b8fd6 100%);
+    color: #fff;
+    padding: 56px 20px 48px;
+  }
+  .wrap { max-width: 860px; margin: 0 auto; }
+  .tag {
+    display: inline-block;
+    font-size: 13px;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    background: rgba(255,255,255,.16);
+    padding: 4px 12px;
+    border-radius: 999px;
+    margin-bottom: 16px;
+  }
+  h1 {
+    font-size: clamp(28px, 4.6vw, 42px);
+    line-height: 1.2;
+    margin: 0 0 14px;
+    text-wrap: balance;
+  }
+  .hero p.lead { font-size: 19px; margin: 0 0 18px; max-width: 46em; opacity: .95; }
+  .meta { font-size: 14px; opacity: .85; }
+  main { padding: 36px 20px 64px; }
+  article {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(20px, 4vw, 44px);
+  }
+  h2 {
+    font-size: 26px;
+    line-height: 1.3;
+    margin: 44px 0 12px;
+    padding-top: 8px;
+    border-top: 1px solid var(--line);
+  }
+  h2:first-of-type { margin-top: 28px; }
+  h3 { font-size: 20px; margin: 30px 0 8px; }
+  p { margin: 0 0 16px; }
+  a { color: var(--accent); }
+  ul, ol { padding-left: 24px; margin: 0 0 16px; }
+  li { margin-bottom: 6px; }
+  code {
+    font-family: Consolas, "Cascadia Mono", Menlo, monospace;
+    font-size: .9em;
+    background: var(--accent-soft);
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+  pre {
+    background: var(--code-bg);
+    color: var(--code-text);
+    padding: 16px 18px;
+    border-radius: 8px;
+    overflow-x: auto;
+    font-size: 14.5px;
+    line-height: 1.55;
+    margin: 0 0 18px;
+  }
+  td code { white-space: nowrap; }
+  pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+  nav.toc {
+    background: var(--accent-soft);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin-bottom: 8px;
+  }
+  nav.toc strong { display: block; margin-bottom: 6px; }
+  nav.toc ol { margin: 0; }
+  .table-scroll { overflow-x: auto; margin: 0 0 18px; }
+  table { border-collapse: collapse; width: 100%; font-size: 15.5px; }
+  th, td { border: 1px solid var(--line); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--accent-soft); }
+  figure { margin: 18px 0 24px; }
+  figure img {
+    display: block;
+    max-width: 100%;
+    height: auto;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: #fff;
+  }
+  figure.small img { max-width: min(100%, 540px); }
+  figcaption { font-size: 14px; color: var(--muted); margin-top: 8px; }
+  .note {
+    border-left: 4px solid var(--accent);
+    background: var(--accent-soft);
+    padding: 12px 16px;
+    border-radius: 0 8px 8px 0;
+    margin: 0 0 18px;
+  }
+  .note.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .note.warn { border-color: var(--warn); background: var(--warn-soft); }
+  .note > strong:first-child { display: block; margin-bottom: 2px; }
+  .step {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .05em;
+    text-transform: uppercase;
+    padding: 2px 10px;
+    border-radius: 4px;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  @media (prefers-color-scheme: dark) { .step { color: #06131f; } }
+  footer { text-align: center; color: var(--muted); font-size: 14px; padding: 0 20px 40px; }
+.back-home{display:inline-block;margin:0 0 14px;font-size:14px;font-weight:600;text-decoration:none;color:#fff;opacity:.85}
+.back-home:hover{opacity:1;text-decoration:underline}
+</style></head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <a class="back-home" href="../index.html">&#8592;&nbsp;All articles</a>
+    <span class="tag">Windows &middot; Storage &middot; Walkthrough</span>
+    <h1>Telegram as a Windows Cloud Drive: Tele2Drive, and the Catches Worth Knowing</h1>
+    <p class="lead">Telegram already gives every account unlimited storage. Tele2Drive puts an ordinary Windows drive letter on top of it &mdash; free, open source, and with a handful of failure modes that can quietly cost you files.</p>
+    <div class="meta">By Nithin Sunke &middot; 18 December 2026 &middot; 9 min read</div>
+  </div>
+</header>
+<main><div class="wrap"><article>
+  <nav class="toc" aria-label="Contents"><strong>In this post</strong><ol>
+    <li><a href="#what">What this actually is</a></li>
+    <li><a href="#prereqs">What you need</a></li>
+    <li><a href="#api">Step 1: Get your own API ID and hash</a></li>
+    <li><a href="#install">Step 2: Download and verify the installer</a></li>
+    <li><a href="#link">Step 3: Link your Telegram account</a></li>
+    <li><a href="#using">Using the drive: folders, big files, streaming</a></li>
+    <li><a href="#integrity">Does a file survive the round trip?</a></li>
+    <li><a href="#settings">Three settings worth changing</a></li>
+    <li><a href="#risks">The catches &mdash; read this part</a></li>
+    <li><a href="#verdict">Is it worth using?</a></li>
+  </ol></nav>
+
+<div class="note"><p><strong>Credit where it is due.</strong> This write-up follows the walkthrough in <a href="https://www.youtube.com/watch?v=K3-xP5RgoFw" rel="nofollow noopener" target="_blank">&ldquo;Bye Bye Google Drive! Free Unlimited Cloud Storage on Windows&rdquo;</a> by the <strong>Tech2AI</strong> channel, including the measurements and the warnings. The timings and test results quoted below are the ones reported in that video on that author&rsquo;s machine and connection, not my own lab. Tele2Drive itself is an English build of the Portuguese project <em>Xerife TeleDisco</em> by XerifeTech.</p></div>
+
+<h2 id="what">What this actually is</h2>
+<p>It is worth being precise about the trick here, because it is widely described wrongly.</p>
+<p>Telegram gives every account unlimited cloud storage. That is not a loophole or an exploit &mdash; it is an advertised feature. Send a file to yourself and it stays on Telegram&rsquo;s servers indefinitely. The only hard limit is <strong>2&nbsp;GB per file</strong>, or 4&nbsp;GB with Telegram Premium.</p>
+<p>So the storage already exists and you already have it. The problem is purely one of interface: Telegram is a chat app. There are no folders, no drive, no sensible way to browse. Finding one PDF in three years of messages is miserable.</p>
+<p><strong>Tele2Drive does not create storage.</strong> It mounts the storage you already had as an ordinary Windows drive letter, so Explorer, your file manager and your applications treat it like any other disk.</p>
+<div class="note"><p><strong>Set expectations now:</strong> this is not a replacement for your SSD and it is not a backup service. Treat it as a free <em>second copy</em> of things and it is genuinely useful. Treat it as the only copy of anything and you will eventually regret it. The <a href="#risks">catches section</a> explains exactly why.</p></div>
+
+<h2 id="prereqs">What you need</h2>
+<ul>
+<li>Windows 10 or 11, 64-bit</li>
+<li>A Telegram account</li>
+<li>An internet connection &mdash; your <strong>upload</strong> speed is the thing that matters, and it sets the ceiling on everything below</li>
+</ul>
+
+<h2 id="api">Step 1: Get your own API ID and hash</h2>
+<p>This is the step most tutorials skip, and skipping it is a mistake.</p>
+<ol>
+<li>Go to <a href="https://my.telegram.org" rel="nofollow noopener" target="_blank">my.telegram.org</a> and sign in with your phone number. The login code arrives <strong>inside the Telegram app</strong>, not by SMS.</li>
+<li>Open <strong>API development tools</strong>.</li>
+<li>Fill in an app title and a short name &mdash; anything sensible. Choose <strong>Desktop</strong> as the platform and leave the URL blank.</li>
+<li>Hit <strong>Create application</strong>. You get back an <strong>API ID</strong> (a number) and an <strong>API hash</strong> (a long string).</li>
+</ol>
+<p>Keep both somewhere safe and treat the hash exactly like a password.</p>
+<div class="note"><p><strong>Why bother, when the app ships with a key built in?</strong> Because that built-in key is shared by every single person who downloads the program. Telegram has a specific error for a key that has been published publicly, and if that key ever gets flagged, every user of the app is locked out at the same moment. Two minutes of work buys you immunity from that.</p></div>
+
+<h2 id="install">Step 2: Download and verify the installer</h2>
+<p>Grab the setup file from the <a href="https://github.com/dimzfrantic/Tele2Drive/releases" rel="nofollow noopener" target="_blank">Tele2Drive releases page on GitHub</a>. Before you run it, two checks that are worth the minute they cost.</p>
+<p>The release page publishes a SHA256 string next to the file. Compare it against the file you actually received:</p>
+<pre class="code" data-lang="powershell"><code>Get-FileHash "C:\Path\To\DownloadedFile.exe" -Algorithm SHA256</code></pre>
+<p>If the two strings match, you have exactly what the developer published and nothing was swapped in transit. Then drop the same file into <a href="https://www.virustotal.com/" rel="nofollow noopener" target="_blank">VirusTotal</a> &mdash; it came back 0 of 61 clean when the video was recorded.</p>
+<p>Now run the installer. Two things will happen:</p>
+<ul>
+<li><strong>&ldquo;Windows protected your PC&rdquo;</strong> from SmartScreen. That is only because the program has no paid code-signing certificate. <em>More info</em> &rarr; <em>Run anyway</em>.</li>
+<li>It asks to install <strong>WinFsp</strong>. Say yes. WinFsp is the filesystem driver that lets Windows treat this as a genuine drive &mdash; without it you are capped at 50&nbsp;MB per file, which is useless.</li>
+</ul>
+
+<h2 id="link">Step 3: Link your Telegram account</h2>
+<p>Open the app, paste in your API ID and API hash, and hit <strong>Save and continue</strong>. Then scan the QR code from your phone: <strong>Telegram &rarr; Settings &rarr; Devices &rarr; Link Desktop Device</strong>.</p>
+<p>That is the setup finished. Open <em>This PC</em> and there is a new drive &mdash; in the video it mounts as <code>T:</code>, reporting <strong>1&nbsp;PB free</strong>.</p>
+<div class="note"><p><strong>The petabyte is cosmetic.</strong> Telegram has not promised anybody a petabyte. It is simply a number large enough that Windows never decides the disk is full. The drive itself is entirely real; the capacity figure is not a quota you have been granted.</p></div>
+
+<h2 id="using">Using the drive: folders, big files, streaming</h2>
+<h3>Folders are Telegram channels</h3>
+<p>Drag in a folder &mdash; the video uses 20 project files, about 366&nbsp;MB &mdash; and it behaves like any other copy. Open Telegram afterwards and that folder has become <strong>its own private channel</strong> with the same name, all 20 files inside it.</p>
+<p>That is the whole mechanism, and it runs in both directions: create a private channel on your phone and it turns up as a folder on the drive.</p>
+<h3>Files larger than 2 GB</h3>
+<p>A 3.88&nbsp;GB video is well past Telegram&rsquo;s per-file limit, and it copies across anyway. In Explorer it is one file. In Telegram it arrived as three pieces &mdash; 1.86&nbsp;GB, 1.86&nbsp;GB and 122&nbsp;MB. The tool splits on the way up and reassembles on the way down, invisibly.</p>
+<p>That copy took <strong>23 minutes</strong>, roughly <strong>10&nbsp;GB per hour</strong> on the author&rsquo;s connection. Yours will differ entirely &mdash; this is upload-bound, and it is the number to be realistic about before planning to move anything large.</p>
+<h3>Streaming</h3>
+<p>A video plays straight off the drive, starting almost immediately rather than downloading in full first. Seeking is the weak spot: jumping along the timeline gives a 2&ndash;4 second pause while that part is fetched. Fine for watching something; not usable as a scratch disk for video editing.</p>
+<h3>The same drive on another computer</h3>
+<p>A small pinned file inside the channel holds the map of the whole drive &mdash; every file name and folder. That is how a second computer signing in with the same account sees an identical drive with everything in place.</p>
+
+<h2 id="integrity">Does a file survive the round trip?</h2>
+<p>All that splitting and reassembling happens automatically, so it is fair to want proof rather than reassurance. The test in the video: copy a 283&nbsp;MB zip onto the drive, wait for the upload to finish, download it back, and hash both copies.</p>
+<pre class="code" data-lang="powershell"><code>Get-FileHash "C:\Original\archive.zip"  -Algorithm SHA256
+Get-FileHash "C:\Returned\archive.zip"  -Algorithm SHA256</code></pre>
+<p>Identical. Nothing lost, nothing corrupted in the middle. That is the test I would want to see before trusting a drive like this with anything, and it is worth repeating yourself with a file of your own.</p>
+
+<h2 id="settings">Three settings worth changing</h2>
+<div class="table-scroll"><table>
+<thead><tr><th>Setting</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><strong>Upload mode</strong></td><td><em>Direct upload</em> (the default) sends files straight up and keeps nothing on your C: drive. <em>Disc cache</em> finishes the copy quickly and uploads in the background, and it lets you edit files in place on the drive &mdash; which direct mode will not.</td></tr>
+<tr><td><strong>Encryption</strong></td><td>Off by default. Turn it on and files are scrambled on your own machine before they leave, so nobody can read them &mdash; Telegram included. Two warnings: forget the password and those files are gone permanently, and encrypted files will no longer open in the Telegram app on your phone.</td></tr>
+<tr><td><strong>Automatic sync</strong></td><td>Runs every 15 minutes. Turn it down or off if the machine feels sluggish. If the account has real conversations in it, check the <em>chats to sync</em> list first &mdash; <em>Saved Messages</em> was ticked by default.</td></tr>
+</tbody>
+</table></div>
+<p>One more control worth knowing: <strong>Unmount</strong> pulls the drive out of Windows completely and <strong>Mount</strong> brings it back with everything intact. That is your emergency stop when a transfer goes wrong.</p>
+
+<h2 id="risks">The catches &mdash; read this part</h2>
+<p>This is the half that most write-ups leave out, and two of these can genuinely cost you files.</p>
+<ol>
+<li><p><strong>Windows lies about when the copy is finished.</strong> Copy a file in and Explorer may report completion while the upload is still running in the background. Before you shut the machine down, open the app and confirm the <em>Transfers</em> list is empty. There is no cancel button either &mdash; start a transfer by accident and unmounting is your only way out.</p></li>
+<li><p><strong>Deleting is real deletion.</strong> Delete a file from the drive and it is gone from Telegram too. That is correct behaviour and it reclaims your space, but do not assume Telegram is quietly keeping a spare copy, because it is not.</p></li>
+<li><p><strong>It is beta software.</strong> The app says so itself, and its own advice is to test with files you can afford to lose. Worth taking literally.</p></li>
+<li><p><strong>It signs in as an unofficial client.</strong> Telegram&rsquo;s own developer documentation says accounts doing this are placed under observation. There appear to be no reports of bans for a tool of this kind, but bulk storage is not what the platform is for &mdash; do not move an entire hard drive up there, and do not upload anything pirated.</p></li>
+<li><p><strong>Your files live inside your Telegram account.</strong> Lose the account and you lose the drive, all of it at once. That is a very different shape of risk from a disk failing, and it is not one that a RAID array or a spare drive protects you against.</p></li>
+</ol>
+
+<h2 id="verdict">Is it worth using?</h2>
+<p>For a free second copy of photos, old projects and archives &mdash; yes, genuinely. It costs nothing, the integrity check passes, and the Explorer integration is good enough that you stop thinking about what is underneath it.</p>
+<p>The discipline is in the framing. This is a <em>second</em> copy, never the only one. Anything you would actually miss still needs a real backup somewhere that does not depend on one account staying alive. Used that way, it is a free extra tier of storage and a nice piece of engineering. Used as primary storage, it is a single point of failure with a petabyte painted on the side.</p>
+
+<div class="note"><p><strong>Source:</strong> <a href="https://www.youtube.com/watch?v=K3-xP5RgoFw" rel="nofollow noopener" target="_blank">Bye Bye Google Drive! Free Unlimited Cloud Storage on Windows</a> &mdash; Tech2AI. Tool: <a href="https://github.com/dimzfrantic/Tele2Drive/releases" rel="nofollow noopener" target="_blank">Tele2Drive</a>, an English build of <em>Xerife TeleDisco</em> by XerifeTech.</p></div>
+
+</article></div></main>
+<footer><p>Written by Nithin Sunke &middot; Windows &amp; Storage</p></footer>
+</body>
+</html>
