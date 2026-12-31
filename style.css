@@ -1570,3 +1570,15 @@ body.home::before {
 .nav-flash.posts, #posts.nav-flash { border-radius: 0; animation: none; }
 @media (prefers-reduced-motion: reduce) { .nav-flash { animation: none; } }
 @media (max-width: 54rem) { #posts, #series, #about { scroll-margin-top: 11rem; } }
+
+/* ---------------- use the whole screen ---------------- */
+body.home { --max: 96rem; }
+.home .wrap { padding-inline: clamp(1rem, 3vw, 3rem); }
+.home .layout { grid-template-columns: minmax(0, 1fr) clamp(16rem, 20vw, 22rem); gap: clamp(2rem, 3.5vw, 4rem); }
+@media (max-width: 54rem) { .home .layout { grid-template-columns: minmax(0, 1fr); } }
+
+/* cards flow into as many columns as fit (2 on large monitors, 1 on laptops and phones) */
+.home .posts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 34rem), 1fr)); align-items: stretch; }
+.home .post .excerpt { max-width: none; }
+.home .intro .tagline { max-width: 48rem; }
+.home .series-strip { max-height: min(34rem, calc(100vh - 20rem)); min-height: 14rem; }

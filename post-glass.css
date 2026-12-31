@@ -174,3 +174,8 @@ body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #
   .series-banner { border-radius: 14px; }
 }
 .sb-part a{color:#a5b4fc!important}
+
+/* ---- wider reading column so posts fill big screens too ---- */
+body .tsn-post { max-width: 1100px; }
+header.hero .wrap, .wrap { max-width: 1100px !important; }
+.pn-bar, .series-banner, .series-foot { max-width: 1160px; }
