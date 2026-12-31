@@ -1,0 +1,100 @@
+/* Aurora Glass for post pages. Linked LAST in every post's <head>; inline page
+   styles live in <body>, so custom properties here use !important to win. */
+
+html { color-scheme: dark; }
+body {
+  background: #0b0f1a !important;
+  color: #e8ecf6;
+  min-height: 100vh;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40rem 32rem at 6% -6%, rgba(124, 58, 237, .5), transparent 65%),
+    radial-gradient(36rem 30rem at 100% 30%, rgba(6, 182, 212, .34), transparent 65%),
+    radial-gradient(34rem 28rem at 40% 108%, rgba(236, 72, 153, .26), transparent 65%),
+    #0b0f1a;
+}
+
+/* ---- palette for hero-style pages + shared style.css pages ---- */
+:root {
+  --bg: #0b0f1a !important; --surface: rgba(255,255,255,.07) !important;
+  --text: #e8ecf6 !important; --fg: #e8ecf6 !important;
+  --muted: #aab1c8 !important; --faint: #8d95ae !important;
+  --line: rgba(255,255,255,.14) !important; --border: rgba(255,255,255,.14) !important;
+  --border-soft: rgba(255,255,255,.09) !important;
+  --accent: #a5b4fc !important; --accent-soft: rgba(124,58,237,.24) !important;
+  --chip: rgba(255,255,255,.08) !important; --code-bg: #0a0e18 !important; --code-text: #dbe7f3 !important;
+  --ok: #6fd39a !important; --ok-soft: rgba(111,211,154,.14) !important;
+  --warn: #f0c668 !important; --warn-soft: rgba(240,198,104,.14) !important;
+}
+
+/* ---- hero template ---- */
+header.hero {
+  background: linear-gradient(135deg, rgba(124,58,237,.55), rgba(6,182,212,.35)) !important;
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(255,255,255,.16);
+}
+header.hero h1 {
+  background: linear-gradient(120deg, #fff, #c7d2fe 60%, #67e8f9);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+main, article, .content, .wrap > section, .card-body {
+  /* page body panels get glass below via the generic selectors */
+}
+.wrap > main, main.wrap, article.wrap, .doc, .post-body, .article {
+  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+  border-radius: 22px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
+}
+.toc, .note, .callout { background: rgba(124,58,237,.14) !important; border-color: rgba(167,139,250,.5) !important; color: #e8ecf6; }
+table { background: transparent !important; }
+th { background: rgba(124,58,237,.22) !important; color: #e8ecf6 !important; }
+td, th { border-color: rgba(255,255,255,.14) !important; }
+pre, pre.code { background: #0a0e18 !important; border: 1px solid rgba(255,255,255,.1); }
+a { color: #a5b4fc; }
+
+/* ---- tsn-post template (165 pages): turn the whole post into one glass sheet ---- */
+body .tsn-post {
+  --ink: #e8ecf6 !important; --muted: #aab1c8 !important;
+  --accent: #a78bfa !important; --accent-soft: rgba(124,58,237,.25) !important; --accent-ink: #ddd6fe !important;
+  --line: rgba(255,255,255,.14) !important; --code-bg: #0a0e18 !important; --code-ink: #e6edf3 !important;
+  --note-bg: rgba(6,182,212,.14) !important; --note-line: #22d3ee !important;
+  --warn-bg: rgba(240,198,104,.14) !important; --warn-line: #f0c668 !important;
+  color: #e8ecf6 !important;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 22px;
+  box-shadow: 0 8px 32px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
+  margin: 1.5rem auto !important;
+  padding: clamp(1rem, 4vw, 2.2rem) !important;
+  max-width: 880px;
+}
+body .tsn-post h1 {
+  background: linear-gradient(120deg, #fff, #c7d2fe 60%, #67e8f9);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+body .tsn-post h2, body .tsn-post h3, body .tsn-post strong, body .tsn-post th { color: #f4f6fc; }
+body .tsn-post .lead { background: rgba(255,255,255,.07) !important; color: #e8ecf6; }
+body .tsn-post code { background: rgba(255,255,255,.1) !important; color: #e8ecf6; }
+body .tsn-post .code pre code, body .tsn-post pre code { background: none !important; }
+body .tsn-post th { background: rgba(124,58,237,.22) !important; }
+body .tsn-post td, body .tsn-post th, body .tsn-post table { border-color: rgba(255,255,255,.14) !important; background-color: transparent; }
+body .tsn-post .note, body .tsn-post .warn, body .tsn-post .tip { color: #e8ecf6; }
+body .tsn-post img { border-radius: 12px; max-width: 100%; height: auto; }
+body .tsn-post a { color: #a5b4fc; }
+body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #fff"] { background: rgba(255,255,255,.06) !important; }
+
+/* ---- back-to-home pill, injected into every page by the build step ---- */
+.glass-home {
+  position: fixed; top: .8rem; left: .8rem; z-index: 50;
+  padding: .45rem .9rem; border-radius: 999px; font: 600 .85rem/1 system-ui, sans-serif;
+  color: #e8ecf6 !important; text-decoration: none;
+  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+  -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+}
+.glass-home:hover { background: rgba(255,255,255,.2); }
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  body .tsn-post { background: #141a2b; }
+}
