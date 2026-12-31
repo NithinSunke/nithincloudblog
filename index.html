@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0f1a">
 
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 
 <body class="home no-js">
@@ -8371,5 +8371,27 @@
 </script>
 
 
+<script>
+/* menu: wheel scrolls the topic row sideways; active topic stays in view; nav highlights the section on screen */
+(function(){
+  var bar=document.getElementById('filter-bar');
+  if(bar){
+    bar.addEventListener('wheel',function(e){
+      if(Math.abs(e.deltaY)>Math.abs(e.deltaX)&&bar.scrollWidth>bar.clientWidth){bar.scrollLeft+=e.deltaY;e.preventDefault();}
+    },{passive:false});
+    bar.addEventListener('click',function(){
+      setTimeout(function(){var a=bar.querySelector('[aria-pressed="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'center',block:'nearest'});},0);
+    });
+  }
+  var links=[].slice.call(document.querySelectorAll('.site-nav a'));
+  if('IntersectionObserver' in window){
+    var map={};links.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)map[a.getAttribute('href')]=t;});
+    var io=new IntersectionObserver(function(en){en.forEach(function(x){
+      if(x.isIntersecting){links.forEach(function(a){a.classList.toggle('is-active',map[a.getAttribute('href')]===x.target);});}
+    });},{rootMargin:'-30% 0px -60% 0px'});
+    Object.keys(map).forEach(function(k){io.observe(map[k]);});
+  }
+})();
+</script>
 </body>
 </html>
