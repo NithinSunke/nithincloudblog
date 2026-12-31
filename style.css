@@ -1562,3 +1562,11 @@ body.home::before {
 /* only the pill bar floats; intro + topics scroll away with the page */
 .home header.site, .home .masthead { display: contents; }
 .home .masthead .bar { position: sticky; top: .8rem; z-index: 30; }
+
+/* section jump targets sit clear of the floating header, and pulse when you land on them */
+#posts, #series, #about { scroll-margin-top: 6rem; }
+@keyframes nav-flash { 0% { box-shadow: 0 0 0 0 rgba(167,139,250,.9); } 100% { box-shadow: 0 0 0 18px rgba(167,139,250,0); } }
+.nav-flash { animation: nav-flash .9s ease-out; border-radius: 22px; }
+.nav-flash.posts, #posts.nav-flash { border-radius: 0; animation: none; }
+@media (prefers-reduced-motion: reduce) { .nav-flash { animation: none; } }
+@media (max-width: 54rem) { #posts, #series, #about { scroll-margin-top: 11rem; } }

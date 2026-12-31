@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0f1a">
 
-<link rel="stylesheet" href="style.css?v=20">
+<link rel="stylesheet" href="style.css?v=22">
 </head>
 
 <body class="home no-js">
@@ -8359,14 +8359,40 @@
       setTimeout(function(){var a=bar.querySelector('[aria-pressed="true"]');if(a&&a.scrollIntoView)a.scrollIntoView({inline:'center',block:'nearest'});},0);
     });
   }
+  /* section links: scroll to the section, mark it active, and keep the highlight honest while scrolling */
   var links=[].slice.call(document.querySelectorAll('.site-nav a'));
-  if('IntersectionObserver' in window){
-    var map={};links.forEach(function(a){var t=document.querySelector(a.getAttribute('href'));if(t)map[a.getAttribute('href')]=t;});
-    var io=new IntersectionObserver(function(en){en.forEach(function(x){
-      if(x.isIntersecting){links.forEach(function(a){a.classList.toggle('is-active',map[a.getAttribute('href')]===x.target);});}
-    });},{rootMargin:'-30% 0px -60% 0px'});
-    Object.keys(map).forEach(function(k){io.observe(map[k]);});
+  var sec={};links.forEach(function(a){sec[a.getAttribute('href')]=document.querySelector(a.getAttribute('href'));});
+  var locked=null,lockY=0;
+  function mark(h){links.forEach(function(a){var on=a.getAttribute('href')===h;a.classList.toggle('is-active',on);if(on)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current');});}
+  function top(el){return el.getBoundingClientRect().top;}
+  function auto(){
+    var posts=sec['#posts'],series=sec['#series'],about=sec['#about'];
+    if(!posts||!series||!about)return '#posts';
+    var sideBySide=Math.abs(top(series)-top(posts))<300;      // desktop: sidebar beside the posts
+    if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)return '#about';
+    if(top(about)<innerHeight*0.55&&(sideBySide||top(about)<top(series)))return '#about';
+    if(!sideBySide&&top(series)<innerHeight*0.45&&top(series)<top(about)&&top(posts)<-200)return '#series';
+    return '#posts';
   }
+  function refresh(){
+    if(locked&&Math.abs(scrollY-lockY)>500)locked=null;      // user scrolled away from where the click landed
+    mark(locked||auto());
+  }
+  links.forEach(function(a){
+    a.addEventListener('click',function(e){
+      var h=a.getAttribute('href'),t=sec[h];if(!t)return;
+      e.preventDefault();
+      var pill=document.querySelector('.masthead .bar');
+      var gap=(pill?pill.getBoundingClientRect().bottom:80)+14;      // clear of the floating header, whatever its height
+      var y=Math.max(0,scrollY+top(t)-gap);
+      var reduce=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+      window.scrollTo({top:y,behavior:reduce?'auto':'smooth'});
+      locked=h;lockY=y;mark(h);
+      if(history.replaceState)history.replaceState(null,'',h);
+      t.classList.remove('nav-flash');void t.offsetWidth;t.classList.add('nav-flash');   // pulse so it is obvious where you landed
+    });
+  });
+  addEventListener('scroll',refresh,{passive:true});addEventListener('resize',refresh);refresh();
 })();
 </script>
 </body>
