@@ -179,6 +179,41 @@
     endBox.appendChild(sec);
   }
 
+  /* ---------- copy buttons (only where a post doesn't already have one) ---------- */
+  [].forEach.call(document.querySelectorAll('pre'), function (pre) {
+    if (pre.closest('.post-nav,.post-end')) return;
+    if (pre.querySelector('.copy,.cp-btn') || (pre.parentNode && pre.parentNode.querySelector(':scope > .copy,:scope > .cp-btn'))) return;
+    if ((pre.textContent || '').trim().length < 6) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'cp-wrap';
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cp-btn'; b.textContent = 'Copy'; b.setAttribute('aria-label', 'Copy code to clipboard');
+    wrap.appendChild(b);
+    b.addEventListener('click', function () {
+      var txt = pre.innerText.replace(/\s+$/, '');
+      var done = function (ok) { b.textContent = ok ? 'Copied ✓' : 'Press Ctrl+C'; setTimeout(function () { b.textContent = 'Copy'; }, 1600); };
+      if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(function () { done(true); }, function () { done(false); });
+      else { var ta = document.createElement('textarea'); ta.value = txt; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); var ok = false; try { ok = document.execCommand('copy'); } catch (e) {} ta.remove(); done(ok); }
+    });
+  });
+
+  /* ---------- reading progress (long posts only) ---------- */
+  (function () {
+    var tall = function () { return document.documentElement.scrollHeight > window.innerHeight * 2.5; };
+    if (!tall()) return;
+    var bar = document.createElement('div'); bar.className = 'read-progress'; bar.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(bar);
+    var tick = false;
+    function upd() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.transform = 'scaleX(' + (max > 0 ? Math.min(1, window.pageYOffset / max) : 0) + ')';
+    }
+    window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; upd(); }); } }, { passive: true });
+    window.addEventListener('resize', upd); upd();
+  })();
+
   buildToc();
   fetch(root + 'posts.json').then(function (r) { return r.json(); }).then(buildMore).catch(function () {});
 
