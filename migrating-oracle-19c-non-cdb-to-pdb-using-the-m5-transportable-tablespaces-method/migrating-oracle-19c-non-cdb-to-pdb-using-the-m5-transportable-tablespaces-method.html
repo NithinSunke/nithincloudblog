@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Non-CDB to PDB with M5">
+<meta property="og:description" content="Move a non-CDB into a PDB with M5: RMAN level 0 and incremental backups while online, then a short outage for the final incremental and full transportable…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Non-CDB to PDB with M5">
+<meta name="twitter:description" content="Move a non-CDB into a PDB with M5: RMAN level 0 and incremental backups while online, then a short outage for the final incremental and full transportable…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.jpg">
+<meta property="article:published_time" content="2025-08-20">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Non-CDB to PDB with M5","description":"Move a non-CDB into a PDB with M5: RMAN level 0 and incremental backups while online, then a short outage for the final incremental and full transportable…","datePublished":"2025-08-20","dateModified":"2025-08-20","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.jpg","url":"https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.html","inLanguage":"en","keywords":"Oracle 19c, RMAN, Migration, Storage","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Non-CDB to PDB with M5","description":"Move a non-CDB into a PDB with M5: RMAN level 0 and incremental backups while online, then a short outage for the final incremental and full transportable…","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method.jpg","step":[{"@type":"HowToStep","name":"1 Download M5","text":"Get the latest M5 zip from MOS Doc ID 2999157.1 and unzip it on an NFS share mounted on both servers (here /mnt/migration/M5 , with rman_bkp and dpump next to it):"},{"@type":"HowToStep","name":"2 Configure dbmig_driver.properties","text":"The source database, Data Pump and RMAN settings. I left the destination-host settings empty because the target reads the same NFS share:"},{"@type":"HowToStep","name":"3 List the Tablespaces to Transport","text":"Everything except SYSTEM, SYSAUX, undo and temporary tablespaces:"},{"@type":"HowToStep","name":"4 Create an Empty Target PDB","text":"4 Create an Empty Target PDB"},{"@type":"HowToStep","name":"5 Level 0 Backup and Restore","text":"cd /mnt/migration/M5 ./dbmig_driver_m5.sh L0 This runs an RMAN level 0 backup of the listed tablespaces and generates a restore script for the target:"},{"@type":"HowToStep","name":"6 Level 1 Incrementals","text":"Repeat as often as you like — each one shrinks the final outage:"},{"@type":"HowToStep","name":"7 Outage: Final Incremental and Export","text":"Stop the applications. L1F makes the tablespaces read only , takes the final level 1 backup, and runs the full transportable export ( expdp FULL=Y TRANSPORTABLE=ALWAYS ):"},{"@type":"HowToStep","name":"8 Import the Metadata","text":"Edit the variables at the top of impdp.sh ; run it without arguments to see the syntax:"},{"@type":"HowToStep","name":"9 Validate","text":"@?/rdbms/admin/utlrp.sql SELECT tablespace_name, status FROM dba_tablespaces; SELECT owner, object_type, COUNT(*) FROM dba_objects WHERE oracle_maintained = 'N' GROUP BY owner, object_type ORDER BY 1,2; Compare object and row counts with the source. Then set the tablespaces read write if they…"},{"@type":"HowToStep","name":"Pros and Cons","text":"Pros and Cons"},{"@type":"HowToStep","name":"Best Practices and Troubleshooting","text":"Other ways to move a non-CDB into a PDB: AutoUpgrade · AutoUpgrade with refreshable clones · Data Pump export/import · M5 transportable tablespaces · Remote clone over a database link · Manual conversion"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

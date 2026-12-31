@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Non-CDB to PDB with AutoUpgrade">
+<meta property="og:description" content="Convert a 19c non-CDB into a PDB of an existing CDB with one AutoUpgrade job — config, analyze, deploy and post-migration steps.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Non-CDB to PDB with AutoUpgrade">
+<meta name="twitter:description" content="Convert a 19c non-CDB into a PDB of an existing CDB with one AutoUpgrade job — config, analyze, deploy and post-migration steps.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.jpg">
+<meta property="article:published_time" content="2025-08-18">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Upgrade">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Non-CDB to PDB with AutoUpgrade","description":"Convert a 19c non-CDB into a PDB of an existing CDB with one AutoUpgrade job — config, analyze, deploy and post-migration steps.","datePublished":"2025-08-18","dateModified":"2025-08-18","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.jpg","url":"https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.html","inLanguage":"en","keywords":"Oracle 19c, Upgrade, Migration, Installation","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Non-CDB to PDB with AutoUpgrade","description":"Convert a 19c non-CDB into a PDB of an existing CDB with one AutoUpgrade job — config, analyze, deploy and post-migration steps.","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade.jpg","step":[{"@type":"HowToStep","name":"1 Get AutoUpgrade","text":"Download the latest autoupgrade.jar from My Oracle Support (Doc ID 2485457.1). It runs with the JDK in any 19c home."},{"@type":"HowToStep","name":"2 Create the Config File","text":"$ORACLE_HOME/jdk/bin/java -jar /home/oracle/mig/autoupgrade.jar -create_sample_file settings noncdbtopdb.cfg Edit it:"},{"@type":"HowToStep","name":"3 Analyze","text":"$ORACLE_HOME/jdk/bin/java -jar /home/oracle/mig/autoupgrade.jar -config noncdbtopdb.cfg -mode analyze Review /home/oracle/mig/logs/cfgtoollogs/upgrade/auto/status/status.html ."},{"@type":"HowToStep","name":"4 Deploy","text":"This is the outage: AutoUpgrade shuts the non-CDB down, plugs it in and converts it. Stop the applications first."},{"@type":"HowToStep","name":"5 Verify","text":"5 Verify"},{"@type":"HowToStep","name":"6 Post-Migration Tasks","text":"Back up the CDB right away — the old non-CDB backups can't be used to restore the new PDB:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

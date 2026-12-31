@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Schedule Proxmox Backups to PBS">
+<meta property="og:description" content="Create a scheduled backup job to PBS, choose the backup mode and retention, and set up prune, garbage collection and verify jobs.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Schedule Proxmox Backups to PBS">
+<meta name="twitter:description" content="Create a scheduled backup job to PBS, choose the backup mode and retention, and set up prune, garbage collection and verify jobs.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Backup">
+<meta property="article:tag" content="Scripts">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Schedule Proxmox Backups to PBS","description":"Create a scheduled backup job to PBS, choose the backup mode and retention, and set up prune, garbage collection and verify jobs.","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.jpg","url":"https://nithincloudblog.pages.dev/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.html","inLanguage":"en","keywords":"Proxmox, Backup, Scripts","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Schedule Proxmox Backups to PBS","description":"Create a scheduled backup job to PBS, choose the backup mode and retention, and set up prune, garbage collection and verify jobs.","image":"https://nithincloudblog.pages.dev/og/how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs.jpg","step":[{"@type":"HowToStep","name":"1 Create a Backup Job","text":"Datacenter → Backup → Add :"},{"@type":"HowToStep","name":"2 Set Retention","text":"On the Retention tab, choose how many backups to keep. I kept just the last one for the lab — in real life keep more, e.g. last 3, daily 7, weekly 4, monthly 6:"},{"@type":"HowToStep","name":"3 Prune, Garbage Collection and Verify on PBS","text":"Retention can also live on the PBS side — Datastore → Prune & GC → add a prune job with keep rules, and a garbage-collection schedule. Pruning removes backup snapshots; garbage collection is what actually frees the disk space. Add a Verify job (e.g. weekly) to check backup integrity."},{"@type":"HowToStep","name":"Tips","text":"Proxmox series: Install Proxmox VE · Install Proxmox Backup Server · Schedule backups · Restore a VM"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrating-a-table-from-sql-server-to-oracle-using-sql-developer/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="SQL Server to Oracle with SQL Developer">
+<meta property="og:description" content="Copy a SQL Server 2016 table with binary image data into Oracle 19c using SQL Developer, the jTDS driver and Copy To Oracle.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrating-a-table-from-sql-server-to-oracle-using-sql-developer/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="SQL Server to Oracle with SQL Developer">
+<meta name="twitter:description" content="Copy a SQL Server 2016 table with binary image data into Oracle 19c using SQL Developer, the jTDS driver and Copy To Oracle.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.jpg">
+<meta property="article:published_time" content="2025-04-11">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="SQL Server">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Migration">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"SQL Server to Oracle with SQL Developer","description":"Copy a SQL Server 2016 table with binary image data into Oracle 19c using SQL Developer, the jTDS driver and Copy To Oracle.","datePublished":"2025-04-11","dateModified":"2025-04-11","image":"https://nithincloudblog.pages.dev/og/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.jpg","url":"https://nithincloudblog.pages.dev/migrating-a-table-from-sql-server-to-oracle-using-sql-developer/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrating-a-table-from-sql-server-to-oracle-using-sql-developer/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.html","inLanguage":"en","keywords":"SQL Server, Oracle 19c, Migration","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"SQL Server to Oracle with SQL Developer","description":"Copy a SQL Server 2016 table with binary image data into Oracle 19c using SQL Developer, the jTDS driver and Copy To Oracle.","image":"https://nithincloudblog.pages.dev/og/migrating-a-table-from-sql-server-to-oracle-using-sql-developer.jpg","step":[{"@type":"HowToStep","name":"1 The Source and Target","text":"Source: SQL Server 2016, database imagedb , table dbo.ImageStore . Target: Oracle 19c PDB NCDB , schema IMADM :"},{"@type":"HowToStep","name":"2 Add the jTDS Driver to SQL Developer","text":"After the restart, SQLServer appears as a database type in the connection dialog:"},{"@type":"HowToStep","name":"3 Enable TCP/IP on SQL Server","text":"In SQL Server Configuration Manager → SQL Server Network Configuration → Protocols for <instance> , enable TCP/IP and note the port (TCP/IP Properties → IP Addresses → IPAll; 1433 by default). Restart the SQL Server service after enabling it, and allow the port through Windows Firewall:"},{"@type":"HowToStep","name":"4 Create the SQL Server Connection","text":"Hostname, port 1433, a SQL Server login, then Retrieve database and pick imagedb . Test , then Save :"},{"@type":"HowToStep","name":"5 Create a Migration Repository","text":"SQL Developer keeps migration metadata in a repository schema in Oracle:"},{"@type":"HowToStep","name":"6 Copy the Table to Oracle","text":"In the SQL Server connection, expand the database, right-click the table and choose Copy To Oracle . Pick the destination connection (the target schema) and the options — copy DDL, copy data, and what to do if the table already exists:"},{"@type":"HowToStep","name":"7 Validate","text":"The table is in the Oracle schema with all 11 rows, VARBINARY(MAX) mapped to BLOB :"},{"@type":"HowToStep","name":"Tips","text":"Related: Upgrade SQL Server 2016 to 2019"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

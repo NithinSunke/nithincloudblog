@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/setup-for-oracle-databases-involved-in-goldengate-configuration/setup-for-oracle-databases-involved-in-goldengate-configuration.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Prepare Oracle DB for GoldenGate">
+<meta property="og:description" content="Prepare source and target Oracle databases for GoldenGate 21c — archivelog, force and supplemental logging, enable_goldengate_replication, streams pool, the…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/setup-for-oracle-databases-involved-in-goldengate-configuration/setup-for-oracle-databases-involved-in-goldengate-configuration.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/setup-for-oracle-databases-involved-in-goldengate-configuration.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Prepare Oracle DB for GoldenGate">
+<meta name="twitter:description" content="Prepare source and target Oracle databases for GoldenGate 21c — archivelog, force and supplemental logging, enable_goldengate_replication, streams pool, the…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/setup-for-oracle-databases-involved-in-goldengate-configuration.jpg">
+<meta property="article:published_time" content="2024-06-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Monitoring">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Prepare Oracle DB for GoldenGate","description":"Prepare source and target Oracle databases for GoldenGate 21c — archivelog, force and supplemental logging, enable_goldengate_replication, streams pool, the…","datePublished":"2024-06-22","dateModified":"2024-06-22","image":"https://nithincloudblog.pages.dev/og/setup-for-oracle-databases-involved-in-goldengate-configuration.jpg","url":"https://nithincloudblog.pages.dev/setup-for-oracle-databases-involved-in-goldengate-configuration/setup-for-oracle-databases-involved-in-goldengate-configuration.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/setup-for-oracle-databases-involved-in-goldengate-configuration/setup-for-oracle-databases-involved-in-goldengate-configuration.html","inLanguage":"en","keywords":"Replication, Installation, Monitoring","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Prepare Oracle DB for GoldenGate","description":"Prepare source and target Oracle databases for GoldenGate 21c — archivelog, force and supplemental logging, enable_goldengate_replication, streams pool, the…","image":"https://nithincloudblog.pages.dev/og/setup-for-oracle-databases-involved-in-goldengate-configuration.jpg","step":[{"@type":"HowToStep","name":"1 Prepare the Database","text":"Run as SYSDBA in CDB$ROOT on both the source and target databases (the source is the one that really needs the logging settings):"},{"@type":"HowToStep","name":"2 Create the GoldenGate Admin User","text":"Create a common user that exists in every container:"},{"@type":"HowToStep","name":"3 Add the Credential Alias in GoldenGate","text":"In the GoldenGate 21c Administration Service, open the menu and go to Configuration , then click + next to Credentials:"},{"@type":"HowToStep","name":"4 Test the Connection","text":"Click the database icon in the Action column. If the login works, the TRANDATA section appears below:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/two-node-rac-installation-steps-using-virtual-box/two-node-rac-installation-steps-using-virtual-box.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Two-Node RAC on VirtualBox">
+<meta property="og:description" content="An 11gR2 RAC lab end to end on VirtualBox: Oracle Linux 5 on the first node, BIND master and slave DNS with a three-address SCAN, shared ASM disks named by…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/two-node-rac-installation-steps-using-virtual-box/two-node-rac-installation-steps-using-virtual-box.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/two-node-rac-installation-steps-using-virtual-box.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Two-Node RAC on VirtualBox">
+<meta name="twitter:description" content="An 11gR2 RAC lab end to end on VirtualBox: Oracle Linux 5 on the first node, BIND master and slave DNS with a three-address SCAN, shared ASM disks named by…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/two-node-rac-installation-steps-using-virtual-box.jpg">
+<meta property="article:published_time" content="2019-06-26">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="RAC &amp; ASM">
+<meta property="article:tag" content="VirtualBox">
+<meta property="article:tag" content="DNS">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Two-Node RAC on VirtualBox","description":"An 11gR2 RAC lab end to end on VirtualBox: Oracle Linux 5 on the first node, BIND master and slave DNS with a three-address SCAN, shared ASM disks named by…","datePublished":"2019-06-26","dateModified":"2019-06-26","image":"https://nithincloudblog.pages.dev/og/two-node-rac-installation-steps-using-virtual-box.jpg","url":"https://nithincloudblog.pages.dev/two-node-rac-installation-steps-using-virtual-box/two-node-rac-installation-steps-using-virtual-box.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/two-node-rac-installation-steps-using-virtual-box/two-node-rac-installation-steps-using-virtual-box.html","inLanguage":"en","keywords":"VirtualBox, DNS, Linux, Installation","articleSection":"RAC & ASM","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Two-Node RAC on VirtualBox","description":"An 11gR2 RAC lab end to end on VirtualBox: Oracle Linux 5 on the first node, BIND master and slave DNS with a three-address SCAN, shared ASM disks named by…","image":"https://nithincloudblog.pages.dev/og/two-node-rac-installation-steps-using-virtual-box.jpg","step":[{"@type":"HowToStep","name":"Lab layout","text":"Lab layout"},{"@type":"HowToStep","name":"1 Install Oracle Linux 5.6 on rac1","text":"Boot the VM from installation media #1 and choose:"},{"@type":"HowToStep","name":"2 Post-Installation Steps and Packages","text":"On first boot: accept the license, disable the firewall , disable SELinux , disable kdump, set the clock, then finish and reboot. After the restart, log in as root and confirm:"},{"@type":"HowToStep","name":"3 Configure DNS on rac1 (Master)","text":"RAC needs DNS to resolve the SCAN name to three addresses in round-robin. In this lab rac1 is the master DNS server."},{"@type":"HowToStep","name":"4 Network, PAM and the oracle User","text":"Stop the network service from overwriting /etc/resolv.conf : in /etc/sysconfig/network-scripts/ifcfg-eth1 (and ifcfg-eth0 if present) set PEERDNS=no , then:"},{"@type":"HowToStep","name":"5 Shared Storage and udev Rules","text":"Shut rac1 down ( shutdown -h now ) and, in VirtualBox, create the two 8 GB disks as fixed-size, shareable virtual disks attached to rac1. ASM will use them for both Clusterware and database storage."},{"@type":"HowToStep","name":"6 Clone rac1 to rac2","text":"Set the hostname to rac2.oracle.com , then clear the cloned NIC identities and reboot:"},{"@type":"HowToStep","name":"7 Configure DNS on rac2 (Slave)","text":"rac2 runs a slave copy of the zones so name resolution keeps working if rac1 is down."},{"@type":"HowToStep","name":"8 Install Grid Infrastructure","text":"su - oracle cd /opt # where the software was downloaded unzip '*.zip' cd grid # As root, on both nodes: install cvuqdisk from grid/rpm rpm -Uvh rpm/cvuqdisk-*.rpm # Passwordless SSH between the nodes for the oracle user cd sshsetup ./sshUserSetup.sh -user oracle -hosts \"rac1 rac2\"…"},{"@type":"HowToStep","name":"9 Install the RAC Database","text":"Run ./runInstaller from the unpacked database directory as oracle and work through the wizard:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

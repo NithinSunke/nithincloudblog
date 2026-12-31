@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/set-up-smtp-server-using-gmail/set-up-smtp-server-using-gmail.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Postfix Gmail SMTP Relay">
+<meta property="og:description" content="Send server mail through Gmail with Postfix — SASL, a Gmail app password, TLS settings, a test email and fixes for the common errors.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/set-up-smtp-server-using-gmail/set-up-smtp-server-using-gmail.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/set-up-smtp-server-using-gmail.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Postfix Gmail SMTP Relay">
+<meta name="twitter:description" content="Send server mail through Gmail with Postfix — SASL, a Gmail app password, TLS settings, a test email and fixes for the common errors.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/set-up-smtp-server-using-gmail.jpg">
+<meta property="article:published_time" content="2019-06-27">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Linux">
+<meta property="article:tag" content="Security">
+<meta property="article:tag" content="Troubleshooting">
+<meta property="article:tag" content="Email">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Postfix Gmail SMTP Relay","description":"Send server mail through Gmail with Postfix — SASL, a Gmail app password, TLS settings, a test email and fixes for the common errors.","datePublished":"2019-06-27","dateModified":"2019-06-27","image":"https://nithincloudblog.pages.dev/og/set-up-smtp-server-using-gmail.jpg","url":"https://nithincloudblog.pages.dev/set-up-smtp-server-using-gmail/set-up-smtp-server-using-gmail.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/set-up-smtp-server-using-gmail/set-up-smtp-server-using-gmail.html","inLanguage":"en","keywords":"Security, Troubleshooting, Email","articleSection":"Linux","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Postfix Gmail SMTP Relay","description":"Send server mail through Gmail with Postfix — SASL, a Gmail app password, TLS settings, a test email and fixes for the common errors.","image":"https://nithincloudblog.pages.dev/og/set-up-smtp-server-using-gmail.jpg","step":[{"@type":"HowToStep","name":"1 Install the Packages","text":"1 Install the Packages"},{"@type":"HowToStep","name":"2 Create a Gmail App Password","text":"Gmail no longer accepts your normal account password from other mail programs. Turn on 2-Step Verification for the Google account, then create an app password at myaccount.google.com/apppasswords . It's a 16-character code; use it in the next step instead of your real password. Ideally use a…"},{"@type":"HowToStep","name":"3 Store the Credentials","text":"[smtp.gmail.com]:587 yourname@gmail.com:abcdefghijklmnop BASH · ROOT chmod 600 /etc/postfix/sasl_passwd postmap hash:/etc/postfix/sasl_passwd The host part must match relayhost exactly, brackets and port included. postmap builds sasl_passwd.db , which Postfix actually reads — re-run it whenever you…"},{"@type":"HowToStep","name":"4 Configure the Relay","text":"cd /etc/postfix cp main.cf main.cf.orig vi main.cf Add at the end:"},{"@type":"HowToStep","name":"5 Restart Postfix","text":"5 Restart Postfix"},{"@type":"HowToStep","name":"6 Send a Test Email","text":"echo \"Did you get this?\" | mail -s \"Test email from $(hostname)\" someone@example.com Watch the log while it sends:"},{"@type":"HowToStep","name":"Troubleshooting","text":"Troubleshooting"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

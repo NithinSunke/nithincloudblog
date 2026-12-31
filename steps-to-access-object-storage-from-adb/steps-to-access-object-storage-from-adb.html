@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-access-object-storage-from-adb/steps-to-access-object-storage-from-adb.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="ADB and OCI Object Storage">
+<meta property="og:description" content="Read OCI Object Storage from Autonomous Database — create an auth token, store it with DBMS_CLOUD.CREATE_CREDENTIAL, list a bucket and load a file with…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-access-object-storage-from-adb/steps-to-access-object-storage-from-adb.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-access-object-storage-from-adb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ADB and OCI Object Storage">
+<meta name="twitter:description" content="Read OCI Object Storage from Autonomous Database — create an auth token, store it with DBMS_CLOUD.CREATE_CREDENTIAL, list a bucket and load a file with…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-access-object-storage-from-adb.jpg">
+<meta property="article:published_time" content="2025-04-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Cloud">
+<meta property="article:tag" content="OCI">
+<meta property="article:tag" content="ADB">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"ADB and OCI Object Storage","description":"Read OCI Object Storage from Autonomous Database — create an auth token, store it with DBMS_CLOUD.CREATE_CREDENTIAL, list a bucket and load a file with…","datePublished":"2025-04-04","dateModified":"2025-04-04","image":"https://nithincloudblog.pages.dev/og/steps-to-access-object-storage-from-adb.jpg","url":"https://nithincloudblog.pages.dev/steps-to-access-object-storage-from-adb/steps-to-access-object-storage-from-adb.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-access-object-storage-from-adb/steps-to-access-object-storage-from-adb.html","inLanguage":"en","keywords":"OCI, ADB, Storage","articleSection":"Cloud","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"ADB and OCI Object Storage","description":"Read OCI Object Storage from Autonomous Database — create an auth token, store it with DBMS_CLOUD.CREATE_CREDENTIAL, list a bucket and load a file with…","image":"https://nithincloudblog.pages.dev/og/steps-to-access-object-storage-from-adb.jpg","step":[{"@type":"HowToStep","name":"0 Prerequisites","text":"0 Prerequisites"},{"@type":"HowToStep","name":"1 Create a Bucket and Upload a File","text":"1 Create a Bucket and Upload a File"},{"@type":"HowToStep","name":"2 Generate an Auth Token","text":"ADB authenticates to Object Storage as an OCI user, using an auth token as the password. Open your profile (top-right avatar → My profile ), choose Auth tokens under Resources, and click Generate token :"},{"@type":"HowToStep","name":"3 Store the Credential in ADB","text":"In ADB, create a credential with your OCI username and the auth token:"},{"@type":"HowToStep","name":"4 Test: List the Bucket","text":"The bucket URI is https://objectstorage.<region>.oraclecloud.com/n/<namespace>/b/<bucket>/o/ . Your namespace is shown on the bucket's details page and in Tenancy details ."},{"@type":"HowToStep","name":"5 Load the File into a Table","text":"Create the target table:"},{"@type":"HowToStep","name":"Going the Other Way","text":"To write data to the bucket, use DBMS_CLOUD.EXPORT_DATA with the same credential and a file_uri_list in the bucket, for example to export a query as CSV or Parquet."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

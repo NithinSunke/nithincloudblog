@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/fast-start-failover-setup-for-oracle-database-19c/fast-start-failover-setup-for-oracle-database-19c.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Fast-Start Failover Setup for 19c">
+<meta property="og:description" content="The full FSFO cycle: observer host with the 19c client, MaxAvailability, FSFO targets, starting the observer, a PMON-kill test, automatic reinstatement…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/fast-start-failover-setup-for-oracle-database-19c/fast-start-failover-setup-for-oracle-database-19c.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/fast-start-failover-setup-for-oracle-database-19c.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Fast-Start Failover Setup for 19c">
+<meta name="twitter:description" content="The full FSFO cycle: observer host with the 19c client, MaxAvailability, FSFO targets, starting the observer, a PMON-kill test, automatic reinstatement…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/fast-start-failover-setup-for-oracle-database-19c.jpg">
+<meta property="article:published_time" content="2024-12-10">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Data Guard">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Troubleshooting">
+<meta property="article:tag" content="Scripts">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Fast-Start Failover Setup for 19c","description":"The full FSFO cycle: observer host with the 19c client, MaxAvailability, FSFO targets, starting the observer, a PMON-kill test, automatic reinstatement…","datePublished":"2024-12-10","dateModified":"2024-12-10","image":"https://nithincloudblog.pages.dev/og/fast-start-failover-setup-for-oracle-database-19c.jpg","url":"https://nithincloudblog.pages.dev/fast-start-failover-setup-for-oracle-database-19c/fast-start-failover-setup-for-oracle-database-19c.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/fast-start-failover-setup-for-oracle-database-19c/fast-start-failover-setup-for-oracle-database-19c.html","inLanguage":"en","keywords":"Oracle 19c, Installation, Troubleshooting, Scripts","articleSection":"Data Guard","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Fast-Start Failover Setup for 19c","description":"The full FSFO cycle: observer host with the 19c client, MaxAvailability, FSFO targets, starting the observer, a PMON-kill test, automatic reinstatement…","image":"https://nithincloudblog.pages.dev/og/fast-start-failover-setup-for-oracle-database-19c.jpg","step":[{"@type":"HowToStep","name":"Pre-Checks","text":"Pre-Checks"},{"@type":"HowToStep","name":"1 Prepare the Observer Host","text":"Install the Oracle Database 19c Client with the Administrator installation type — it includes dgmgrl . Add tnsnames entries for both databases and check them:"},{"@type":"HowToStep","name":"2 Protection Mode","text":"For zero data loss, run synchronous transport in MaxAvailability (my databases already were):"},{"@type":"HowToStep","name":"3 Set the FSFO Targets","text":"3 Set the FSFO Targets"},{"@type":"HowToStep","name":"4 Start the Observer and Enable FSFO","text":"4 Start the Observer and Enable FSFO"},{"@type":"HowToStep","name":"5 Test: Kill the Primary","text":"Killing the PMON process simulates an instance crash (a SHUTDOWN ABORT works too; a normal shutdown does not trigger FSFO):"},{"@type":"HowToStep","name":"6 Reinstate the Failed Primary","text":"6 Reinstate the Failed Primary"},{"@type":"HowToStep","name":"7 Switch Back","text":"7 Switch Back"},{"@type":"HowToStep","name":"8 Disabling FSFO and Removing the Observer","text":"For maintenance, or before decommissioning the observer host:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

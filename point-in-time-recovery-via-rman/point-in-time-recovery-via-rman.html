@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/point-in-time-recovery-via-rman/point-in-time-recovery-via-rman.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Point-in-Time Recovery with RMAN">
+<meta property="og:description" content="Recover from a dropped tablespace by restoring the database to just before the mistake with RMAN — plus faster, less drastic alternatives.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/point-in-time-recovery-via-rman/point-in-time-recovery-via-rman.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/point-in-time-recovery-via-rman.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Point-in-Time Recovery with RMAN">
+<meta name="twitter:description" content="Recover from a dropped tablespace by restoring the database to just before the mistake with RMAN — plus faster, less drastic alternatives.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/point-in-time-recovery-via-rman.jpg">
+<meta property="article:published_time" content="2019-07-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Backup &amp; Recovery">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Point-in-Time Recovery with RMAN","description":"Recover from a dropped tablespace by restoring the database to just before the mistake with RMAN — plus faster, less drastic alternatives.","datePublished":"2019-07-04","dateModified":"2019-07-04","image":"https://nithincloudblog.pages.dev/og/point-in-time-recovery-via-rman.jpg","url":"https://nithincloudblog.pages.dev/point-in-time-recovery-via-rman/point-in-time-recovery-via-rman.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/point-in-time-recovery-via-rman/point-in-time-recovery-via-rman.html","inLanguage":"en","keywords":"RMAN, Storage","articleSection":"Backup & Recovery","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Point-in-Time Recovery with RMAN","description":"Recover from a dropped tablespace by restoring the database to just before the mistake with RMAN — plus faster, less drastic alternatives.","image":"https://nithincloudblog.pages.dev/og/point-in-time-recovery-via-rman.jpg","step":[{"@type":"HowToStep","name":"The Scenario","text":"SQL> drop tablespace test including contents and datafiles; Tablespace dropped. The DBA realises the mistake straight away."},{"@type":"HowToStep","name":"1 Find the Exact Time from the Alert Log","text":"Sun Feb 4 10:59:43 2007 drop tablespace test including contents and datafiles Sun Feb 4 10:59:47 2007 Completed: drop tablespace test including contents and datafiles The drop started at 10:59:43, so we'll recover to 10:58:00 — safely before it. On recent versions, adrci shows the alert log, and…"},{"@type":"HowToStep","name":"2 Shut Down the Database","text":"shutdown abort Stop it as soon as possible so users don't add more changes that will be thrown away."},{"@type":"HowToStep","name":"3 Restore and Recover to the Point in Time","text":"3 Restore and Recover to the Point in Time"},{"@type":"HowToStep","name":"4 Check the Tablespace Is Back","text":"4 Check the Tablespace Is Back"},{"@type":"HowToStep","name":"5 Take a New Backup","text":"After OPEN RESETLOGS the database is a new incarnation. Backups from before still work for recovering to earlier points, but take a fresh full backup now as the starting point going forward:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

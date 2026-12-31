@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Restore a VM from PBS">
+<meta property="og:description" content="Restore a PBS backup into Proxmox VE as a new VM ID — restore options explained, unique MACs, live restore and checking the result.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Restore a VM from PBS">
+<meta name="twitter:description" content="Restore a PBS backup into Proxmox VE as a new VM ID — restore options explained, unique MACs, live restore and checking the result.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Backup">
+<meta property="article:tag" content="Fundamentals">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Restore a VM from PBS","description":"Restore a PBS backup into Proxmox VE as a new VM ID — restore options explained, unique MACs, live restore and checking the result.","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.jpg","url":"https://nithincloudblog.pages.dev/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.html","inLanguage":"en","keywords":"Proxmox, Backup, Fundamentals","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Restore a VM from PBS","description":"Restore a PBS backup into Proxmox VE as a new VM ID — restore options explained, unique MACs, live restore and checking the result.","image":"https://nithincloudblog.pages.dev/og/how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm.jpg","step":[{"@type":"HowToStep","name":"1 Find the Backup","text":"In Proxmox VE, select the PBS storage (e.g. pbs (pve) ) → Backups . Backups are listed by VM ID, type and date:"},{"@type":"HowToStep","name":"2 Restore","text":"Select the backup and click Restore :"},{"@type":"HowToStep","name":"3 Watch the Task","text":"The task log shows the disks being restored; it ends with TASK OK :"},{"@type":"HowToStep","name":"4 Start and Check the VM","text":"Select the new VM → Start → Console . If the original is still running, change the clone's hostname and IP address before connecting it to the same network."},{"@type":"HowToStep","name":"When to Restore","text":"Proxmox series: Install Proxmox VE · Install Proxmox Backup Server · Schedule backups · Restore a VM"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/enable-multi-factor-authentication-for-azure-accounts/enable-multi-factor-authentication-for-azure-accounts.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Enable MFA for Azure Accounts">
+<meta property="og:description" content="Requiring MFA in Microsoft Entra ID with security defaults, Conditional Access or legacy per-user MFA, registering Microsoft Authenticator, and break-glass…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/enable-multi-factor-authentication-for-azure-accounts/enable-multi-factor-authentication-for-azure-accounts.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/enable-multi-factor-authentication-for-azure-accounts.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Enable MFA for Azure Accounts">
+<meta name="twitter:description" content="Requiring MFA in Microsoft Entra ID with security defaults, Conditional Access or legacy per-user MFA, registering Microsoft Authenticator, and break-glass…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/enable-multi-factor-authentication-for-azure-accounts.jpg">
+<meta property="article:published_time" content="2020-05-20">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Cloud">
+<meta property="article:tag" content="Azure">
+<meta property="article:tag" content="Entra ID">
+<meta property="article:tag" content="Zero Trust">
+<meta property="article:tag" content="Administration">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Enable MFA for Azure Accounts","description":"Requiring MFA in Microsoft Entra ID with security defaults, Conditional Access or legacy per-user MFA, registering Microsoft Authenticator, and break-glass…","datePublished":"2020-05-20","dateModified":"2020-05-20","image":"https://nithincloudblog.pages.dev/og/enable-multi-factor-authentication-for-azure-accounts.jpg","url":"https://nithincloudblog.pages.dev/enable-multi-factor-authentication-for-azure-accounts/enable-multi-factor-authentication-for-azure-accounts.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/enable-multi-factor-authentication-for-azure-accounts/enable-multi-factor-authentication-for-azure-accounts.html","inLanguage":"en","keywords":"Azure, Entra ID, Zero Trust, Administration","articleSection":"Cloud","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Enable MFA for Azure Accounts","description":"Requiring MFA in Microsoft Entra ID with security defaults, Conditional Access or legacy per-user MFA, registering Microsoft Authenticator, and break-glass…","image":"https://nithincloudblog.pages.dev/og/enable-multi-factor-authentication-for-azure-accounts.jpg","step":[{"@type":"HowToStep","name":"Which Method to Use","text":"Which Method to Use"},{"@type":"HowToStep","name":"Option 1: Turn On Security Defaults","text":"Users get 14 days to register for MFA the next time they sign in. Security defaults can't be used together with Conditional Access policies."},{"@type":"HowToStep","name":"Option 2: A Conditional Access Policy","text":"Option 2: A Conditional Access Policy"},{"@type":"HowToStep","name":"Option 3: Per-User MFA (Legacy)","text":"Entra ID → Users → Per-user MFA , select the user and click Enable . This is the method from my original 2020 post; it still works, but it's harder to manage and Microsoft is moving people to the options above."},{"@type":"HowToStep","name":"Register the Microsoft Authenticator App","text":"From now on, signing in asks you to approve a notification and enter the number shown on screen."},{"@type":"HowToStep","name":"Good Practice","text":"Based on Microsoft's documentation: How Microsoft Entra multifactor authentication works . Previous post: Getting started with a free Azure subscription ."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

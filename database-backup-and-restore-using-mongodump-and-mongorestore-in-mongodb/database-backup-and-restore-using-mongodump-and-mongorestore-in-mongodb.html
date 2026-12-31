@@ -7,16 +7,35 @@
 <meta name="description" content="Using mongodump and mongorestore for logical MongoDB backups: worked examples for full, per-database, per-collection and compressed backups, plus limitations and best practices.">
 <meta name="author" content="Sunke Nithin">
 
-<meta property="og:type" content="article">
-<meta property="og:title" content="Database Backup and Restore Using mongodump and mongorestore in MongoDB">
-<meta property="og:description" content="Using mongodump and mongorestore for logical MongoDB backups: worked examples for full, per-database, per-collection and compressed backups, plus limitations and best practices.">
-<meta property="article:published_time" content="2025-08-27">
 
 <!-- Relative, so the site works both opened from disk and served over HTTP. -->
 <link rel="stylesheet" href="../style.css">
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Database Backup and Restore Using mongodump and mongorestore in MongoDB — Nithin Cloud Blog">
+<meta property="og:description" content="Using mongodump and mongorestore for logical MongoDB backups: worked examples for full, per-database, per-collection and compressed backups, plus limitations and best practices.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Database Backup and Restore Using mongodump and mongorestore in MongoDB — Nithin Cloud Blog">
+<meta name="twitter:description" content="Using mongodump and mongorestore for logical MongoDB backups: worked examples for full, per-database, per-collection and compressed backups, plus limitations and best practices.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.jpg">
+<meta property="article:published_time" content="2025-08-27">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="MongoDB">
+<meta property="article:tag" content="Backup">
+<meta property="article:tag" content="Fundamentals">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Database Backup and Restore Using mongodump and mongorestore in MongoDB — Nithin Cloud Blog","description":"Using mongodump and mongorestore for logical MongoDB backups: worked examples for full, per-database, per-collection and compressed backups, plus limitations and best practices.","datePublished":"2025-08-27","dateModified":"2025-08-27","image":"https://nithincloudblog.pages.dev/og/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.jpg","url":"https://nithincloudblog.pages.dev/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.html","inLanguage":"en","keywords":"Backup, Fundamentals","articleSection":"MongoDB","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Database Backup and Restore Using mongodump and mongorestore in MongoDB — Nithin Cloud Blog","description":"Using mongodump and mongorestore for logical MongoDB backups: worked examples for full, per-database, per-collection and compressed backups, plus limitations and best practices.","image":"https://nithincloudblog.pages.dev/og/database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb.jpg","step":[{"@type":"HowToStep","name":"Step-by-step guide to using mongodump and mongorestore","text":"mongodump --out /backup/mongodb_backup_$(date +%F) Back up a specific database mongodump --db myDatabase --out /opt/myDatabase_backup --username mongoadm --authenticationDatabase admin Back up a specific collection mongodump --db myDatabase --collection users --out /opt/myDatabase_users_backup…"},{"@type":"HowToStep","name":"Use cases for mongodump and mongorestore","text":"Use cases for mongodump and mongorestore"},{"@type":"HowToStep","name":"Limitations of mongodump and mongorestore","text":"Limitations of mongodump and mongorestore"},{"@type":"HowToStep","name":"Best practices for mongodump and mongorestore","text":"Best practices for mongodump and mongorestore"}]}</script>
+<!-- seo:end -->
 </head>
 
 <body>

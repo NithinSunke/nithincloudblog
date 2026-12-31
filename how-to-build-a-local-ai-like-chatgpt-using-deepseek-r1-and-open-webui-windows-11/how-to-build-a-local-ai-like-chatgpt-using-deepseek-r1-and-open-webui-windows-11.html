@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local AI with DeepSeek-R1 and Open WebUI">
+<meta property="og:description" content="A private ChatGPT-style assistant on your own PC: Ollama running DeepSeek-R1, and Open WebUI as the browser chat front end via uv, pip or Docker.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local AI with DeepSeek-R1 and Open WebUI">
+<meta name="twitter:description" content="A private ChatGPT-style assistant on your own PC: Ollama running DeepSeek-R1, and Open WebUI as the browser chat front end via uv, pip or Docker.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.jpg">
+<meta property="article:published_time" content="2025-04-08">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Homelab">
+<meta property="article:tag" content="AI">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="Docker">
+<meta property="article:tag" content="Containers">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Local AI with DeepSeek-R1 and Open WebUI","description":"A private ChatGPT-style assistant on your own PC: Ollama running DeepSeek-R1, and Open WebUI as the browser chat front end via uv, pip or Docker.","datePublished":"2025-04-08","dateModified":"2025-04-08","image":"https://nithincloudblog.pages.dev/og/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.jpg","url":"https://nithincloudblog.pages.dev/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.html","inLanguage":"en","keywords":"AI, Windows, Docker, Containers","articleSection":"Homelab","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Local AI with DeepSeek-R1 and Open WebUI","description":"A private ChatGPT-style assistant on your own PC: Ollama running DeepSeek-R1, and Open WebUI as the browser chat front end via uv, pip or Docker.","image":"https://nithincloudblog.pages.dev/og/how-to-build-a-local-ai-like-chatgpt-using-deepseek-r1-and-open-webui-windows-11.jpg","step":[{"@type":"HowToStep","name":"The Pieces","text":"The Pieces"},{"@type":"HowToStep","name":"1 Install Ollama","text":"Download the Windows installer from ollama.com and run it — no options to choose."},{"@type":"HowToStep","name":"2 Pull and Test DeepSeek-R1","text":"Browse the model list at ollama.com/search , then in PowerShell:"},{"@type":"HowToStep","name":"3 Install and Start Open WebUI","text":"The Open WebUI documentation recommends running it with uv , which creates an isolated Python environment for it automatically. Set DATA_DIR so your users and chats are kept in one folder between upgrades:"},{"@type":"HowToStep","name":"4 Open the Web Interface","text":"Browse to http://localhost:8080 (or the PC's IP, http://192.168.1.10:8080 in my LAB). The first account you create becomes the administrator . Open WebUI finds the local Ollama automatically — choose deepseek-r1:8b at the top and start chatting."},{"@type":"HowToStep","name":"Other Ways to Install Open WebUI","text":"# pip (Python 3.11 in a virtual environment) py -3.11 -m venv C:\\open-webui\\venv C:\\open-webui\\venv\\Scripts\\activate pip install open-webui open-webui serve # Docker Desktop docker run -d -p 3000:8080 --add-host=host.docker.internal:host-gateway ^ -v open-webui:/app/backend/data --name open-webui…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

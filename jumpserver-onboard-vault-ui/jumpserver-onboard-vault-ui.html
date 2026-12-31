@@ -176,6 +176,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/jumpserver-onboard-vault-ui/jumpserver-onboard-vault-ui.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JumpServer: Onboarding HashiCorp Vault UI as a Website Asset">
+<meta property="og:description" content="Adding the Vault web UI to JumpServer with a userpass login and autofill - plus troubleshooting the blank page inside the JumpServer Client.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/jumpserver-onboard-vault-ui/jumpserver-onboard-vault-ui.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/jumpserver-onboard-vault-ui.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JumpServer: Onboarding HashiCorp Vault UI as a Website Asset">
+<meta name="twitter:description" content="Adding the Vault web UI to JumpServer with a userpass login and autofill - plus troubleshooting the blank page inside the JumpServer Client.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/jumpserver-onboard-vault-ui.jpg">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Homelab">
+<meta property="article:tag" content="JumpServer">
+<meta property="article:tag" content="Vault">
+<meta property="article:tag" content="PAM">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"JumpServer: Onboarding HashiCorp Vault UI as a Website Asset","description":"Adding the Vault web UI to JumpServer with a userpass login and autofill - plus troubleshooting the blank page inside the JumpServer Client.","datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://nithincloudblog.pages.dev/og/jumpserver-onboard-vault-ui.jpg","url":"https://nithincloudblog.pages.dev/jumpserver-onboard-vault-ui/jumpserver-onboard-vault-ui.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/jumpserver-onboard-vault-ui/jumpserver-onboard-vault-ui.html","inLanguage":"en","keywords":"JumpServer, Vault, PAM","articleSection":"Homelab","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"JumpServer: Onboarding HashiCorp Vault UI as a Website Asset","description":"Adding the Vault web UI to JumpServer with a userpass login and autofill - plus troubleshooting the blank page inside the JumpServer Client.","image":"https://nithincloudblog.pages.dev/og/jumpserver-onboard-vault-ui.jpg","step":[{"@type":"HowToStep","name":"Step 1: Create a Vault Login for JumpServer","text":"JumpServer stores a username and password, but Vault's default login is a token. Enable the userpass auth method on the CA server:"},{"@type":"HowToStep","name":"Step 2: Allow Vault in the Web Proxy","text":"On pam01:"},{"@type":"HowToStep","name":"Step 3: Create the Website Asset","text":"Console → Assets → Create → Web → Website:"},{"@type":"HowToStep","name":"Step 4: Grant Access","text":"Console → Policies → Authorizations: user nsunke → asset vault → account jmsadmin → protocol http → action Connect. Restrict this asset to admins only."},{"@type":"HowToStep","name":"Step 5: Connect","text":"Quit the JumpServer Client (⌘Q), reopen it, and double-click the Vault asset. The session should appear under Console → Audits → Sessions."},{"@type":"HowToStep","name":"Observed Behaviour","text":"On first connect the JumpServer Client asked for the Mac administrator password to use the System keychain (likely to trust a certificate for the proxy session). Allowing it is expected and harmless."},{"@type":"HowToStep","name":"Troubleshooting the Blank Page","text":"Set the asset URL to https://ca.scslabs.dpdns.org:8200/ui/ (with trailing slash) and Autofill to Disabled. Reconnect and choose Userpass manually."},{"@type":"HowToStep","name":"Other Errors","text":"Other Errors"},{"@type":"HowToStep","name":"Security Notes","text":"Written by Nithin Sunke · PAM Lab series"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <header class="hero">

@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-export-a-docker-image-oracle-goldengate-23ai-example/how-to-export-a-docker-image-oracle-goldengate-23ai-example.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Export a Docker Image">
+<meta property="og:description" content="Saving a GoldenGate 23ai image to a compressed tar with docker save, loading it on another host, and the private-registry alternative.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-export-a-docker-image-oracle-goldengate-23ai-example/how-to-export-a-docker-image-oracle-goldengate-23ai-example.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-export-a-docker-image-oracle-goldengate-23ai-example.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Export a Docker Image">
+<meta name="twitter:description" content="Saving a GoldenGate 23ai image to a compressed tar with docker save, loading it on another host, and the private-registry alternative.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-export-a-docker-image-oracle-goldengate-23ai-example.jpg">
+<meta property="article:published_time" content="2025-04-28">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Docker">
+<meta property="article:tag" content="Oracle 23ai">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Containers">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Export a Docker Image","description":"Saving a GoldenGate 23ai image to a compressed tar with docker save, loading it on another host, and the private-registry alternative.","datePublished":"2025-04-28","dateModified":"2025-04-28","image":"https://nithincloudblog.pages.dev/og/how-to-export-a-docker-image-oracle-goldengate-23ai-example.jpg","url":"https://nithincloudblog.pages.dev/how-to-export-a-docker-image-oracle-goldengate-23ai-example/how-to-export-a-docker-image-oracle-goldengate-23ai-example.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-export-a-docker-image-oracle-goldengate-23ai-example/how-to-export-a-docker-image-oracle-goldengate-23ai-example.html","inLanguage":"en","keywords":"Docker, Oracle 23ai, Replication, Containers","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Export a Docker Image","description":"Saving a GoldenGate 23ai image to a compressed tar with docker save, loading it on another host, and the private-registry alternative.","image":"https://nithincloudblog.pages.dev/og/how-to-export-a-docker-image-oracle-goldengate-23ai-example.jpg","step":[{"@type":"HowToStep","name":"1 Identify the Image","text":"1 Identify the Image"},{"@type":"HowToStep","name":"2 Save the Image to a File","text":"docker save -o goldengate23ai.tar oracle/goldengate:23ai # or save and compress in one step docker save oracle/goldengate:23ai | gzip > goldengate23ai.tar.gz The archive contains every layer, the tags and the metadata. Images compress well, so the gzip version is usually much smaller."},{"@type":"HowToStep","name":"3 Move the File","text":"Copy it with scp / rsync , put it in object storage (OCI, S3) or on a NAS:"},{"@type":"HowToStep","name":"4 Load It on the Target","text":"docker load -i goldengate23ai.tar.gz # .tar or .tar.gz both work docker images oracle/goldengate The image appears with its original name and tag, ready for docker run ."},{"@type":"HowToStep","name":"Alternative: a Private Registry","text":"# simple private registry on the LAB network docker run -d -p 5000:5000 --restart always --name registry registry:2 docker tag oracle/goldengate:23ai myregistry.local:5000/oracle/goldengate:23ai docker push myregistry.local:5000/oracle/goldengate:23ai # on another host docker pull…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

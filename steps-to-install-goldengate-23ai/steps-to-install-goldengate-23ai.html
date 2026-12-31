@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-install-goldengate-23ai/steps-to-install-goldengate-23ai.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install GoldenGate 23ai">
+<meta property="og:description" content="Install Oracle GoldenGate 23ai on Oracle Linux 8 — runInstaller, the shorter 7-step oggca.sh with separate Service Manager and deployment pages, registering…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-install-goldengate-23ai/steps-to-install-goldengate-23ai.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-install-goldengate-23ai.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install GoldenGate 23ai">
+<meta name="twitter:description" content="Install Oracle GoldenGate 23ai on Oracle Linux 8 — runInstaller, the shorter 7-step oggca.sh with separate Service Manager and deployment pages, registering…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-install-goldengate-23ai.jpg">
+<meta property="article:published_time" content="2024-06-25">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Oracle 23ai">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Replication">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install GoldenGate 23ai","description":"Install Oracle GoldenGate 23ai on Oracle Linux 8 — runInstaller, the shorter 7-step oggca.sh with separate Service Manager and deployment pages, registering…","datePublished":"2024-06-25","dateModified":"2024-06-25","image":"https://nithincloudblog.pages.dev/og/steps-to-install-goldengate-23ai.jpg","url":"https://nithincloudblog.pages.dev/steps-to-install-goldengate-23ai/steps-to-install-goldengate-23ai.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-install-goldengate-23ai/steps-to-install-goldengate-23ai.html","inLanguage":"en","keywords":"Oracle 23ai, Linux, Installation, Replication","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install GoldenGate 23ai","description":"Install Oracle GoldenGate 23ai on Oracle Linux 8 — runInstaller, the shorter 7-step oggca.sh with separate Service Manager and deployment pages, registering…","image":"https://nithincloudblog.pages.dev/og/steps-to-install-goldengate-23ai.jpg","step":[{"@type":"HowToStep","name":"0 Assumptions","text":"0 Assumptions"},{"@type":"HowToStep","name":"1 Copy and Unzip the Software","text":"1 Copy and Unzip the Software"},{"@type":"HowToStep","name":"2 Install the GoldenGate Software","text":"cd /u01/soft/fbo_ggs_Linux_x64_Oracle_services_shiphome/Disk1 ./runInstaller OUTPUT Starting Oracle Universal Installer... Checking Temp space: must be greater than 120 MB. Actual 54089 MB Passed Checking swap space: must be greater than 150 MB. Actual 4095 MB Passed Checking monitor: must be…"},{"@type":"HowToStep","name":"3 Create the Service Manager and Deployment","text":"cd /u01/app/ogg/ogg_home/bin ./oggca.sh The 23ai assistant is shorter — 7 steps — and splits the Service Manager and the deployment into separate pages:"},{"@type":"HowToStep","name":"4 Log In to the Web Console","text":"Browse to the Service Manager on port 7000 — http://ogg23c.scslabs.com:7000 — and sign in as ggadmin . The 23ai console is redesigned: the Service Manager and the oprod deployment both show as running, and expanding the deployment lists its four services."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

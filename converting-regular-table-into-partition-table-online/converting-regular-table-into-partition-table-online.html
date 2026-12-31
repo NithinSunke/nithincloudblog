@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/converting-regular-table-into-partition-table-online/converting-regular-table-into-partition-table-online.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Convert a Table to Partitioned Online">
+<meta property="og:description" content="ALTER TABLE MODIFY PARTITION BY with the ONLINE keyword: monthly interval partitioning of a live table, choosing local indexes, and checking the result.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/converting-regular-table-into-partition-table-online/converting-regular-table-into-partition-table-online.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/converting-regular-table-into-partition-table-online.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Convert a Table to Partitioned Online">
+<meta name="twitter:description" content="ALTER TABLE MODIFY PARTITION BY with the ONLINE keyword: monthly interval partitioning of a live table, choosing local indexes, and checking the result.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/converting-regular-table-into-partition-table-online.jpg">
+<meta property="article:published_time" content="2024-06-05">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Fundamentals">
+<meta property="article:tag" content="Performance">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Convert a Table to Partitioned Online","description":"ALTER TABLE MODIFY PARTITION BY with the ONLINE keyword: monthly interval partitioning of a live table, choosing local indexes, and checking the result.","datePublished":"2024-06-05","dateModified":"2024-06-05","image":"https://nithincloudblog.pages.dev/og/converting-regular-table-into-partition-table-online.jpg","url":"https://nithincloudblog.pages.dev/converting-regular-table-into-partition-table-online/converting-regular-table-into-partition-table-online.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/converting-regular-table-into-partition-table-online/converting-regular-table-into-partition-table-online.html","inLanguage":"en","keywords":"Migration, Fundamentals, Performance","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Convert a Table to Partitioned Online","description":"ALTER TABLE MODIFY PARTITION BY with the ONLINE keyword: monthly interval partitioning of a live table, choosing local indexes, and checking the result.","image":"https://nithincloudblog.pages.dev/og/converting-regular-table-into-partition-table-online.jpg","step":[{"@type":"HowToStep","name":"1 A Test Table","text":"create table cust_data ( customer_id number, customer_name varchar2(100), phone_number varchar2(20), cust_date date ); create index cust_data_date_ix on cust_data(cust_date); Fill it with set-based SQL (a row-by-row PL/SQL loop is far slower):"},{"@type":"HowToStep","name":"2 Convert Online","text":"Monthly interval partitioning: you define only the first partition, and Oracle creates one per month automatically as data arrives:"},{"@type":"HowToStep","name":"3 Check the Result","text":"3 Check the Result"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

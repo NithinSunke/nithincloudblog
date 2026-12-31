@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-clone-an-oracle-19c-oracle-home/how-to-clone-an-oracle-19c-oracle-home.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Clone an Oracle 19c Home">
+<meta property="og:description" content="Cloning a patched 19c home: the supported gold image route with runInstaller -createGoldImage, the deprecated clone.pl method, root.sh and verification.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-clone-an-oracle-19c-oracle-home/how-to-clone-an-oracle-19c-oracle-home.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-clone-an-oracle-19c-oracle-home.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Clone an Oracle 19c Home">
+<meta name="twitter:description" content="Cloning a patched 19c home: the supported gold image route with runInstaller -createGoldImage, the deprecated clone.pl method, root.sh and verification.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-clone-an-oracle-19c-oracle-home.jpg">
+<meta property="article:published_time" content="2025-08-16">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Cloning">
+<meta property="article:tag" content="Patching">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Clone an Oracle 19c Home","description":"Cloning a patched 19c home: the supported gold image route with runInstaller -createGoldImage, the deprecated clone.pl method, root.sh and verification.","datePublished":"2025-08-16","dateModified":"2025-08-16","image":"https://nithincloudblog.pages.dev/og/how-to-clone-an-oracle-19c-oracle-home.jpg","url":"https://nithincloudblog.pages.dev/how-to-clone-an-oracle-19c-oracle-home/how-to-clone-an-oracle-19c-oracle-home.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-clone-an-oracle-19c-oracle-home/how-to-clone-an-oracle-19c-oracle-home.html","inLanguage":"en","keywords":"Oracle 19c, Cloning, Patching","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Clone an Oracle 19c Home","description":"Cloning a patched 19c home: the supported gold image route with runInstaller -createGoldImage, the deprecated clone.pl method, root.sh and verification.","image":"https://nithincloudblog.pages.dev/og/how-to-clone-an-oracle-19c-oracle-home.jpg","step":[{"@type":"HowToStep","name":"1 Check the Source Home","text":"$ORACLE_HOME/OPatch/opatch lspatches $ORACLE_HOME/OPatch/opatch lsinventory | head -30 Confirm the patch level is what you want to replicate. The source home doesn't need to be shut down for either method below."},{"@type":"HowToStep","name":"2 Recommended in 19c: a Gold Image","text":"In 19c clone.pl is deprecated (the installer says so — see step 3). Oracle's supported route is a gold image : a zip of the home, created by the installer itself, that you then install in software-only mode."},{"@type":"HowToStep","name":"3 The Old Way: Copy + clone.pl","text":"This still works in 19c and is what I ran here:"},{"@type":"HowToStep","name":"4 Run the Root Scripts","text":"4 Run the Root Scripts"},{"@type":"HowToStep","name":"5 Verify","text":"5 Verify"},{"@type":"HowToStep","name":"Notes","text":"Notes"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

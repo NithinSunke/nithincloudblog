@@ -68,6 +68,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/mi-link-managed-instance-to-sql-server-2025/mi-link-managed-instance-to-sql-server-2025.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Migrating Azure SQL Managed Instance to SQL Server 2025 on an Azure VM with MI Link">
+<meta property="og:description" content="Hands-on lab: reverse-migrate a database from Azure SQL Managed Instance (SQL Server 2025 update policy) to SQL Server 2025 on an Azure VM using the Managed Instance link, including networking, TDE…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/mi-link-managed-instance-to-sql-server-2025/mi-link-managed-instance-to-sql-server-2025.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/mi-link-managed-instance-to-sql-server-2025.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migrating Azure SQL Managed Instance to SQL Server 2025 on an Azure VM with MI Link">
+<meta name="twitter:description" content="Hands-on lab: reverse-migrate a database from Azure SQL Managed Instance (SQL Server 2025 update policy) to SQL Server 2025 on an Azure VM using the Managed Instance link, including networking, TDE…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/mi-link-managed-instance-to-sql-server-2025.jpg">
+<meta property="article:published_time" content="2026-11-11">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="SQL Server">
+<meta property="article:tag" content="Azure">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Networking">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Migrating Azure SQL Managed Instance to SQL Server 2025 on an Azure VM with MI Link","description":"Hands-on lab: reverse-migrate a database from Azure SQL Managed Instance (SQL Server 2025 update policy) to SQL Server 2025 on an Azure VM using the Managed Instance link, including networking, TDE…","datePublished":"2026-11-11","dateModified":"2026-11-11","image":"https://nithincloudblog.pages.dev/og/mi-link-managed-instance-to-sql-server-2025.jpg","url":"https://nithincloudblog.pages.dev/mi-link-managed-instance-to-sql-server-2025/mi-link-managed-instance-to-sql-server-2025.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/mi-link-managed-instance-to-sql-server-2025/mi-link-managed-instance-to-sql-server-2025.html","inLanguage":"en","keywords":"Azure, Migration, Replication, Networking","articleSection":"SQL Server","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Migrating Azure SQL Managed Instance to SQL Server 2025 on an Azure VM with MI Link","description":"Hands-on lab: reverse-migrate a database from Azure SQL Managed Instance (SQL Server 2025 update policy) to SQL Server 2025 on an Azure VM using the Managed Instance link, including networking, TDE…","image":"https://nithincloudblog.pages.dev/og/mi-link-managed-instance-to-sql-server-2025.jpg","step":[{"@type":"HowToStep","name":"Architecture","text":"Both servers sit in one VNet on separate subnets. The link is a distributed availability group between the MI and SQL Server, replicating over the database mirroring endpoint on TCP 5022 in both directions."},{"@type":"HowToStep","name":"Step 1 – Networking","text":"Run these in Azure Cloud Shell (Bash)."},{"@type":"HowToStep","name":"Step 2 – Create the source Managed Instance","text":"Once it's up, copy the host name (e.g. sqlmi-src-01.xxxx.database.windows.net ), confirm the update policy on the Overview page, and create or restore your test database (NovaBank in my lab). MI databases are always in FULL recovery and backed up automatically, so no manual backup is needed when MI…"},{"@type":"HowToStep","name":"Step 3 – Handle TDE on the source database","text":"MI encrypts every new database with TDE using a service-managed key. SQL Server can never access that Microsoft-held certificate, so the link wizard flags the database with Service-managed TDE protector and won't let you select it ( issue 1 )."},{"@type":"HowToStep","name":"Step 4 – Create and prepare the SQL Server 2025 VM","text":"Install-Module SqlServer -Force -AllowClobber Enable-SqlAlwaysOn -ServerInstance \"localhost\" -Force # restarts SQL Server 4.3 Trace flags 1800 and 9567 1800 aligns log I/O with MI's 4 KB sector size; 9567 compresses automatic seeding. Apply now and persist as startup parameters ( -T1800 , -T9567 in…"},{"@type":"HowToStep","name":"Step 5 – Test connectivity","text":"From the VM:"},{"@type":"HowToStep","name":"Step 6 – Create the MI link","text":"The wizard builds the availability group and distributed AG, exchanges certificates and starts automatic seeding. When done, NovaBank appears on the VM as a read-only, synchronized secondary."},{"@type":"HowToStep","name":"Step 7 – Monitor and fail over to the VM","text":"Step 7 – Monitor and fail over to the VM"},{"@type":"HowToStep","name":"Step 8 – Post-migration tasks","text":"Step 8 – Post-migration tasks"},{"@type":"HowToStep","name":"Issues I hit and how I fixed them","text":"These came up in order during the lab. Each one blocked progress until fixed."},{"@type":"HowToStep","name":"Cleanup and references","text":"az group delete -n rg-milink-lab --yes --no-wait Microsoft Learn references:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 

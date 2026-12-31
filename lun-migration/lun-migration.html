@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/lun-migration/lun-migration.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="LUN Migration: New LUNs in ASM">
+<meta property="og:description" content="Bring new SAN LUNs into Oracle ASM on a two-node RAC with ASMLib — label the disks, check both nodes see them, add or swap disks in a disk group, and watch…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/lun-migration/lun-migration.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/lun-migration.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LUN Migration: New LUNs in ASM">
+<meta name="twitter:description" content="Bring new SAN LUNs into Oracle ASM on a two-node RAC with ASMLib — label the disks, check both nodes see them, add or swap disks in a disk group, and watch…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/lun-migration.jpg">
+<meta property="article:published_time" content="2019-06-26">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Linux">
+<meta property="article:tag" content="Storage">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="High Availability">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"LUN Migration: New LUNs in ASM","description":"Bring new SAN LUNs into Oracle ASM on a two-node RAC with ASMLib — label the disks, check both nodes see them, add or swap disks in a disk group, and watch…","datePublished":"2019-06-26","dateModified":"2019-06-26","image":"https://nithincloudblog.pages.dev/og/lun-migration.jpg","url":"https://nithincloudblog.pages.dev/lun-migration/lun-migration.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/lun-migration/lun-migration.html","inLanguage":"en","keywords":"Storage, Migration, High Availability","articleSection":"Linux","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"LUN Migration: New LUNs in ASM","description":"Bring new SAN LUNs into Oracle ASM on a two-node RAC with ASMLib — label the disks, check both nodes see them, add or swap disks in a disk group, and watch…","image":"https://nithincloudblog.pages.dev/og/lun-migration.jpg","step":[{"@type":"HowToStep","name":"Action Plan","text":"Action Plan"},{"@type":"HowToStep","name":"1 Collect the Details from the Environment","text":"Record the cluster resources and the current disks and disk groups before changing anything:"},{"@type":"HowToStep","name":"2 Verify the LUN Details","text":"The new LUN must be visible — with the same multipath name — on every node:"},{"@type":"HowToStep","name":"3 Create the ASM Disks","text":"Label the LUNs with ASMLib on one node, then scan on the others:"},{"@type":"HowToStep","name":"4 Verify ASM Can See the New Disks","text":"SQL> select path, header_status, mount_status, state from v$asm_disk where header_status in ('PROVISIONED','CANDIDATE'); A disk labelled by ASMLib shows HEADER_STATUS = PROVISIONED (a raw candidate disk shows CANDIDATE ). Run this on both nodes."},{"@type":"HowToStep","name":"5 Add the Disks to a Disk Group","text":"To grow or migrate an existing disk group , add the new disk; ASM rebalances the data onto it:"},{"@type":"HowToStep","name":"6 Monitor the Rebalance","text":"6 Monitor the Rebalance"},{"@type":"HowToStep","name":"7 Verify from Both ASM Instances","text":"SQL> select group_number, name, path, header_status, mount_status, state from v$asm_disk; SQL> select group_number, name, total_mb, free_mb from v$asm_disk_stat; All new disks should be MEMBER / CACHED / NORMAL on both nodes, with the expected sizes."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

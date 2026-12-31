@@ -176,6 +176,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/install-jumpserver-ce-on-proxmox-vm/install-jumpserver-ce-on-proxmox-vm.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install JumpServer CE on a Proxmox VM">
+<meta property="og:description" content="Step-by-step: create an Ubuntu 24.04 VM in Proxmox VE, install JumpServer Community Edition with the one-line installer, fix the DOMAINS configuration error and log in for the first time.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/install-jumpserver-ce-on-proxmox-vm/install-jumpserver-ce-on-proxmox-vm.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/install-jumpserver-ce-on-proxmox-vm.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install JumpServer CE on a Proxmox VM">
+<meta name="twitter:description" content="Step-by-step: create an Ubuntu 24.04 VM in Proxmox VE, install JumpServer Community Edition with the one-line installer, fix the DOMAINS configuration error and log in for the first time.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/install-jumpserver-ce-on-proxmox-vm.jpg">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Homelab">
+<meta property="article:tag" content="Security">
+<meta property="article:tag" content="PAM">
+<meta property="article:tag" content="JumpServer">
+<meta property="article:tag" content="Proxmox">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install JumpServer CE on a Proxmox VM","description":"Step-by-step: create an Ubuntu 24.04 VM in Proxmox VE, install JumpServer Community Edition with the one-line installer, fix the DOMAINS configuration error and log in for the first time.","datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://nithincloudblog.pages.dev/og/install-jumpserver-ce-on-proxmox-vm.jpg","url":"https://nithincloudblog.pages.dev/install-jumpserver-ce-on-proxmox-vm/install-jumpserver-ce-on-proxmox-vm.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/install-jumpserver-ce-on-proxmox-vm/install-jumpserver-ce-on-proxmox-vm.html","inLanguage":"en","keywords":"Security, PAM, JumpServer, Proxmox","articleSection":"Homelab","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install JumpServer CE on a Proxmox VM","description":"Step-by-step: create an Ubuntu 24.04 VM in Proxmox VE, install JumpServer Community Edition with the one-line installer, fix the DOMAINS configuration error and log in for the first time.","image":"https://nithincloudblog.pages.dev/og/install-jumpserver-ce-on-proxmox-vm.jpg","step":[{"@type":"HowToStep","name":"1. What we are building","text":"One VM, pam01 , that runs every JumpServer component in Docker. The installer handles Docker, MariaDB, Redis and the JumpServer containers, so the OS only needs to be a clean, up-to-date Linux."},{"@type":"HowToStep","name":"2. Create the VM in Proxmox","text":"After the first boot, prepare the OS:"},{"@type":"HowToStep","name":"3. Install JumpServer with the one-line installer","text":"Run the installer as root:"},{"@type":"HowToStep","name":"4. Open the firewall","text":"4. Open the firewall"},{"@type":"HowToStep","name":"5. Fix \"Configuration file has problems and cannot be logged in\"","text":"On my first visit to http://10.0.1.8 the login page showed a red banner:"},{"@type":"HowToStep","name":"6. First login","text":"Log in with the default administrator account. The installer prints the default credentials at the end of its run (on recent versions admin / ChangeMe ). JumpServer forces a password change at first login; pick a long one and store it in your password manager."},{"@type":"HowToStep","name":"7. Troubleshooting","text":"7. Troubleshooting"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <header class="hero">

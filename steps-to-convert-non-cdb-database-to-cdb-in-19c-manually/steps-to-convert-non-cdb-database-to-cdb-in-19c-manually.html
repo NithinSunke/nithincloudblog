@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Convert Non-CDB to CDB in 19c">
+<meta property="og:description" content="Plug a 19c non-CDB into a container database by hand with DBMS_PDB — describe to XML, check compatibility, CREATE PLUGGABLE DATABASE … NOCOPY, run…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Convert Non-CDB to CDB in 19c">
+<meta name="twitter:description" content="Plug a 19c non-CDB into a container database by hand with DBMS_PDB — describe to XML, check compatibility, CREATE PLUGGABLE DATABASE … NOCOPY, run…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.jpg">
+<meta property="article:published_time" content="2024-06-09">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Troubleshooting">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Convert Non-CDB to CDB in 19c","description":"Plug a 19c non-CDB into a container database by hand with DBMS_PDB — describe to XML, check compatibility, CREATE PLUGGABLE DATABASE … NOCOPY, run…","datePublished":"2024-06-09","dateModified":"2024-06-09","image":"https://nithincloudblog.pages.dev/og/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.jpg","url":"https://nithincloudblog.pages.dev/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.html","inLanguage":"en","keywords":"Oracle 19c, Migration, Troubleshooting","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Convert Non-CDB to CDB in 19c","description":"Plug a 19c non-CDB into a container database by hand with DBMS_PDB — describe to XML, check compatibility, CREATE PLUGGABLE DATABASE … NOCOPY, run…","image":"https://nithincloudblog.pages.dev/og/steps-to-convert-non-cdb-database-to-cdb-in-19c-manually.jpg","step":[{"@type":"HowToStep","name":"0 Prerequisites","text":"0 Prerequisites"},{"@type":"HowToStep","name":"1 Open the Non-CDB Read-Only","text":"The XML manifest must describe data files that won't change, so restart the non-CDB read-only. Make sure no DDL is running first."},{"@type":"HowToStep","name":"2 Generate the XML Manifest","text":"BEGIN DBMS_PDB.DESCRIBE(pdb_descr_file => '/home/oracle/noncdb.xml'); END; / It takes seconds and records the data files, tablespaces and other metadata the CDB needs."},{"@type":"HowToStep","name":"3 Check Compatibility with the CDB","text":"Connect to the CDB root and run the check:"},{"@type":"HowToStep","name":"4 Plug the Non-CDB In as a PDB","text":"ALTER SESSION SET CONTAINER = CDB$ROOT; CREATE PLUGGABLE DATABASE ONCDB USING '/home/oracle/noncdb.xml' NOCOPY TEMPFILE REUSE; ONCDB is created and mounted."},{"@type":"HowToStep","name":"5 Open the PDB","text":"ALTER PLUGGABLE DATABASE ONCDB OPEN; SHOW PDBS SELECT name, cause, message FROM pdb_plug_in_violations WHERE con_id = 4; The PDB opens in restricted mode with a warning. That's expected: its data dictionary is still a non-CDB's, and the violation tells you to run noncdb_to_pdb.sql ."},{"@type":"HowToStep","name":"6 Run noncdb_to_pdb.sql","text":"Run the script inside the new PDB:"},{"@type":"HowToStep","name":"7 Post-Conversion Tasks","text":"The PDB registers a service with its own name. Add an entry in $ORACLE_HOME/network/admin/tnsnames.ora (add your db_domain to the service name if you use one):"},{"@type":"HowToStep","name":"8 Retire the Old Non-CDB","text":"8 Retire the Old Non-CDB"},{"@type":"HowToStep","name":"Pros and Cons","text":"Pros and Cons"},{"@type":"HowToStep","name":"Troubleshooting","text":"Prefer automation? AutoUpgrade can do the upgrade and this conversion in one run — see Upgrade a Non-CDB 19c Database to a CDB 21c PDB ."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-configure-vmware-esxi-to-use-pfsense/how-to-configure-vmware-esxi-to-use-pfsense.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Configure VMware ESXi to Use pfSense">
+<meta property="og:description" content="Routing isolated ESXi networks through a pfSense firewall in a Home LAB: vSwitches with their own uplinks, port groups, and a VM reaching the internet via…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-configure-vmware-esxi-to-use-pfsense/how-to-configure-vmware-esxi-to-use-pfsense.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-configure-vmware-esxi-to-use-pfsense.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Configure VMware ESXi to Use pfSense">
+<meta name="twitter:description" content="Routing isolated ESXi networks through a pfSense firewall in a Home LAB: vSwitches with their own uplinks, port groups, and a VM reaching the internet via…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-configure-vmware-esxi-to-use-pfsense.jpg">
+<meta property="article:published_time" content="2025-04-16">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="VMware">
+<meta property="article:tag" content="Home Lab">
+<meta property="article:tag" content="Networking">
+<meta property="article:tag" content="Security">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Configure VMware ESXi to Use pfSense","description":"Routing isolated ESXi networks through a pfSense firewall in a Home LAB: vSwitches with their own uplinks, port groups, and a VM reaching the internet via…","datePublished":"2025-04-16","dateModified":"2025-04-16","image":"https://nithincloudblog.pages.dev/og/how-to-configure-vmware-esxi-to-use-pfsense.jpg","url":"https://nithincloudblog.pages.dev/how-to-configure-vmware-esxi-to-use-pfsense/how-to-configure-vmware-esxi-to-use-pfsense.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-configure-vmware-esxi-to-use-pfsense/how-to-configure-vmware-esxi-to-use-pfsense.html","inLanguage":"en","keywords":"VMware, Home Lab, Networking, Security","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Configure VMware ESXi to Use pfSense","description":"Routing isolated ESXi networks through a pfSense firewall in a Home LAB: vSwitches with their own uplinks, port groups, and a VM reaching the internet via…","image":"https://nithincloudblog.pages.dev/og/how-to-configure-vmware-esxi-to-use-pfsense.jpg","step":[{"@type":"HowToStep","name":"LAB Layout","text":"LAB Layout"},{"@type":"HowToStep","name":"1 Log In and Check the Physical NICs","text":"Open the ESXi Host Client ( https://<esxi-ip>/ui ) — see Install VMware ESXi 7 if you're starting from scratch. Networking → Physical NICs shows three adapters."},{"@type":"HowToStep","name":"2 Create a Virtual Switch per Network","text":"Networking → Virtual switches → Add standard virtual switch . Create VLanSwitch10 with uplink vmnic1 , and VLANSwitch20 with uplink vmnic2 ."},{"@type":"HowToStep","name":"3 Create the Port Groups","text":"Port groups → Add port group : VLAN10-PG on VLanSwitch10 and VLAN20-PG on VLANSwitch20 ."},{"@type":"HowToStep","name":"4 Connect a VM","text":"Edit a VM (a Windows Server VM here) and set Network Adapter 1 to VLAN10-PG ."},{"@type":"HowToStep","name":"5 Configure the Guest and Test","text":"If DHCP is enabled on that pfSense interface the VM gets an address automatically; otherwise set one by hand — 192.168.10.21/24 , gateway 192.168.10.1 (pfSense), and your DNS servers."},{"@type":"HowToStep","name":"Where to Go Next","text":"Add more isolated vSwitches for test VMs, a DMZ or VPN-only networks, and let pfSense firewall rules control traffic between them. To manage several hosts, add vCenter Server ."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

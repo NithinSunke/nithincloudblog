@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/step-by-step-multiplexing-control-file-of-oracle-database/step-by-step-multiplexing-control-file-of-oracle-database.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Multiplex Oracle Control File">
+<meta property="og:description" content="Add a second copy of the control file — update control_files, shut down, copy, start up and verify, plus the pfile route and how to fix ORA-00214.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/step-by-step-multiplexing-control-file-of-oracle-database/step-by-step-multiplexing-control-file-of-oracle-database.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/step-by-step-multiplexing-control-file-of-oracle-database.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Multiplex Oracle Control File">
+<meta name="twitter:description" content="Add a second copy of the control file — update control_files, shut down, copy, start up and verify, plus the pfile route and how to fix ORA-00214.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/step-by-step-multiplexing-control-file-of-oracle-database.jpg">
+<meta property="article:published_time" content="2019-09-09">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Administration">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Multiplex Oracle Control File","description":"Add a second copy of the control file — update control_files, shut down, copy, start up and verify, plus the pfile route and how to fix ORA-00214.","datePublished":"2019-09-09","dateModified":"2019-09-09","image":"https://nithincloudblog.pages.dev/og/step-by-step-multiplexing-control-file-of-oracle-database.jpg","url":"https://nithincloudblog.pages.dev/step-by-step-multiplexing-control-file-of-oracle-database/step-by-step-multiplexing-control-file-of-oracle-database.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/step-by-step-multiplexing-control-file-of-oracle-database/step-by-step-multiplexing-control-file-of-oracle-database.html","inLanguage":"en","keywords":"Administration, Storage","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Multiplex Oracle Control File","description":"Add a second copy of the control file — update control_files, shut down, copy, start up and verify, plus the pfile route and how to fix ORA-00214.","image":"https://nithincloudblog.pages.dev/og/step-by-step-multiplexing-control-file-of-oracle-database.jpg","step":[{"@type":"HowToStep","name":"1 Check the Database","text":"1 Check the Database"},{"@type":"HowToStep","name":"2 List the Current Control Files","text":"show parameter control_files The database SNVDEV has just one control file. We'll add a second copy on a different file system, /u02 ."},{"@type":"HowToStep","name":"3 Create the New Directory","text":"mkdir -p /u02/oracle/controlfile/snvdev In real life, put each copy on a separate physical disk so one disk failure can't take out both."},{"@type":"HowToStep","name":"4 Add the New Copy to control_files","text":"If the database uses an spfile (check with show parameter spfile ), update the parameter directly — it takes effect at the next startup:"},{"@type":"HowToStep","name":"5 Shut Down and Copy the Control File","text":"Shut down cleanly, so the control file isn't changing while you copy it:"},{"@type":"HowToStep","name":"6 Start the Database","text":"6 Start the Database"},{"@type":"HowToStep","name":"7 Verify","text":"show parameter control_files select name from v$controlfile; Both copies are now in use. Oracle writes to every file in control_files at the same time."},{"@type":"HowToStep","name":"Using a pfile Instead","text":"If you'd rather edit the parameter by hand — or the database runs from a pfile — do it in this order:"},{"@type":"HowToStep","name":"Troubleshooting ORA-00214","text":"ORA-00214: control file '/u01/oracle/oradata/snvdev/control01.ctl' version 1597 inconsistent with file '/u02/oracle/controlfile/snvdev/control02.ctl' version 1584 The two copies are out of step — usually because the database ran on one copy after the other was taken. To fix it:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

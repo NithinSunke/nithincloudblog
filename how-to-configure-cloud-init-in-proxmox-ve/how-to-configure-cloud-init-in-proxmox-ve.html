@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-configure-cloud-init-in-proxmox-ve/how-to-configure-cloud-init-in-proxmox-ve.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Cloud-Init in Proxmox VE">
+<meta property="og:description" content="Building a Cloud-Init template in the right order: install, clean machine-id and host keys, add the CloudInit drive, template, then clone with per-VM user…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-configure-cloud-init-in-proxmox-ve/how-to-configure-cloud-init-in-proxmox-ve.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-configure-cloud-init-in-proxmox-ve.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cloud-Init in Proxmox VE">
+<meta name="twitter:description" content="Building a Cloud-Init template in the right order: install, clean machine-id and host keys, add the CloudInit drive, template, then clone with per-VM user…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-configure-cloud-init-in-proxmox-ve.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="SSH">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Cloning">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Cloud-Init in Proxmox VE","description":"Building a Cloud-Init template in the right order: install, clean machine-id and host keys, add the CloudInit drive, template, then clone with per-VM user…","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-configure-cloud-init-in-proxmox-ve.jpg","url":"https://nithincloudblog.pages.dev/how-to-configure-cloud-init-in-proxmox-ve/how-to-configure-cloud-init-in-proxmox-ve.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-configure-cloud-init-in-proxmox-ve/how-to-configure-cloud-init-in-proxmox-ve.html","inLanguage":"en","keywords":"Proxmox, SSH, Installation, Cloning","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Cloud-Init in Proxmox VE","description":"Building a Cloud-Init template in the right order: install, clean machine-id and host keys, add the CloudInit drive, template, then clone with per-VM user…","image":"https://nithincloudblog.pages.dev/og/how-to-configure-cloud-init-in-proxmox-ve.jpg","step":[{"@type":"HowToStep","name":"How It Fits Together","text":"The order matters: install and clean before templating, and add the CloudInit drive to the VM before (or right after) converting it. Settings on the Cloud-Init tab are applied per clone."},{"@type":"HowToStep","name":"1 Install Cloud-Init in the VM","text":"Start from a VM with a freshly installed Linux (see Create a Linux VM in Proxmox VE ) and install the packages:"},{"@type":"HowToStep","name":"2 Clean the VM and Shut It Down","text":"Without this, every clone shares the same machine-id (and therefore the same DHCP lease) and SSH host keys, and cloud-init thinks it has already run:"},{"@type":"HowToStep","name":"3 Add a CloudInit Drive","text":"3 Add a CloudInit Drive"},{"@type":"HowToStep","name":"4 Convert to a Template","text":"Right-click the VM → Convert to template . A template can't be started; it can only be cloned."},{"@type":"HowToStep","name":"5 Clone and Set the Cloud-Init Values","text":"The hostname comes from the VM name. The same from the shell:"},{"@type":"HowToStep","name":"6 Check the Result Inside the VM","text":"cloud-init status --long sudo less /var/log/cloud-init.log sudo less /var/log/cloud-init-output.log Better template source: instead of installing an OS from ISO, import a distribution's official cloud image — it already contains cloud-init and is cleaned for templating. Ubuntu, Debian, Oracle…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

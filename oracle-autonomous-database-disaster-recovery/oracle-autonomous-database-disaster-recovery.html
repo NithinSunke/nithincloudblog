@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/oracle-autonomous-database-disaster-recovery/oracle-autonomous-database-disaster-recovery.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Autonomous Database Disaster Recovery">
+<meta property="og:description" content="Backup-based DR versus Autonomous Data Guard, local and cross-region, with their RTO/RPO — plus adding a cross-region peer and upgrading a local peer to a…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/oracle-autonomous-database-disaster-recovery/oracle-autonomous-database-disaster-recovery.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/oracle-autonomous-database-disaster-recovery.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Autonomous Database Disaster Recovery">
+<meta name="twitter:description" content="Backup-based DR versus Autonomous Data Guard, local and cross-region, with their RTO/RPO — plus adding a cross-region peer and upgrading a local peer to a…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/oracle-autonomous-database-disaster-recovery.jpg">
+<meta property="article:published_time" content="2025-04-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Data Guard">
+<meta property="article:tag" content="OCI">
+<meta property="article:tag" content="ADB">
+<meta property="article:tag" content="Backup">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Autonomous Database Disaster Recovery","description":"Backup-based DR versus Autonomous Data Guard, local and cross-region, with their RTO/RPO — plus adding a cross-region peer and upgrading a local peer to a…","datePublished":"2025-04-04","dateModified":"2025-04-04","image":"https://nithincloudblog.pages.dev/og/oracle-autonomous-database-disaster-recovery.jpg","url":"https://nithincloudblog.pages.dev/oracle-autonomous-database-disaster-recovery/oracle-autonomous-database-disaster-recovery.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/oracle-autonomous-database-disaster-recovery/oracle-autonomous-database-disaster-recovery.html","inLanguage":"en","keywords":"OCI, ADB, Backup","articleSection":"Data Guard","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Autonomous Database Disaster Recovery","description":"Backup-based DR versus Autonomous Data Guard, local and cross-region, with their RTO/RPO — plus adding a cross-region peer and upgrading a local peer to a…","image":"https://nithincloudblog.pages.dev/og/oracle-autonomous-database-disaster-recovery.jpg","step":[{"@type":"HowToStep","name":"The Options at a Glance","text":"These are the figures the OCI Console showed me when adding peers (Autonomous Database Serverless, April 2025):"},{"@type":"HowToStep","name":"Automatic Backups","text":"Every ADB is backed up automatically to Object Storage. Retention is configurable from 1 to 60 days , and you can restore or clone to any point in time within the retention window. These backups are what backup-based DR uses."},{"@type":"HowToStep","name":"Backup-Based DR in Practice","text":"Pros: the local copy is built in at no extra cost, flexible point-in-time restore, no standby database to pay for. Cons: a much higher RTO (restore time grows with database size), and a cross-region copy adds storage cost."},{"@type":"HowToStep","name":"1 How Backup-Based DR Works","text":"Locally, the peer is a backup copy in the same region; cross-region, backups are replicated to the remote region and the database is restored there when you fail over:"},{"@type":"HowToStep","name":"2 Add a Cross-Region Peer","text":"Open the database, go to Disaster recovery . My primary is in India South (Hyderabad) and already has its local backup copy. Click Add peer database and choose the peer region — India West (Mumbai):"},{"@type":"HowToStep","name":"3 Upgrade the Local Peer to Autonomous Data Guard","text":"For a lower RTO/RPO, change the local peer's DR type: select Autonomous Data Guard (RTO 2 minutes, RPO 10 seconds) — optionally with automatic failover and a data loss limit — and click Submit :"},{"@type":"HowToStep","name":"Final Thoughts","text":"Every ADB already has local backup-based DR. Add a cross-region backup copy for cheap regional protection, and use Autonomous Data Guard — local, cross-region or both — when the application needs recovery in minutes. Test switchover regularly; it's one click and tells you whether your applications…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

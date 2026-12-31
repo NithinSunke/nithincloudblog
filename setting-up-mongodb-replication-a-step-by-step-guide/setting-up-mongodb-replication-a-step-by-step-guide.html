@@ -7,16 +7,37 @@
 <meta name="description" content="Building a three-node MongoDB replica set: keyfile auth, rs.initiate(), verifying replication, forcing a failover with rs.stepDown(), and monitoring lag.">
 <meta name="author" content="Sunke Nithin">
 
-<meta property="og:type" content="article">
-<meta property="og:title" content="Setting Up MongoDB Replication: A Step-by-Step Guide">
-<meta property="og:description" content="Building a three-node MongoDB replica set: keyfile auth, rs.initiate(), verifying replication, forcing a failover with rs.stepDown(), and monitoring lag.">
-<meta property="article:published_time" content="2025-08-28">
 
 <!-- Relative, so the site works both opened from disk and served over HTTP. -->
 <link rel="stylesheet" href="../style.css">
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/setting-up-mongodb-replication-a-step-by-step-guide/setting-up-mongodb-replication-a-step-by-step-guide.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Setting Up MongoDB Replication: A Step-by-Step Guide — Nithin Cloud Blog">
+<meta property="og:description" content="Building a three-node MongoDB replica set: keyfile auth, rs.initiate(), verifying replication, forcing a failover with rs.stepDown(), and monitoring lag.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/setting-up-mongodb-replication-a-step-by-step-guide/setting-up-mongodb-replication-a-step-by-step-guide.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/setting-up-mongodb-replication-a-step-by-step-guide.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Setting Up MongoDB Replication: A Step-by-Step Guide — Nithin Cloud Blog">
+<meta name="twitter:description" content="Building a three-node MongoDB replica set: keyfile auth, rs.initiate(), verifying replication, forcing a failover with rs.stepDown(), and monitoring lag.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/setting-up-mongodb-replication-a-step-by-step-guide.jpg">
+<meta property="article:published_time" content="2025-08-28">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="MongoDB">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Administration">
+<meta property="article:tag" content="High Availability">
+<meta property="article:tag" content="Troubleshooting">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Setting Up MongoDB Replication: A Step-by-Step Guide — Nithin Cloud Blog","description":"Building a three-node MongoDB replica set: keyfile auth, rs.initiate(), verifying replication, forcing a failover with rs.stepDown(), and monitoring lag.","datePublished":"2025-08-28","dateModified":"2025-08-28","image":"https://nithincloudblog.pages.dev/og/setting-up-mongodb-replication-a-step-by-step-guide.jpg","url":"https://nithincloudblog.pages.dev/setting-up-mongodb-replication-a-step-by-step-guide/setting-up-mongodb-replication-a-step-by-step-guide.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/setting-up-mongodb-replication-a-step-by-step-guide/setting-up-mongodb-replication-a-step-by-step-guide.html","inLanguage":"en","keywords":"Replication, Administration, High Availability, Troubleshooting","articleSection":"MongoDB","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Setting Up MongoDB Replication: A Step-by-Step Guide — Nithin Cloud Blog","description":"Building a three-node MongoDB replica set: keyfile auth, rs.initiate(), verifying replication, forcing a failover with rs.stepDown(), and monitoring lag.","image":"https://nithincloudblog.pages.dev/og/setting-up-mongodb-replication-a-step-by-step-guide.jpg","step":[{"@type":"HowToStep","name":"Step 1: Plan your replica set","text":"Before you begin, plan your replica set architecture:"},{"@type":"HowToStep","name":"Step 2: Install MongoDB on all nodes","text":"Install the same version of MongoDB on each server, then validate the installed version:"},{"@type":"HowToStep","name":"Step 3: Configure MongoDB instances","text":"Edit the MongoDB configuration file (usually /etc/mongod.conf ) on each node to enable replication and define the replica set name."},{"@type":"HowToStep","name":"Step 4: Restart MongoDB on all nodes","text":"Step 4: Restart MongoDB on all nodes"},{"@type":"HowToStep","name":"Step 5: Initialize the replica set","text":"Connect to one node using the MongoDB shell (mongosh):"},{"@type":"HowToStep","name":"Step 7: Verify replication","text":"Test replication by inserting data on the primary and checking the secondaries."},{"@type":"HowToStep","name":"Step 8: Configure optional settings","text":"Add an arbiter (if needed):"},{"@type":"HowToStep","name":"Step 9: Monitor and maintain the replica set","text":"Step 9: Monitor and maintain the replica set"},{"@type":"HowToStep","name":"Step 10: Ways to check which node is PRIMARY","text":"rs.status() Method 2: Using rs.isMaster() Deprecated in newer versions — use hello instead."},{"@type":"HowToStep","name":"Ways to switch roles (force primary to change)","text":"Connect to the current PRIMARY and run:"},{"@type":"HowToStep","name":"Best practices","text":"Best practices"},{"@type":"HowToStep","name":"Common issues and fixes","text":"Common issues and fixes"}]}</script>
+<!-- seo:end -->
 </head>
 
 <body>

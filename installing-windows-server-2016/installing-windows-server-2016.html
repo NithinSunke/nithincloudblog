@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/installing-windows-server-2016/installing-windows-server-2016.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Installing Windows Server 2016">
+<meta property="og:description" content="A clean Windows Server 2016 installation from ISO — choosing Desktop Experience, disk selection, the administrator password and first configuration steps.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/installing-windows-server-2016/installing-windows-server-2016.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/installing-windows-server-2016.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Installing Windows Server 2016">
+<meta name="twitter:description" content="A clean Windows Server 2016 installation from ISO — choosing Desktop Experience, disk selection, the administrator password and first configuration steps.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/installing-windows-server-2016.jpg">
+<meta property="article:published_time" content="2024-05-20">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Windows">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Security">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Installing Windows Server 2016","description":"A clean Windows Server 2016 installation from ISO — choosing Desktop Experience, disk selection, the administrator password and first configuration steps.","datePublished":"2024-05-20","dateModified":"2024-05-20","image":"https://nithincloudblog.pages.dev/og/installing-windows-server-2016.jpg","url":"https://nithincloudblog.pages.dev/installing-windows-server-2016/installing-windows-server-2016.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/installing-windows-server-2016/installing-windows-server-2016.html","inLanguage":"en","keywords":"Installation, Security, Storage","articleSection":"Windows","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Installing Windows Server 2016","description":"A clean Windows Server 2016 installation from ISO — choosing Desktop Experience, disk selection, the administrator password and first configuration steps.","image":"https://nithincloudblog.pages.dev/og/installing-windows-server-2016.jpg","step":[{"@type":"HowToStep","name":"1 Boot from the Installation Media","text":"Attach the ISO to the virtual machine (or insert the DVD/USB on a physical server) and set it as the first boot device. The setup screen appears: choose the language , time and currency format and keyboard , then Next ."},{"@type":"HowToStep","name":"2 Install Now","text":"Click Install now . Enter a product key, or choose I don't have a product key for an evaluation install."},{"@type":"HowToStep","name":"3 Choose the Edition","text":"For a lab where you'll use Server Manager and the MMC tools, choose a (Desktop Experience) option. You can't switch between Core and Desktop Experience later in 2016 without reinstalling."},{"@type":"HowToStep","name":"4 Accept the Licence Terms","text":"Tick I accept the license terms → Next ."},{"@type":"HowToStep","name":"5 Installation Type","text":"Choose Custom: Install Windows only (advanced) for a new installation. ( Upgrade is only for an existing Windows Server.)"},{"@type":"HowToStep","name":"6 Choose the Disk","text":"Select the disk (or unallocated space) and click Next . Setup creates the partitions it needs. On some hypervisors you may need to Load driver for the storage controller first (e.g. VirtIO on Proxmox/KVM)."},{"@type":"HowToStep","name":"7 Let It Install","text":"Setup copies files, installs features and updates, and restarts a couple of times. This takes 10–20 minutes."},{"@type":"HowToStep","name":"8 Set the Administrator Password","text":"Enter a strong password for the built-in Administrator account and click Finish ."},{"@type":"HowToStep","name":"9 Log In and First Steps","text":"Press Ctrl + Alt + Del (in a VM console, use its \"send Ctrl-Alt-Del\" button) and sign in. Then, from Server Manager → Local Server :"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

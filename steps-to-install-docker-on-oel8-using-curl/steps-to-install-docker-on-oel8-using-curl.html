@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-install-docker-on-oel8-using-curl/steps-to-install-docker-on-oel8-using-curl.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install Docker on Oracle Linux 8">
+<meta property="og:description" content="Install Docker Engine on Oracle Linux 8 from Docker’s repository — add the repo with curl, install the engine with the Buildx and Compose plugins, start the…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-install-docker-on-oel8-using-curl/steps-to-install-docker-on-oel8-using-curl.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-install-docker-on-oel8-using-curl.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install Docker on Oracle Linux 8">
+<meta name="twitter:description" content="Install Docker Engine on Oracle Linux 8 from Docker’s repository — add the repo with curl, install the engine with the Buildx and Compose plugins, start the…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-install-docker-on-oel8-using-curl.jpg">
+<meta property="article:published_time" content="2025-08-08">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Containers">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install Docker on Oracle Linux 8","description":"Install Docker Engine on Oracle Linux 8 from Docker’s repository — add the repo with curl, install the engine with the Buildx and Compose plugins, start the…","datePublished":"2025-08-08","dateModified":"2025-08-08","image":"https://nithincloudblog.pages.dev/og/steps-to-install-docker-on-oel8-using-curl.jpg","url":"https://nithincloudblog.pages.dev/steps-to-install-docker-on-oel8-using-curl/steps-to-install-docker-on-oel8-using-curl.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-install-docker-on-oel8-using-curl/steps-to-install-docker-on-oel8-using-curl.html","inLanguage":"en","keywords":"Linux, Installation","articleSection":"Containers","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install Docker on Oracle Linux 8","description":"Install Docker Engine on Oracle Linux 8 from Docker’s repository — add the repo with curl, install the engine with the Buildx and Compose plugins, start the…","image":"https://nithincloudblog.pages.dev/og/steps-to-install-docker-on-oel8-using-curl.jpg","step":[{"@type":"HowToStep","name":"1 Prepare the System","text":"OL8's container tools conflict with Docker's containerd.io package, so remove them first if they're installed:"},{"@type":"HowToStep","name":"2 Add Docker's Repository with Curl","text":"sudo curl -o /etc/yum.repos.d/docker-ce.repo https://download.docker.com/linux/centos/docker-ce.repo The CentOS repository works on Oracle Linux 8 because both are binary-compatible with RHEL 8. Docker also publishes a RHEL repository ( https://download.docker.com/linux/rhel/docker-ce.repo ) that…"},{"@type":"HowToStep","name":"3 Install Docker Engine","text":"3 Install Docker Engine"},{"@type":"HowToStep","name":"4 Start and Enable the Service","text":"sudo systemctl start docker sudo systemctl enable docker Or both in one go: sudo systemctl enable --now docker ."},{"@type":"HowToStep","name":"5 Verify Docker Is Running","text":"sudo docker version sudo docker info sudo docker run --rm hello-world hello-world pulls a tiny test image and prints a welcome message if the whole chain — client, daemon, registry access and runtime — works."},{"@type":"HowToStep","name":"6 Optional: Run Docker Without sudo","text":"sudo usermod -aG docker $USER newgrp docker docker ps If newgrp doesn't take effect in your session, log out and back in."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

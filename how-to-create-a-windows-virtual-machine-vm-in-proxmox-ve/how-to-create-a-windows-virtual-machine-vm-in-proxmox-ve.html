@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Create a Windows VM in Proxmox VE">
+<meta property="og:description" content="A Windows VM on Proxmox with UEFI, EFI disk and TPM, VirtIO SCSI and networking, loading the vioscsi driver during setup and the guest tools afterwards.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Create a Windows VM in Proxmox VE">
+<meta name="twitter:description" content="A Windows VM on Proxmox with UEFI, EFI disk and TPM, VirtIO SCSI and networking, loading the vioscsi driver during setup and the guest tools afterwards.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Networking">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Create a Windows VM in Proxmox VE","description":"A Windows VM on Proxmox with UEFI, EFI disk and TPM, VirtIO SCSI and networking, loading the vioscsi driver during setup and the guest tools afterwards.","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.jpg","url":"https://nithincloudblog.pages.dev/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.html","inLanguage":"en","keywords":"Proxmox, Windows, Installation, Networking","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Create a Windows VM in Proxmox VE","description":"A Windows VM on Proxmox with UEFI, EFI disk and TPM, VirtIO SCSI and networking, loading the vioscsi driver during setup and the guest tools afterwards.","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve.jpg","step":[{"@type":"HowToStep","name":"1 Upload Both ISOs","text":"(your node) → local → ISO Images → Upload — the Windows ISO and virtio-win-x.y.z.iso ."},{"@type":"HowToStep","name":"2 General","text":"Click Create VM , pick the node, VM ID and a name ( windows10 )."},{"@type":"HowToStep","name":"3 OS","text":"Select the Windows ISO, type Microsoft Windows and the version. Tick Add additional drive for VirtIO drivers and pick the virtio-win ISO — the wizard attaches it as a second CD drive."},{"@type":"HowToStep","name":"4 System","text":"Machine q35 , BIOS OVMF (UEFI) , SCSI controller VirtIO SCSI single , and tick Qemu Agent ."},{"@type":"HowToStep","name":"5 Disks","text":"Bus SCSI on the VirtIO SCSI controller, 50 GiB on vmdata , IO thread on; tick Discard on thin/SSD storage. Leave cache at Default (No cache) — Write back is faster but can lose data on a host crash."},{"@type":"HowToStep","name":"6 CPU","text":"1 socket, 2 cores or more. Type x86-64-v2-AES (default) or host for the best performance."},{"@type":"HowToStep","name":"7 Memory","text":"About 8 GB here; 4 GB is the practical minimum for Windows 10/11."},{"@type":"HowToStep","name":"8 Network","text":"Bridge vmbr0 , model VirtIO (paravirtualized) . Windows has no built-in driver for it — it's installed in step 10."},{"@type":"HowToStep","name":"9 Confirm","text":"9 Confirm"},{"@type":"HowToStep","name":"10 Install Windows and Load the Storage Driver","text":"Start the VM and open the Console (press a key when it says Press any key to boot from CD ). When setup asks Where do you want to install Windows? and shows no disk:"},{"@type":"HowToStep","name":"11 Post-Installation","text":"Proxmox series: Install Proxmox VE · Add storage · Linux VM · Windows VM · Cloud-Init templates · Proxmox Backup Server"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

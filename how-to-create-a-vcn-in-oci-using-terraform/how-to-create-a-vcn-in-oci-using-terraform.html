@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-create-a-vcn-in-oci-using-terraform/how-to-create-a-vcn-in-oci-using-terraform.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OCI VCN with Terraform">
+<meta property="og:description" content="A complete VCN in one apply: public and private subnets, internet, NAT and service gateways, route tables and security lists — on private address space.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-create-a-vcn-in-oci-using-terraform/how-to-create-a-vcn-in-oci-using-terraform.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-vcn-in-oci-using-terraform.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OCI VCN with Terraform">
+<meta name="twitter:description" content="A complete VCN in one apply: public and private subnets, internet, NAT and service gateways, route tables and security lists — on private address space.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-vcn-in-oci-using-terraform.jpg">
+<meta property="article:published_time" content="2025-04-13">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Cloud">
+<meta property="article:tag" content="OCI">
+<meta property="article:tag" content="Terraform">
+<meta property="article:tag" content="Networking">
+<meta property="article:tag" content="Security">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"OCI VCN with Terraform","description":"A complete VCN in one apply: public and private subnets, internet, NAT and service gateways, route tables and security lists — on private address space.","datePublished":"2025-04-13","dateModified":"2025-04-13","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-vcn-in-oci-using-terraform.jpg","url":"https://nithincloudblog.pages.dev/how-to-create-a-vcn-in-oci-using-terraform/how-to-create-a-vcn-in-oci-using-terraform.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-create-a-vcn-in-oci-using-terraform/how-to-create-a-vcn-in-oci-using-terraform.html","inLanguage":"en","keywords":"OCI, Terraform, Networking, Security","articleSection":"Cloud","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"OCI VCN with Terraform","description":"A complete VCN in one apply: public and private subnets, internet, NAT and service gateways, route tables and security lists — on private address space.","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-vcn-in-oci-using-terraform.jpg","step":[{"@type":"HowToStep","name":"1 main.tf","text":"terraform { required_providers { oci = { source = \"oracle/oci\" } } } provider \"oci\" { region = var.region config_file_profile = var.config_file_profile } # \"All <region> Services In Oracle Services Network\" data \"oci_core_services\" \"all\" { filter { name = \"name\" values = [\"All .* Services In Oracle…"},{"@type":"HowToStep","name":"2 variables.tf and terraform.tfvars","text":"2 variables.tf and terraform.tfvars"},{"@type":"HowToStep","name":"3 Init, Plan and Apply","text":"3 Init, Plan and Apply"},{"@type":"HowToStep","name":"4 Verify in the Console","text":"Networking → Virtual Cloud Networks in your compartment:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

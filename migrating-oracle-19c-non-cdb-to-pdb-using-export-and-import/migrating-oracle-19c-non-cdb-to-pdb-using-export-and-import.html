@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Non-CDB to PDB with Export and Import">
+<meta property="og:description" content="The logical route: a consistent full Data Pump export from the non-CDB and an import into a new PDB, with validation queries.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Non-CDB to PDB with Export and Import">
+<meta name="twitter:description" content="The logical route: a consistent full Data Pump export from the non-CDB and an import into a new PDB, with validation queries.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.jpg">
+<meta property="article:published_time" content="2025-08-18">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Backup">
+<meta property="article:tag" content="Migration">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Non-CDB to PDB with Export and Import","description":"The logical route: a consistent full Data Pump export from the non-CDB and an import into a new PDB, with validation queries.","datePublished":"2025-08-18","dateModified":"2025-08-18","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.jpg","url":"https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.html","inLanguage":"en","keywords":"Oracle 19c, Backup, Migration","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Non-CDB to PDB with Export and Import","description":"The logical route: a consistent full Data Pump export from the non-CDB and an import into a new PDB, with validation queries.","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import.jpg","step":[{"@type":"HowToStep","name":"1 Create Directory Objects","text":"-- in the source non-CDB CREATE OR REPLACE DIRECTORY dpump_dir AS '/u01/app/oracle/dpump'; -- in the target PDB (not the CDB root) ALTER SESSION SET CONTAINER = ONCDB; CREATE OR REPLACE DIRECTORY dpump_dir AS '/u01/app/oracle/dpump'; Data Pump's SYSTEM user has access to all directory objects…"},{"@type":"HowToStep","name":"2 Export the Non-CDB","text":"# export.par DIRECTORY=dpump_dir DUMPFILE=noncdb_export_%U.dmp LOGFILE=noncdb_export.log FULL=Y FLASHBACK_TIME=SYSTIMESTAMP PARALLEL=4 METRICS=YES BASH expdp system parfile=export.par # prompts for the password FLASHBACK_TIME=SYSTIMESTAMP makes the export consistent to one point in time — without…"},{"@type":"HowToStep","name":"3 Move the Dump Files","text":"3 Move the Dump Files"},{"@type":"HowToStep","name":"4 Create the Target PDB","text":"CREATE PLUGGABLE DATABASE ONCDB ADMIN USER pdb_admin IDENTIFIED BY \"<password>\"; ALTER PLUGGABLE DATABASE ONCDB OPEN; ALTER PLUGGABLE DATABASE ONCDB SAVE STATE; Create the tablespaces the source uses (or let the import create them, if the data file paths make sense on the target — use…"},{"@type":"HowToStep","name":"5 Import into the PDB","text":"# import.par DIRECTORY=dpump_dir DUMPFILE=noncdb_export_%U.dmp LOGFILE=noncdb_import.log FULL=Y PARALLEL=4 METRICS=YES BASH impdp system@ONCDB parfile=import.par Connect to the PDB's service , not the CDB root. A full import reports errors for objects that already exist in any database (e.g…"},{"@type":"HowToStep","name":"6 Validate and Clean Up","text":"@?/rdbms/admin/utlrp.sql SQL -- compare with the same query on the source SELECT owner, object_type, COUNT(*) FROM dba_objects WHERE oracle_maintained = 'N' GROUP BY owner, object_type ORDER BY owner, object_type; SELECT owner, object_name, object_type FROM dba_objects WHERE status = 'INVALID' AND…"},{"@type":"HowToStep","name":"When to Choose Export/Import","text":"For large databases or short outages, look at refreshable clones or M5 below."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

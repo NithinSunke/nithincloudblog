@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-install-vcenter-server-7-vcsa-step-by-step-guide/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install vCenter Server 7">
+<meta property="og:description" content="Deploy the vCenter Server 7 appliance onto ESXi in two stages — DNS prerequisites, sizing, networking, the SSO domain and first login.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-install-vcenter-server-7-vcsa-step-by-step-guide/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install vCenter Server 7">
+<meta name="twitter:description" content="Deploy the vCenter Server 7 appliance onto ESXi in two stages — DNS prerequisites, sizing, networking, the SSO domain and first login.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.jpg">
+<meta property="article:published_time" content="2025-05-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="VMware">
+<meta property="article:tag" content="Zero Trust">
+<meta property="article:tag" content="DNS">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install vCenter Server 7","description":"Deploy the vCenter Server 7 appliance onto ESXi in two stages — DNS prerequisites, sizing, networking, the SSO domain and first login.","datePublished":"2025-05-04","dateModified":"2025-05-04","image":"https://nithincloudblog.pages.dev/og/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.jpg","url":"https://nithincloudblog.pages.dev/how-to-install-vcenter-server-7-vcsa-step-by-step-guide/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-install-vcenter-server-7-vcsa-step-by-step-guide/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.html","inLanguage":"en","keywords":"VMware, Zero Trust, DNS, Installation","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install vCenter Server 7","description":"Deploy the vCenter Server 7 appliance onto ESXi in two stages — DNS prerequisites, sizing, networking, the SSO domain and first login.","image":"https://nithincloudblog.pages.dev/og/how-to-install-vcenter-server-7-vcsa-step-by-step-guide.jpg","step":[{"@type":"HowToStep","name":"1 Start the Installer","text":"Mount the ISO and run vcsa-ui-installer\\win32\\installer.exe (or the lin64 / mac version). Choose Install :"},{"@type":"HowToStep","name":"2 Stage 1 – Deploy the Appliance","text":"Accept the EULA, then enter the ESXi host (or an existing vCenter) where the appliance will run, and accept its certificate:"},{"@type":"HowToStep","name":"3 Stage 2 – Configure vCenter","text":"Continue to Stage 2. Set time synchronisation (with the ESXi host or NTP servers) and SSH access:"},{"@type":"HowToStep","name":"4 Log In","text":"Open https://vcenter.scslabs.com → Launch vSphere Client and log in as administrator@<your SSO domain> — administrator@vsphere.local with the default domain, administrator@scslabs.com in my lab:"},{"@type":"HowToStep","name":"Post-Installation","text":"Post-Installation"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

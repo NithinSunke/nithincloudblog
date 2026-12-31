@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrate-database-from-one-server-to-another-server-with-less-downtime/migrate-database-from-one-server-to-another-server-with-less-downtime.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Migrate a Database with Less Downtime">
+<meta property="og:description" content="Restore an RMAN backup on the new server early, keep it rolled forward with archived logs, and cut over in minutes.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrate-database-from-one-server-to-another-server-with-less-downtime/migrate-database-from-one-server-to-another-server-with-less-downtime.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrate-database-from-one-server-to-another-server-with-less-downtime.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migrate a Database with Less Downtime">
+<meta name="twitter:description" content="Restore an RMAN backup on the new server early, keep it rolled forward with archived logs, and cut over in minutes.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrate-database-from-one-server-to-another-server-with-less-downtime.jpg">
+<meta property="article:published_time" content="2022-08-03">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Backup">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Migrate a Database with Less Downtime","description":"Restore an RMAN backup on the new server early, keep it rolled forward with archived logs, and cut over in minutes.","datePublished":"2022-08-03","dateModified":"2022-08-03","image":"https://nithincloudblog.pages.dev/og/migrate-database-from-one-server-to-another-server-with-less-downtime.jpg","url":"https://nithincloudblog.pages.dev/migrate-database-from-one-server-to-another-server-with-less-downtime/migrate-database-from-one-server-to-another-server-with-less-downtime.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrate-database-from-one-server-to-another-server-with-less-downtime/migrate-database-from-one-server-to-another-server-with-less-downtime.html","inLanguage":"en","keywords":"RMAN, Migration, Backup","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Migrate a Database with Less Downtime","description":"Restore an RMAN backup on the new server early, keep it rolled forward with archived logs, and cut over in minutes.","image":"https://nithincloudblog.pages.dev/og/migrate-database-from-one-server-to-another-server-with-less-downtime.jpg","step":[{"@type":"HowToStep","name":"1 Back Up the Source","text":"1 Back Up the Source"},{"@type":"HowToStep","name":"2 Copy the Backup to the New Server","text":"2 Copy the Backup to the New Server"},{"@type":"HowToStep","name":"3 Prepare the New Server","text":"3 Prepare the New Server"},{"@type":"HowToStep","name":"4 Start the Instance in NOMOUNT","text":"4 Start the Instance in NOMOUNT"},{"@type":"HowToStep","name":"5 Restore and Recover","text":"RMAN> run { allocate channel d1 type disk; restore controlfile from '/backup/FTEX/full/c-2959031005-20220803-00'; sql 'alter database mount'; catalog start with '/backup/FTEX/' noprompt; restore database; recover database; } recover database stops with an error asking for an archived log that…"},{"@type":"HowToStep","name":"6 Keep It Rolled Forward","text":"Repeat hourly or daily: copy the new archived logs and apply them."},{"@type":"HowToStep","name":"7 Cutover","text":"Stop the applications, archive the current redo log, and shut the source down:"},{"@type":"HowToStep","name":"8 Switch the Applications","text":"Point the applications at the new server (or move the DNS name / VIP), validate, and take a fresh full backup — the old backups belong to the previous incarnation."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

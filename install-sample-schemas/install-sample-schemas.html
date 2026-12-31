@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/install-sample-schemas/install-sample-schemas.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install the Oracle Sample Schemas">
+<meta property="og:description" content="Download Oracle’s HR, CO, SH and OE sample schemas from GitHub and install them — per-schema scripts for the 23.x release, mksample.sql for older ones.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/install-sample-schemas/install-sample-schemas.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/install-sample-schemas.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install the Oracle Sample Schemas">
+<meta name="twitter:description" content="Download Oracle’s HR, CO, SH and OE sample schemas from GitHub and install them — per-schema scripts for the 23.x release, mksample.sql for older ones.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/install-sample-schemas.jpg">
+<meta property="article:published_time" content="2024-05-21">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Scripts">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install the Oracle Sample Schemas","description":"Download Oracle’s HR, CO, SH and OE sample schemas from GitHub and install them — per-schema scripts for the 23.x release, mksample.sql for older ones.","datePublished":"2024-05-21","dateModified":"2024-05-21","image":"https://nithincloudblog.pages.dev/og/install-sample-schemas.jpg","url":"https://nithincloudblog.pages.dev/install-sample-schemas/install-sample-schemas.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/install-sample-schemas/install-sample-schemas.html","inLanguage":"en","keywords":"Installation, Scripts","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install the Oracle Sample Schemas","description":"Download Oracle’s HR, CO, SH and OE sample schemas from GitHub and install them — per-schema scripts for the 23.x release, mksample.sql for older ones.","image":"https://nithincloudblog.pages.dev/og/install-sample-schemas.jpg","step":[{"@type":"HowToStep","name":"1 Download","text":"Get the release that matches your database from github.com/oracle/db-sample-schemas/releases :"},{"@type":"HowToStep","name":"2a Install with the 23.x Scripts","text":"Each schema has its own folder and install script. Connect as a DBA to the PDB (not the CDB root) and run the script for the schema you want:"},{"@type":"HowToStep","name":"2b Install with mksample.sql (Older Releases)","text":"The older releases use a token for the working directory, so first replace __SUB__CWD__ with the real path, then run mksample.sql :"},{"@type":"HowToStep","name":"3 Verify","text":"SELECT owner, COUNT(*) FROM dba_objects WHERE owner IN ('HR','CO','SH','OE','PM','IX','BI') GROUP BY owner; SELECT COUNT(*) FROM hr.employees; -- 107 Based on Oracle's db-sample-schemas repository; Tim Hall's ORACLE-BASE article is a good companion."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

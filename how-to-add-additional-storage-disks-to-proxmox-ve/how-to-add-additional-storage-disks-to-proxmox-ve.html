@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-add-additional-storage-disks-to-proxmox-ve/how-to-add-additional-storage-disks-to-proxmox-ve.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Add Storage Disks to Proxmox VE">
+<meta property="og:description" content="Turning a new disk into an LVM-Thin storage for VMs: pvcreate, vgcreate and a thin pool, adding it in the GUI or with pvesm, and growing the pool with more…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-add-additional-storage-disks-to-proxmox-ve/how-to-add-additional-storage-disks-to-proxmox-ve.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-add-additional-storage-disks-to-proxmox-ve.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Add Storage Disks to Proxmox VE">
+<meta name="twitter:description" content="Turning a new disk into an LVM-Thin storage for VMs: pvcreate, vgcreate and a thin pool, adding it in the GUI or with pvesm, and growing the pool with more…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-add-additional-storage-disks-to-proxmox-ve.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Add Storage Disks to Proxmox VE","description":"Turning a new disk into an LVM-Thin storage for VMs: pvcreate, vgcreate and a thin pool, adding it in the GUI or with pvesm, and growing the pool with more…","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-add-additional-storage-disks-to-proxmox-ve.jpg","url":"https://nithincloudblog.pages.dev/how-to-add-additional-storage-disks-to-proxmox-ve/how-to-add-additional-storage-disks-to-proxmox-ve.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-add-additional-storage-disks-to-proxmox-ve/how-to-add-additional-storage-disks-to-proxmox-ve.html","inLanguage":"en","keywords":"Proxmox, Storage","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Add Storage Disks to Proxmox VE","description":"Turning a new disk into an LVM-Thin storage for VMs: pvcreate, vgcreate and a thin pool, adding it in the GUI or with pvesm, and growing the pool with more…","image":"https://nithincloudblog.pages.dev/og/how-to-add-additional-storage-disks-to-proxmox-ve.jpg","step":[{"@type":"HowToStep","name":"1 Identify the New Disk","text":"sda carries the Proxmox install ( pve-root , pve-swap , pve-data ); sdb is the new disk."},{"@type":"HowToStep","name":"2 Create the Physical Volume, Volume Group and Thin Pool","text":"# 1. find the new disk (no partitions, not mounted) lsblk # 2. make it an LVM physical volume pvcreate /dev/sdb # 3. put it in its own volume group vgcreate vmdata /dev/sdb # 4. create a thin pool, leaving a little room for pool metadata lvcreate -L 1023g -T vmdata/vmthinpool # or simply: lvcreate…"},{"@type":"HowToStep","name":"3 Add the Thin Pool to Proxmox","text":"Datacenter → Storage → Add → LVM-Thin , then set:"},{"@type":"HowToStep","name":"Adding More Disks","text":"You can repeat steps 1–3 for each disk to get a separate storage per disk, or grow the existing pool:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

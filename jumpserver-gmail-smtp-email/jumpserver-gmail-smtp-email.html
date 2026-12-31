@@ -176,6 +176,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/jumpserver-gmail-smtp-email/jumpserver-gmail-smtp-email.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JumpServer Email with Gmail SMTP: Setup, connect() Errors and Chinese Emails">
+<meta property="og:description" content="Configure Gmail SMTP in self-hosted JumpServer with an app password, fix -Please run connect() first-, and stop emails arriving in Chinese.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/jumpserver-gmail-smtp-email/jumpserver-gmail-smtp-email.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/jumpserver-gmail-smtp-email.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JumpServer Email with Gmail SMTP: Setup, connect() Errors and Chinese Emails">
+<meta name="twitter:description" content="Configure Gmail SMTP in self-hosted JumpServer with an app password, fix -Please run connect() first-, and stop emails arriving in Chinese.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/jumpserver-gmail-smtp-email.jpg">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Homelab">
+<meta property="article:tag" content="JumpServer">
+<meta property="article:tag" content="Administration">
+<meta property="article:tag" content="PAM">
+<meta property="article:tag" content="Email">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"JumpServer Email with Gmail SMTP: Setup, connect() Errors and Chinese Emails","description":"Configure Gmail SMTP in self-hosted JumpServer with an app password, fix -Please run connect() first-, and stop emails arriving in Chinese.","datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://nithincloudblog.pages.dev/og/jumpserver-gmail-smtp-email.jpg","url":"https://nithincloudblog.pages.dev/jumpserver-gmail-smtp-email/jumpserver-gmail-smtp-email.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/jumpserver-gmail-smtp-email/jumpserver-gmail-smtp-email.html","inLanguage":"en","keywords":"JumpServer, Administration, PAM, Email","articleSection":"Homelab","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"JumpServer Email with Gmail SMTP: Setup, connect() Errors and Chinese Emails","description":"Configure Gmail SMTP in self-hosted JumpServer with an app password, fix -Please run connect() first-, and stop emails arriving in Chinese.","image":"https://nithincloudblog.pages.dev/og/jumpserver-gmail-smtp-email.jpg","step":[{"@type":"HowToStep","name":"Introduction","text":"When I created a user in my self-hosted JumpServer (v5.2.1-ce) with \"send password reset link by email\", nothing arrived. JumpServer's email settings were simply empty. This post sets up Gmail as the SMTP server, fixes the \"Please run connect() first\" error I hit, and fixes the second surprise: the…"},{"@type":"HowToStep","name":"How JumpServer Sends Email","text":"Emails are sent by the background worker (the jms_celery container), not by the web console. That means:"},{"@type":"HowToStep","name":"Step 1: Create a Gmail App Password","text":"Gmail won't accept your normal password for SMTP."},{"@type":"HowToStep","name":"Step 2: Configure SMTP in JumpServer","text":"Go to System settings → Notifications → Email :"},{"@type":"HowToStep","name":"Step 3: Save, Then Test","text":"Step 3: Save, Then Test"},{"@type":"HowToStep","name":"Step 4: Set the Site URL","text":"Password-reset emails contain a link, built from System settings → General → Site URL . Set it to the address users actually open, e.g. https://js.lab.example.com . If it is empty or localhost, the email arrives but the link doesn't work."},{"@type":"HowToStep","name":"Step 5: Create Users with the Email Option","text":"When creating a user, set Password strategy to \"Reset link will be sent to the user's email\". With \"Custom password\", no email is sent at all."},{"@type":"HowToStep","name":"Issue 1: \"Please run connect() first\"","text":"My first test failed with this error. It means JumpServer never managed to open a connection to Gmail — the connection dropped before login, so it is a network or TLS mismatch problem, not a password problem."},{"@type":"HowToStep","name":"Issue 2: Emails Arrive in Chinese","text":"Once mail worked, the \"password reset successful\" email arrived in Chinese even though the web UI was in English. The cause is this line in /opt/jumpserver/config/config.txt :"},{"@type":"HowToStep","name":"Limits of Gmail","text":"Limits of Gmail"},{"@type":"HowToStep","name":"Checklist","text":"Written by Nithin Sunke · PAM Lab series"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <header class="hero">

@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/rman-register-database-with-catalog/rman-register-database-with-catalog.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Register DB with RMAN Catalog">
+<meta property="og:description" content="Create an RMAN recovery catalog — tablespace, catalog owner, CREATE CATALOG — register a target database, verify it and keep it in sync.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/rman-register-database-with-catalog/rman-register-database-with-catalog.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/rman-register-database-with-catalog.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Register DB with RMAN Catalog">
+<meta name="twitter:description" content="Create an RMAN recovery catalog — tablespace, catalog owner, CREATE CATALOG — register a target database, verify it and keep it in sync.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/rman-register-database-with-catalog.jpg">
+<meta property="article:published_time" content="2019-06-27">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Backup &amp; Recovery">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Register DB with RMAN Catalog","description":"Create an RMAN recovery catalog — tablespace, catalog owner, CREATE CATALOG — register a target database, verify it and keep it in sync.","datePublished":"2019-06-27","dateModified":"2019-06-27","image":"https://nithincloudblog.pages.dev/og/rman-register-database-with-catalog.jpg","url":"https://nithincloudblog.pages.dev/rman-register-database-with-catalog/rman-register-database-with-catalog.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/rman-register-database-with-catalog/rman-register-database-with-catalog.html","inLanguage":"en","keywords":"RMAN, Storage","articleSection":"Backup & Recovery","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Register DB with RMAN Catalog","description":"Create an RMAN recovery catalog — tablespace, catalog owner, CREATE CATALOG — register a target database, verify it and keep it in sync.","image":"https://nithincloudblog.pages.dev/og/rman-register-database-with-catalog.jpg","step":[{"@type":"HowToStep","name":"On the Catalog Database","text":"create tablespace rmants datafile '/a01/oracle/oradata/rmandv/rmants.dbf' size 200m autoextend on next 100m maxsize 4g; 2 Create the Catalog Owner SQL · RMANDV create user rmanus identified by \"<password>\" default tablespace rmants quota unlimited on rmants; grant recovery_catalog_owner to rmanus…"},{"@type":"HowToStep","name":"On the Target Database Server","text":"tnsping rmandv OUTPUT Attempting to contact (DESCRIPTION = (ADDRESS = (PROTOCOL = TCP)(HOST = oradbdvl01.snv.ind)(PORT = 1521)) (CONNECT_DATA = (SERVER = DEDICATED) (SERVICE_NAME = rmandv))) OK (10 msec) 5 Register the Database RMAN $ rman target / catalog rmanus@rmandv connected to target…"},{"@type":"HowToStep","name":"Day to Day","text":"Related scripts: RMAN offline backup · RMAN online level 0 · RMAN online backup with profiles · Register a database with the RMAN catalog"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Uninstall GoldenGate 21c Microservices">
+<meta property="og:description" content="Back up, stop the processes, remove the deployment with oggca.sh, remove the Service Manager service and deinstall the GoldenGate home.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Uninstall GoldenGate 21c Microservices">
+<meta name="twitter:description" content="Back up, stop the processes, remove the deployment with oggca.sh, remove the Service Manager service and deinstall the GoldenGate home.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.jpg">
+<meta property="article:published_time" content="2025-04-26">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Uninstall GoldenGate 21c Microservices","description":"Back up, stop the processes, remove the deployment with oggca.sh, remove the Service Manager service and deinstall the GoldenGate home.","datePublished":"2025-04-26","dateModified":"2025-04-26","image":"https://nithincloudblog.pages.dev/og/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.jpg","url":"https://nithincloudblog.pages.dev/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.html","inLanguage":"en","keywords":"Replication, Installation","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Uninstall GoldenGate 21c Microservices","description":"Back up, stop the processes, remove the deployment with oggca.sh, remove the Service Manager service and deinstall the GoldenGate home.","image":"https://nithincloudblog.pages.dev/og/how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step.jpg","step":[{"@type":"HowToStep","name":"1 Stop Processes and Services","text":"Stop and delete Extracts, Replicats and distribution paths first:"},{"@type":"HowToStep","name":"2 Remove the Deployment","text":"cd $OGG_HOME/bin ./oggca.sh Choose the existing Service Manager and Remove existing GoldenGate deployment :"},{"@type":"HowToStep","name":"3 Remove the Service Manager Service","text":"3 Remove the Service Manager Service"},{"@type":"HowToStep","name":"4 Deinstall the Software Home","text":"4 Deinstall the Software Home"},{"@type":"HowToStep","name":"5 Verify and Clean Up","text":"ps -ef | grep -i -E 'ServiceManager|adminsrvr|distsrvr|recvsrvr|pmsrvr' | grep -v grep # remove the leftover Service Manager and deployment directories if you no longer need them rm -rf /u01/app/oracle/ogg21c_sm1 /u01/app/oracle/ogg21c_deploy1 No GoldenGate processes should remain, and the home is…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

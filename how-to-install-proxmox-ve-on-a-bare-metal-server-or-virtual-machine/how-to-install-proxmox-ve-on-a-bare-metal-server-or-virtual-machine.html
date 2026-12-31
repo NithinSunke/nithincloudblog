@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install Proxmox VE">
+<meta property="og:description" content="Install Proxmox VE 8.4, log in to the web UI, and switch to the no-subscription repository so updates work.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install Proxmox VE">
+<meta name="twitter:description" content="Install Proxmox VE 8.4, log in to the web UI, and switch to the no-subscription repository so updates work.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Scripts">
+<meta property="article:tag" content="Governance">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install Proxmox VE","description":"Install Proxmox VE 8.4, log in to the web UI, and switch to the no-subscription repository so updates work.","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.jpg","url":"https://nithincloudblog.pages.dev/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.html","inLanguage":"en","keywords":"Proxmox, Installation, Scripts, Governance","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install Proxmox VE","description":"Install Proxmox VE 8.4, log in to the web UI, and switch to the no-subscription repository so updates work.","image":"https://nithincloudblog.pages.dev/og/how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine.jpg","step":[{"@type":"HowToStep","name":"1 Boot the Installer","text":"Boot from the USB stick or mount the ISO in the VM, and choose Install Proxmox VE (Graphical) :"},{"@type":"HowToStep","name":"2 Installation Wizard","text":"Accept the EULA and choose the target disk ( Options lets you pick ext4, XFS or ZFS — ZFS mirrors are popular on real hardware):"},{"@type":"HowToStep","name":"3 Reboot and Log In","text":"Remove the installation media; after the reboot the console shows the web address:"},{"@type":"HowToStep","name":"4 Switch to the No-Subscription Repository","text":"Without a subscription, the enterprise repository returns errors on update. In node → Updates → Repositories , Disable the enterprise repositories (pve and ceph) and Add the No-Subscription repository:"},{"@type":"HowToStep","name":"5 Next Steps","text":"Proxmox series: Install Proxmox VE · Install Proxmox Backup Server · Schedule backups · Restore a VM"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

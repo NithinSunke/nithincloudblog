@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/create-the-local-yum-repository-from-dvd/create-the-local-yum-repository-from-dvd.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Local Yum Repository from DVD">
+<meta property="og:description" content="Using the Oracle Linux DVD or ISO as a package repository for offline servers, with GPG checking kept on, plus the BaseOS/AppStream layout for OL8 and OL9.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/create-the-local-yum-repository-from-dvd/create-the-local-yum-repository-from-dvd.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/create-the-local-yum-repository-from-dvd.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Local Yum Repository from DVD">
+<meta name="twitter:description" content="Using the Oracle Linux DVD or ISO as a package repository for offline servers, with GPG checking kept on, plus the BaseOS/AppStream layout for OL8 and OL9.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/create-the-local-yum-repository-from-dvd.jpg">
+<meta property="article:published_time" content="2020-10-29">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Linux">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Administration">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Local Yum Repository from DVD","description":"Using the Oracle Linux DVD or ISO as a package repository for offline servers, with GPG checking kept on, plus the BaseOS/AppStream layout for OL8 and OL9.","datePublished":"2020-10-29","dateModified":"2020-10-29","image":"https://nithincloudblog.pages.dev/og/create-the-local-yum-repository-from-dvd.jpg","url":"https://nithincloudblog.pages.dev/create-the-local-yum-repository-from-dvd/create-the-local-yum-repository-from-dvd.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/create-the-local-yum-repository-from-dvd/create-the-local-yum-repository-from-dvd.html","inLanguage":"en","keywords":"Installation, Administration","articleSection":"Linux","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Local Yum Repository from DVD","description":"Using the Oracle Linux DVD or ISO as a package repository for offline servers, with GPG checking kept on, plus the BaseOS/AppStream layout for OL8 and OL9.","image":"https://nithincloudblog.pages.dev/og/create-the-local-yum-repository-from-dvd.jpg","step":[{"@type":"HowToStep","name":"1 Make the DVD Contents Available","text":"1 Make the DVD Contents Available"},{"@type":"HowToStep","name":"2 Create the Repo File","text":"# /etc/yum.repos.d/local-dvd.repo [local-ol7] name=Oracle Linux 7.5 DVD baseurl=file:///repo/ol7 enabled=1 gpgcheck=1 gpgkey=file:///etc/pki/rpm-gpg/RPM-GPG-KEY-oracle Keep gpgcheck=1 ; the Oracle signing key is already installed with the OS, so packages are still verified."},{"@type":"HowToStep","name":"3 Disable the Online Repositories and Test","text":"# park the online repos so yum doesn't try the internet mkdir -p /etc/yum.repos.d/disabled mv /etc/yum.repos.d/*.repo /etc/yum.repos.d/disabled/ && mv /etc/yum.repos.d/disabled/local-dvd.repo /etc/yum.repos.d/ # (or: yum-config-manager --disable ol7_latest ...) yum clean all yum repolist OUTPUT…"},{"@type":"HowToStep","name":"Oracle Linux 8 and 9","text":"From OL8 the DVD carries two repositories, BaseOS and AppStream ; define both (dnf reads the same files):"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

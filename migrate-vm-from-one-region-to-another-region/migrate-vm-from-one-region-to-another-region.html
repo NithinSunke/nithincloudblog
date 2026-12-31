@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrate-vm-from-one-region-to-another-region/migrate-vm-from-one-region-to-another-region.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Migrate an OCI VM Across Regions">
+<meta property="og:description" content="Move a VM between OCI regions: the boot volume as a custom image through a replicated bucket, block volumes as backups copied across regions.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrate-vm-from-one-region-to-another-region/migrate-vm-from-one-region-to-another-region.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrate-vm-from-one-region-to-another-region.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migrate an OCI VM Across Regions">
+<meta name="twitter:description" content="Move a VM between OCI regions: the boot volume as a custom image through a replicated bucket, block volumes as backups copied across regions.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrate-vm-from-one-region-to-another-region.jpg">
+<meta property="article:published_time" content="2025-01-09">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Cloud">
+<meta property="article:tag" content="OCI">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Backup">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Migrate an OCI VM Across Regions","description":"Move a VM between OCI regions: the boot volume as a custom image through a replicated bucket, block volumes as backups copied across regions.","datePublished":"2025-01-09","dateModified":"2025-01-09","image":"https://nithincloudblog.pages.dev/og/migrate-vm-from-one-region-to-another-region.jpg","url":"https://nithincloudblog.pages.dev/migrate-vm-from-one-region-to-another-region/migrate-vm-from-one-region-to-another-region.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrate-vm-from-one-region-to-another-region/migrate-vm-from-one-region-to-another-region.html","inLanguage":"en","keywords":"OCI, Migration, Replication, Backup","articleSection":"Cloud","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Migrate an OCI VM Across Regions","description":"Move a VM between OCI regions: the boot volume as a custom image through a replicated bucket, block volumes as backups copied across regions.","image":"https://nithincloudblog.pages.dev/og/migrate-vm-from-one-region-to-another-region.jpg","step":[{"@type":"HowToStep","name":"Part 1 — The Boot Volume","text":"Part 1 — The Boot Volume"},{"@type":"HowToStep","name":"1 Create a Custom Image","text":"On the instance page, More actions → Create custom image . The instance is taken offline while the image is created, so shut the applications (and ideally the OS) down cleanly first:"},{"@type":"HowToStep","name":"2 Set Up Bucket Replication to the Target Region","text":"In the source region, open the bucket that will receive the export ( migbkt ) and create a Replication Policy to a bucket in the target region ( mybucket in Riyadh). Anything written to the source bucket is copied across automatically:"},{"@type":"HowToStep","name":"3 Export the Image","text":"On the custom image, click Export , choose the bucket and the OCI format (QCOW2 plus OCI metadata, so launch options are preserved):"},{"@type":"HowToStep","name":"4 Import the Image in the Target Region","text":"Switch to the target region: Compute → Custom images → Import image , from the Object Storage bucket, image type OCI :"},{"@type":"HowToStep","name":"5 Create the Instance in the Target Region","text":"Compute → Instances → Create instance . Under Image and shape, Change image → My images and select the imported image; choose a shape:"},{"@type":"HowToStep","name":"6 Connect and Check","text":"With no public IP, I connected through an OCI Bastion session. The new instance has exactly the same boot volume contents — software, users and configuration — as the source:"},{"@type":"HowToStep","name":"Part 2 — Block Volumes","text":"Part 2 — Block Volumes"},{"@type":"HowToStep","name":"7 Back Up the Block Volume","text":"From the source instance, Attached block volumes → the volume → Block Volume Backups → Create Block Volume Backup (full). For a consistent copy, stop the applications or unmount the file system first:"},{"@type":"HowToStep","name":"8 Copy the Backup to the Target Region","text":"On the backup, Copy to Another Region , then watch it appear in the target region's backup list:"},{"@type":"HowToStep","name":"9 Restore a Block Volume in the Target Region","text":"In the target region, on the copied backup: Restore Block Volume . Put it in the same availability domain as the new instance:"},{"@type":"HowToStep","name":"10 Attach It to the New Instance","text":"On the new instance, Attached block volumes → Attach block volume . Use the same device path as on the source ( /dev/oracleoci/oraclevdb ) so the existing /etc/fstab entry still matches:"},{"@type":"HowToStep","name":"11 Verify","text":"The LVM volume group on the restored disk is found and /u01 is mounted, just like on the source:"},{"@type":"HowToStep","name":"Alternatives","text":"After the move, update DNS and application configuration with the new IPs, and terminate the source instance and its volumes once you're done."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

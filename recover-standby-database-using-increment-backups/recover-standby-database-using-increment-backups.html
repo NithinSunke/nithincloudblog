@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/recover-standby-database-using-increment-backups/recover-standby-database-using-increment-backups.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Recover Standby with Incrementals">
+<meta property="og:description" content="Close a large Data Guard gap without rebuilding — incremental backup from SCN on the primary, standby control file, catalog, recover and restart redo apply.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/recover-standby-database-using-increment-backups/recover-standby-database-using-increment-backups.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/recover-standby-database-using-increment-backups.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Recover Standby with Incrementals">
+<meta name="twitter:description" content="Close a large Data Guard gap without rebuilding — incremental backup from SCN on the primary, standby control file, catalog, recover and restart redo apply.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/recover-standby-database-using-increment-backups.jpg">
+<meta property="article:published_time" content="2019-06-20">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Data Guard">
+<meta property="article:tag" content="Backup">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="High Availability">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Recover Standby with Incrementals","description":"Close a large Data Guard gap without rebuilding — incremental backup from SCN on the primary, standby control file, catalog, recover and restart redo apply.","datePublished":"2019-06-20","dateModified":"2019-06-20","image":"https://nithincloudblog.pages.dev/og/recover-standby-database-using-increment-backups.jpg","url":"https://nithincloudblog.pages.dev/recover-standby-database-using-increment-backups/recover-standby-database-using-increment-backups.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/recover-standby-database-using-increment-backups/recover-standby-database-using-increment-backups.html","inLanguage":"en","keywords":"Backup, RMAN, High Availability","articleSection":"Data Guard","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Recover Standby with Incrementals","description":"Close a large Data Guard gap without rebuilding — incremental backup from SCN on the primary, standby control file, catalog, recover and restart redo apply.","image":"https://nithincloudblog.pages.dev/og/recover-standby-database-using-increment-backups.jpg","step":[{"@type":"HowToStep","name":"The Gap","text":"The primary is on log sequence 42, but the standby has only received and applied up to 35:"},{"@type":"HowToStep","name":"1 Find the SCN to Start From","text":"On the standby, use the lowest SCN among its data file headers (and compare with the database's current SCN — take the smaller):"},{"@type":"HowToStep","name":"2 Stop Redo Apply and Shut Down the Standby","text":"2 Stop Redo Apply and Shut Down the Standby"},{"@type":"HowToStep","name":"3 Incremental Backup from the SCN on the Primary","text":"3 Incremental Backup from the SCN on the Primary"},{"@type":"HowToStep","name":"4 Back Up a Standby Control File on the Primary","text":"BACKUP CURRENT CONTROLFILE FOR STANDBY FORMAT '/c01/standby/stdby_ctl_%U' TAG 'FORSTDBY'; OUTPUT including standby control file in backup set piece handle=/c01/standby/stdby_ctl_15u4jc1m_1_1 tag=FORSTDBY A fresh standby control file brings over structural changes made on the primary (new data…"},{"@type":"HowToStep","name":"5 Copy the Backup Pieces to the Standby","text":"5 Copy the Backup Pieces to the Standby"},{"@type":"HowToStep","name":"6 Restore the Standby Control File","text":"6 Restore the Standby Control File"},{"@type":"HowToStep","name":"7 Catalog the Incremental Backup","text":"RMAN> catalog start with '/c01/standby'; RMAN also catalogs the archived logs it finds in the standby's recovery area, then lists the three backup pieces and asks to confirm — answer yes ."},{"@type":"HowToStep","name":"8 Recover the Standby","text":"RMAN> recover database noredo; NOREDO applies just the incremental backup. I ran a plain recover database , which applies the incremental and then tries to continue with archived logs:"},{"@type":"HowToStep","name":"9 Restart Redo Apply","text":"alter database recover managed standby database disconnect from session; If standby redo logs are configured, clear them so they match the new control file: alter database clear logfile group <n>; for each standby log group (with MRP stopped)."},{"@type":"HowToStep","name":"10 Verify","text":"Switch a log on the primary ( alter system switch logfile; ) and check the standby is receiving and applying again:"},{"@type":"HowToStep","name":"On 18c and Later: One Command","text":"Newer versions automate all of this. On the standby, with MRP stopped:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-install-microsoft-sql-server-2016-on-windows-server-2016/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install SQL Server 2016">
+<meta property="og:description" content="A full SQL Server 2016 SP2 install: media download, setup wizard, named instance, mixed-mode auth, SSMS 20 (with the .NET 4.8 prerequisite) and a first…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-install-microsoft-sql-server-2016-on-windows-server-2016/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install SQL Server 2016">
+<meta name="twitter:description" content="A full SQL Server 2016 SP2 install: media download, setup wizard, named instance, mixed-mode auth, SSMS 20 (with the .NET 4.8 prerequisite) and a first…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.jpg">
+<meta property="article:published_time" content="2025-04-11">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="SQL Server">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install SQL Server 2016","description":"A full SQL Server 2016 SP2 install: media download, setup wizard, named instance, mixed-mode auth, SSMS 20 (with the .NET 4.8 prerequisite) and a first…","datePublished":"2025-04-11","dateModified":"2025-04-11","image":"https://nithincloudblog.pages.dev/og/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.jpg","url":"https://nithincloudblog.pages.dev/how-to-install-microsoft-sql-server-2016-on-windows-server-2016/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-install-microsoft-sql-server-2016-on-windows-server-2016/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.html","inLanguage":"en","keywords":"Windows, Installation","articleSection":"SQL Server","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install SQL Server 2016","description":"A full SQL Server 2016 SP2 install: media download, setup wizard, named instance, mixed-mode auth, SSMS 20 (with the .NET 4.8 prerequisite) and a first…","image":"https://nithincloudblog.pages.dev/og/how-to-install-microsoft-sql-server-2016-on-windows-server-2016.jpg","step":[{"@type":"HowToStep","name":"1 Download","text":"Search for \"SQL Server 2016 download\" and use the Microsoft Evaluation Center (180-day evaluation). Download the small EXE bootstrapper:"},{"@type":"HowToStep","name":"2 Run Setup","text":"Run setup.exe from the media. In the SQL Server Installation Center choose Installation → New SQL Server stand-alone installation :"},{"@type":"HowToStep","name":"3 Features and Instance","text":"Select Database Engine Services (plus anything else you need) and keep the default directories, then name the instance. I used a named instance , SQLDB :"},{"@type":"HowToStep","name":"4 Server and Database Engine Configuration","text":"Service accounts — the defaults are virtual accounts; in production use a dedicated domain (or managed service) account per service. Set the Agent to start automatically if you'll use jobs:"},{"@type":"HowToStep","name":"5 Install SQL Server Management Studio","text":"SSMS is a separate download — Install SQL Server Management Tools in the Installation Center links to it:"},{"@type":"HowToStep","name":"6 Create a Database","text":"Connect SSMS to .\\SQLDB , right-click Databases → New Database , give it a name and click OK :"},{"@type":"HowToStep","name":"Best Practices","text":"Related: Upgrade SQL Server 2016 to 2019 · Migrate SQL Server to Oracle"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

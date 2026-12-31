@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/automate-rman-recovery-using-data-recovery-advisor/automate-rman-recovery-using-data-recovery-advisor.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="RMAN Data Recovery Advisor">
+<meta property="og:description" content="A lost data file repaired with LIST FAILURE, ADVISE FAILURE, REPAIR FAILURE PREVIEW and REPAIR FAILURE — and the plain RMAN commands to use now that DRA is…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/automate-rman-recovery-using-data-recovery-advisor/automate-rman-recovery-using-data-recovery-advisor.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/automate-rman-recovery-using-data-recovery-advisor.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RMAN Data Recovery Advisor">
+<meta name="twitter:description" content="A lost data file repaired with LIST FAILURE, ADVISE FAILURE, REPAIR FAILURE PREVIEW and REPAIR FAILURE — and the plain RMAN commands to use now that DRA is…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/automate-rman-recovery-using-data-recovery-advisor.jpg">
+<meta property="article:published_time" content="2019-06-20">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Backup &amp; Recovery">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Scripts">
+<meta property="article:tag" content="Troubleshooting">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"RMAN Data Recovery Advisor","description":"A lost data file repaired with LIST FAILURE, ADVISE FAILURE, REPAIR FAILURE PREVIEW and REPAIR FAILURE — and the plain RMAN commands to use now that DRA is…","datePublished":"2019-06-20","dateModified":"2019-06-20","image":"https://nithincloudblog.pages.dev/og/automate-rman-recovery-using-data-recovery-advisor.jpg","url":"https://nithincloudblog.pages.dev/automate-rman-recovery-using-data-recovery-advisor/automate-rman-recovery-using-data-recovery-advisor.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/automate-rman-recovery-using-data-recovery-advisor/automate-rman-recovery-using-data-recovery-advisor.html","inLanguage":"en","keywords":"RMAN, Scripts, Troubleshooting","articleSection":"Backup & Recovery","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"RMAN Data Recovery Advisor","description":"A lost data file repaired with LIST FAILURE, ADVISE FAILURE, REPAIR FAILURE PREVIEW and REPAIR FAILURE — and the plain RMAN commands to use now that DRA is…","image":"https://nithincloudblog.pages.dev/og/automate-rman-recovery-using-data-recovery-advisor.jpg","step":[{"@type":"HowToStep","name":"1 Test Data","text":"1 Test Data"},{"@type":"HowToStep","name":"2 Back Up the Database","text":"2 Back Up the Database"},{"@type":"HowToStep","name":"3 Lose a Data File","text":"3 Lose a Data File"},{"@type":"HowToStep","name":"4 Diagnose","text":"4 Diagnose"},{"@type":"HowToStep","name":"5 Preview the Repair","text":"5 Preview the Repair"},{"@type":"HowToStep","name":"6 Repair","text":"RMAN> repair failure; ... Do you really want to execute the above repair (enter YES or NO)? YES executing repair script sql statement: alter database datafile 6 offline channel ORA_DISK_1: restoring datafile 00006 to /b01/oradata/sunkdev/nithints.dbf media recovery complete, elapsed time: 00:00:01…"},{"@type":"HowToStep","name":"The Same Without DRA","text":"RMAN> sql 'alter database datafile 6 offline'; RMAN> restore datafile 6; RMAN> recover datafile 6; RMAN> sql 'alter database datafile 6 online'; Related: Point-in-time recovery with RMAN ."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

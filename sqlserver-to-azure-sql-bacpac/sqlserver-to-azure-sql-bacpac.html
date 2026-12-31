@@ -62,6 +62,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/sqlserver-to-azure-sql-bacpac/sqlserver-to-azure-sql-bacpac.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Migrate SQL Server to Azure SQL Database with BACPAC">
+<meta property="og:description" content="Hands-on offline migration of SQL Server on a VM to a free-tier Azure SQL Database using SqlPackage BACPAC export and import, with validation.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/sqlserver-to-azure-sql-bacpac/sqlserver-to-azure-sql-bacpac.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/sqlserver-to-azure-sql-bacpac.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migrate SQL Server to Azure SQL Database with BACPAC">
+<meta name="twitter:description" content="Hands-on offline migration of SQL Server on a VM to a free-tier Azure SQL Database using SqlPackage BACPAC export and import, with validation.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/sqlserver-to-azure-sql-bacpac.jpg">
+<meta property="article:published_time" content="2026-10-31">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="SQL Server">
+<meta property="article:tag" content="Azure">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Administration">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Migrate SQL Server to Azure SQL Database with BACPAC","description":"Hands-on offline migration of SQL Server on a VM to a free-tier Azure SQL Database using SqlPackage BACPAC export and import, with validation.","datePublished":"2026-10-31","dateModified":"2026-10-31","image":"https://nithincloudblog.pages.dev/og/sqlserver-to-azure-sql-bacpac.jpg","url":"https://nithincloudblog.pages.dev/sqlserver-to-azure-sql-bacpac/sqlserver-to-azure-sql-bacpac.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/sqlserver-to-azure-sql-bacpac/sqlserver-to-azure-sql-bacpac.html","inLanguage":"en","keywords":"Azure, Windows, Migration, Administration","articleSection":"SQL Server","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Migrate SQL Server to Azure SQL Database with BACPAC","description":"Hands-on offline migration of SQL Server on a VM to a free-tier Azure SQL Database using SqlPackage BACPAC export and import, with validation.","image":"https://nithincloudblog.pages.dev/og/sqlserver-to-azure-sql-bacpac.jpg","step":[{"@type":"HowToStep","name":"How BACPAC migration works","text":"A BACPAC is a zip file containing a database's schema and data. SqlPackage exports it from SQL Server and imports it into Azure SQL Database. Coming from Oracle, think of it as expdp / impdp rather than RMAN: it is a logical copy, not a physical backup."},{"@type":"HowToStep","name":"Lab environment","text":"Lab environment"},{"@type":"HowToStep","name":"Install SqlPackage","text":"The dotnet tool install route needs the .NET SDK, which wasn't on the VM. The standalone zip has everything built in, so I used that:"},{"@type":"HowToStep","name":"Assess the source database","text":"Azure SQL Database doesn't support some SQL Server features, and the export fails validation on them. Check these before exporting."},{"@type":"HowToStep","name":"Stop writes on the source","text":"For a transactionally consistent export, nothing may change while it runs. Putting the database in read-only mode is the simplest way:"},{"@type":"HowToStep","name":"Export the BACPAC","text":"Run on the source VM. Write the file to a drive with free space of 1–3× the database size."},{"@type":"HowToStep","name":"Prepare the target","text":"Then check the logical server:"},{"@type":"HowToStep","name":"Import into Azure SQL Database","text":"SqlPackage /Action:Import ` /SourceFile:\"B:\\export\\scsbank.bacpac\" ` /TargetServerName:cisql01.database.windows.net ` /TargetDatabaseName:scsbank ` /TargetUser:nsunke /TargetPassword:'<password>' ` /TargetEncryptConnection:True SqlPackage disables indexes, loads each table, then rebuilds the…"},{"@type":"HowToStep","name":"Validate","text":"Run the same queries on the target and compare with the source:"},{"@type":"HowToStep","name":"Post-migration tasks","text":"Post-migration tasks"},{"@type":"HowToStep","name":"Issues I hit and fixes","text":"Issues I hit and fixes"},{"@type":"HowToStep","name":"Results and takeaways","text":"Results and takeaways"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 

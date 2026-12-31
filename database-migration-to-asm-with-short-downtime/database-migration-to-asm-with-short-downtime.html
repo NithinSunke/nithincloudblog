@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/database-migration-to-asm-with-short-downtime/database-migration-to-asm-with-short-downtime.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Database Migration to ASM with Short Downtime">
+<meta property="og:description" content="RMAN image copies into ASM while the database stays open, then a brief restart to move control files, switch to the copies and recover; temp and redo moved…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/database-migration-to-asm-with-short-downtime/database-migration-to-asm-with-short-downtime.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/database-migration-to-asm-with-short-downtime.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Database Migration to ASM with Short Downtime">
+<meta name="twitter:description" content="RMAN image copies into ASM while the database stays open, then a brief restart to move control files, switch to the copies and recover; temp and redo moved…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/database-migration-to-asm-with-short-downtime.jpg">
+<meta property="article:published_time" content="2022-08-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="RAC &amp; ASM">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Backup">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Database Migration to ASM with Short Downtime","description":"RMAN image copies into ASM while the database stays open, then a brief restart to move control files, switch to the copies and recover; temp and redo moved…","datePublished":"2022-08-04","dateModified":"2022-08-04","image":"https://nithincloudblog.pages.dev/og/database-migration-to-asm-with-short-downtime.jpg","url":"https://nithincloudblog.pages.dev/database-migration-to-asm-with-short-downtime/database-migration-to-asm-with-short-downtime.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/database-migration-to-asm-with-short-downtime/database-migration-to-asm-with-short-downtime.html","inLanguage":"en","keywords":"RMAN, Migration, Backup","articleSection":"RAC & ASM","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Database Migration to ASM with Short Downtime","description":"RMAN image copies into ASM while the database stays open, then a brief restart to move control files, switch to the copies and recover; temp and redo moved…","image":"https://nithincloudblog.pages.dev/og/database-migration-to-asm-with-short-downtime.jpg","step":[{"@type":"HowToStep","name":"1 Record Where Everything Is","text":"show parameter control_files select name from v$datafile; select member from v$logfile; select name from v$tempfile; show parameter db_recovery_file_dest archive log list Control files, five data files, three redo groups and a temp file are all on the file system; the database is in archive log…"},{"@type":"HowToStep","name":"2 Check the Disk Groups","text":"select name, state, type, total_mb, free_mb, round((1-free_mb/total_mb)*100,2) pct_used from v$asm_diskgroup where total_mb > 0 order by name; NAME STATE TYPE TOTAL_MB FREE_MB PCT_USED CRS MOUNTED EXTERN 30720 24874 19.03 SRD_DATA MOUNTED EXTERN 10240 2715 73.49 SRD_FRA MOUNTED EXTERN 10240 2904…"},{"@type":"HowToStep","name":"3 Copy the Data Files Into ASM — Online","text":"RMAN> backup as copy database format '+SRD_DATA'; input datafile file number=00001 name=/h01/oracle/oradata/snd/system01.dbf output file name=+SRD_DATA/SND/DATAFILE/system.289.1111865763 tag=TAG20220804T193517 ... Finished backup at 04-AUG-22 Image copies of every data file land in +SRD_DATA …"},{"@type":"HowToStep","name":"4 Point New Files at ASM and Move the spfile","text":"alter system set db_recovery_file_dest='+SRD_FRA'; alter system set db_create_file_dest='+SRD_DATA'; alter system set db_create_online_log_dest_1='+SRD_DATA'; alter system set db_create_online_log_dest_2='+SRD_FRA'; create spfile='+SRD_DATA' from memory; BASH # replace the spfile in…"},{"@type":"HowToStep","name":"5 Downtime Starts: Relocate the Control Files","text":"5 Downtime Starts: Relocate the Control Files"},{"@type":"HowToStep","name":"6 Switch to the Copies and Recover","text":"rman target / RMAN> restore controlfile from '/h01/oracle/oradata/snd/control01.ctl'; output file name=+SRD_DATA/SND/CONTROLFILE/current.296.1111868457 output file name=+SRD_FRA/SND/CONTROLFILE/current.476.1111868457 RMAN> alter database mount; RMAN> switch database to copy; datafile 1 switched to…"},{"@type":"HowToStep","name":"7 Online: Temp Files and Redo Logs","text":"RMAN doesn't copy temp files; create a new one and drop the old:"},{"@type":"HowToStep","name":"8 Verify and Back Up","text":"select name from v$datafile union all select name from v$tempfile union all select member from v$logfile union all select name from v$controlfile; -- everything should now start with +SRD_DATA or +SRD_FRA RMAN> backup database plus archivelog; RMAN> delete copy of database tag 'TAG...'; -- only if…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

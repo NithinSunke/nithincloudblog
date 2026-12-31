@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-configure-duo-mfa-on-linux-ssh-step-by-step/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Duo MFA for Linux SSH">
+<meta property="og:description" content="Push-based MFA for SSH with Duo Unix: repository, pam_duo.conf with failmode, PAM and sshd settings, SELinux booleans and testing without locking yourself…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-configure-duo-mfa-on-linux-ssh-step-by-step/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Duo MFA for Linux SSH">
+<meta name="twitter:description" content="Push-based MFA for SSH with Duo Unix: repository, pam_duo.conf with failmode, PAM and sshd settings, SELinux booleans and testing without locking yourself…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.jpg">
+<meta property="article:published_time" content="2025-04-08">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Linux">
+<meta property="article:tag" content="Zero Trust">
+<meta property="article:tag" content="SSH">
+<meta property="article:tag" content="Security">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Duo MFA for Linux SSH","description":"Push-based MFA for SSH with Duo Unix: repository, pam_duo.conf with failmode, PAM and sshd settings, SELinux booleans and testing without locking yourself…","datePublished":"2025-04-08","dateModified":"2025-04-08","image":"https://nithincloudblog.pages.dev/og/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.jpg","url":"https://nithincloudblog.pages.dev/how-to-configure-duo-mfa-on-linux-ssh-step-by-step/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-configure-duo-mfa-on-linux-ssh-step-by-step/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.html","inLanguage":"en","keywords":"Zero Trust, SSH, Security, Installation","articleSection":"Linux","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Duo MFA for Linux SSH","description":"Push-based MFA for SSH with Duo Unix: repository, pam_duo.conf with failmode, PAM and sshd settings, SELinux booleans and testing without locking yourself…","image":"https://nithincloudblog.pages.dev/og/how-to-configure-duo-mfa-on-linux-ssh-step-by-step.jpg","step":[{"@type":"HowToStep","name":"1 Create the Duo Application","text":"1 Create the Duo Application"},{"@type":"HowToStep","name":"2 Install Duo Unix","text":"# /etc/yum.repos.d/duosecurity.repo [duosecurity] name=Duo Security Repository baseurl=https://pkg.duosecurity.com/RedHat/$releasever/$basearch enabled=1 gpgcheck=1 BASH rpm --import https://duo.com/DUO-GPG-PUBLIC-KEY.asc dnf install -y duo_unix # yum on OL7/RHEL7 No compilers or -devel packages…"},{"@type":"HowToStep","name":"3 Configure pam_duo.conf","text":"Edit /etc/duo/pam_duo.conf :"},{"@type":"HowToStep","name":"4 Add Duo to PAM","text":"Put pam_duo right after pam_unix , so the password is checked first and Duo second:"},{"@type":"HowToStep","name":"5 Configure sshd","text":"# /etc/ssh/sshd_config UsePAM yes ChallengeResponseAuthentication yes # KbdInteractiveAuthentication yes on OL9/RHEL9 UseDNS no systemctl restart sshd With key-based SSH the password stack is skipped, so Duo never runs. To require key and Duo, add pam_duo to /etc/pam.d/sshd instead and set…"},{"@type":"HowToStep","name":"6 Allow Duo Through SELinux","text":"getsebool -a | grep duo pam_duo_permit_local_login --> off pam_duo_permit_sshd --> on setsebool -P pam_duo_permit_local_login on # -P keeps it after reboot pam_duo_permit_sshd is on by default; turn on pam_duo_permit_local_login if you protect local logins and su as well."},{"@type":"HowToStep","name":"7 Test","text":"From a new terminal (keep the root session open):"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

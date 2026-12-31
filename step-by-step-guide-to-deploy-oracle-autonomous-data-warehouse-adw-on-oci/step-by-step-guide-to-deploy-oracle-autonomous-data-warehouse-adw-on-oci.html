@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Deploy ADW on OCI">
+<meta property="og:description" content="Provision an Autonomous Data Warehouse in the OCI Console — workload types, ECPUs and storage, backup retention, network access options, licensing and the…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Deploy ADW on OCI">
+<meta name="twitter:description" content="Provision an Autonomous Data Warehouse in the OCI Console — workload types, ECPUs and storage, backup retention, network access options, licensing and the…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.jpg">
+<meta property="article:published_time" content="2025-04-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Cloud">
+<meta property="article:tag" content="OCI">
+<meta property="article:tag" content="Fundamentals">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Backup">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Deploy ADW on OCI","description":"Provision an Autonomous Data Warehouse in the OCI Console — workload types, ECPUs and storage, backup retention, network access options, licensing and the…","datePublished":"2025-04-04","dateModified":"2025-04-04","image":"https://nithincloudblog.pages.dev/og/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.jpg","url":"https://nithincloudblog.pages.dev/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.html","inLanguage":"en","keywords":"OCI, Fundamentals, Installation, Backup","articleSection":"Cloud","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Deploy ADW on OCI","description":"Provision an Autonomous Data Warehouse in the OCI Console — workload types, ECPUs and storage, backup retention, network access options, licensing and the…","image":"https://nithincloudblog.pages.dev/og/step-by-step-guide-to-deploy-oracle-autonomous-data-warehouse-adw-on-oci.jpg","step":[{"@type":"HowToStep","name":"1 Start the Create Wizard","text":"In the OCI Console go to Oracle Database → Autonomous Database , pick your compartment and click Create Autonomous Database . Give it a display name and a database name — letters and numbers only, starting with a letter, up to 30 characters."},{"@type":"HowToStep","name":"2 Choose the Workload Type","text":"Pick Data Warehouse and the Serverless deployment type (Dedicated runs on your own Exadata infrastructure)."},{"@type":"HowToStep","name":"3 Configure the Database","text":"3 Configure the Database"},{"@type":"HowToStep","name":"4 Backup Retention","text":"Automatic backups are managed by Oracle and kept for 60 days by default ; you can set anything from 1 to 60 days. Backup storage is billed separately from database storage, so a shorter period saves money on non-production databases."},{"@type":"HowToStep","name":"5 Set the ADMIN Password","text":"The administrator user is always ADMIN . The password needs 12–30 characters with upper case, lower case and a number, and can't contain the username or a double quote."},{"@type":"HowToStep","name":"6 Choose Network Access","text":"Require mutual TLS (mTLS) means clients need the downloaded wallet to connect. Turn it off (with an ACL or private endpoint in place) to allow plain TLS connections without a wallet."},{"@type":"HowToStep","name":"7 License and Contacts","text":"Choose License included , or Bring your own license (BYOL) if you have Oracle Database licences to reuse — it's cheaper. Add a contact email to receive maintenance and operational notices."},{"@type":"HowToStep","name":"8 Create","text":"Click Create Autonomous Database . Provisioning typically takes just a few minutes, and the badge turns green when it's Available :"},{"@type":"HowToStep","name":"Wrapping Up","text":"ADW goes from nothing to a running, backed-up, patched data warehouse in a few minutes, without DBA work on the infrastructure. Next steps: load data from Object Storage and scale it to your workload ."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

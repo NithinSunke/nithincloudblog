@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/pfsense-installation-guide/pfsense-installation-guide.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="pfSense Installation Guide">
+<meta property="og:description" content="Install pfSense in VMware Workstation and route between two lab networks — host-only networks, installer, console setup, wizard, a second LAN and firewall…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/pfsense-installation-guide/pfsense-installation-guide.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/pfsense-installation-guide.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="pfSense Installation Guide">
+<meta name="twitter:description" content="Install pfSense in VMware Workstation and route between two lab networks — host-only networks, installer, console setup, wizard, a second LAN and firewall…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/pfsense-installation-guide.jpg">
+<meta property="article:published_time" content="2025-04-16">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Homelab">
+<meta property="article:tag" content="VMware">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Networking">
+<meta property="article:tag" content="Security">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"pfSense Installation Guide","description":"Install pfSense in VMware Workstation and route between two lab networks — host-only networks, installer, console setup, wizard, a second LAN and firewall…","datePublished":"2025-04-16","dateModified":"2025-04-16","image":"https://nithincloudblog.pages.dev/og/pfsense-installation-guide.jpg","url":"https://nithincloudblog.pages.dev/pfsense-installation-guide/pfsense-installation-guide.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/pfsense-installation-guide/pfsense-installation-guide.html","inLanguage":"en","keywords":"VMware, Installation, Networking, Security","articleSection":"Homelab","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"pfSense Installation Guide","description":"Install pfSense in VMware Workstation and route between two lab networks — host-only networks, installer, console setup, wizard, a second LAN and firewall…","image":"https://nithincloudblog.pages.dev/og/pfsense-installation-guide.jpg","step":[{"@type":"HowToStep","name":"1 Download pfSense","text":"Choose the AMD64 architecture, the ISO installer and the nearest mirror. The download is gzip-compressed — extract the .iso before attaching it to the VM."},{"@type":"HowToStep","name":"2 Create the Lab Networks in VMware Workstation","text":"Open Edit → Virtual Network Editor and add two host-only networks: VMnet1 on 192.168.10.0/24 and VMnet2 on 192.168.20.0/24 . Untick Use local DHCP service on both — pfSense will be the router, and VMware's DHCP would hand out addresses without pfSense as the gateway."},{"@type":"HowToStep","name":"3 Give the Host Adapters Static IPs","text":"Windows gets a virtual adapter for each host-only network. In Network Connections , rename them (VLAN-10, VLAN-20) and give each a static address in its network, with pfSense as the gateway:"},{"@type":"HowToStep","name":"4 Create the pfSense VM","text":"Create a FreeBSD 64-bit VM with the ISO attached, then give it three network adapters: VMnet0 (WAN), VMnet1 and VMnet2:"},{"@type":"HowToStep","name":"5 Install pfSense","text":"Power on the VM and accept the defaults: Install , default keymap, Auto (ZFS) , stripe on the single disk, confirm, and reboot when it finishes."},{"@type":"HowToStep","name":"6 Set the LAN Address from the Console","text":"After the reboot, the console shows the interface assignments and a menu. pfSense picked up a DHCP address on WAN, and LAN defaults to 192.168.1.1 — the same network as my home LAN. Choose option 2 and set LAN (em1) to 192.168.10.1/24 , with no DHCP server and HTTP for the web interface:"},{"@type":"HowToStep","name":"7 Run the Setup Wizard","text":"From the host, browse to http://192.168.10.1 and sign in with the default credentials admin / pfsense . The setup wizard starts:"},{"@type":"HowToStep","name":"8 Add the Second LAN","text":"The dashboard shows WAN and LAN up. Go to Interfaces → Assignments :"},{"@type":"HowToStep","name":"9 Add Firewall Rules","text":"Go to Firewall → Rules . WAN blocks everything inbound by default, and LAN10 (the original LAN) comes with an allow-any rule. But a new interface like LAN20 has no rules, so everything from it is blocked :"},{"@type":"HowToStep","name":"10 Test","text":"From the host, both pfSense gateways answer:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

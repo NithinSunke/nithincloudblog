@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install MongoDB on OEL 8">
+<meta property="og:description" content="MongoDB 8.0 Community Edition on OEL 8 from scratch: switching from UEK to the Red Hat Compatible Kernel MongoDB requires, adding the official yum…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install MongoDB on OEL 8">
+<meta name="twitter:description" content="MongoDB 8.0 Community Edition on OEL 8 from scratch: switching from UEK to the Red Hat Compatible Kernel MongoDB requires, adding the official yum…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.jpg">
+<meta property="article:published_time" content="2025-08-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="MongoDB">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install MongoDB on OEL 8","description":"MongoDB 8.0 Community Edition on OEL 8 from scratch: switching from UEK to the Red Hat Compatible Kernel MongoDB requires, adding the official yum…","datePublished":"2025-08-22","dateModified":"2025-08-22","image":"https://nithincloudblog.pages.dev/og/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.jpg","url":"https://nithincloudblog.pages.dev/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.html","inLanguage":"en","keywords":"Linux, Installation","articleSection":"MongoDB","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install MongoDB on OEL 8","description":"MongoDB 8.0 Community Edition on OEL 8 from scratch: switching from UEK to the Red Hat Compatible Kernel MongoDB requires, adding the official yum…","image":"https://nithincloudblog.pages.dev/og/how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8.jpg","step":[{"@type":"HowToStep","name":"1 Verify the Kernel","text":"MongoDB requires RHCK on Oracle Linux. Check which kernel you're running and switch if needed."},{"@type":"HowToStep","name":"2 Create the MongoDB Repository","text":"MongoDB isn't in the default OEL 8 repositories, so add its official repository. Create the repository file:"},{"@type":"HowToStep","name":"3 Install MongoDB","text":"Update the package list, then install MongoDB Community Edition with yum :"},{"@type":"HowToStep","name":"4 Start and Enable MongoDB","text":"MongoDB runs as a systemd service called mongod ."},{"@type":"HowToStep","name":"5 Configure MongoDB (Optional)","text":"By default MongoDB binds to 127.0.0.1 (localhost only), stores data in /var/lib/mongo and logs to /var/log/mongodb/mongod.log . To customize, edit the configuration file:"},{"@type":"HowToStep","name":"6 SELinux (Optional, for Compatibility)","text":"SELinux in enforcing mode can stop mongod from starting or from using custom paths. The quick fix used in this lab is to set it to permissive."},{"@type":"HowToStep","name":"7 Verify the Installation","text":"Connect to the MongoDB shell, check the version, and exit:"},{"@type":"HowToStep","name":"8 Secure MongoDB (Recommended)","text":"By default MongoDB allows connections without authentication. Create an admin user, then turn on authorization."},{"@type":"HowToStep","name":"Notes","text":"Notes"},{"@type":"HowToStep","name":"Verification","text":"Verification"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-change-docker-data-root-storage-location/how-to-change-docker-data-root-storage-location.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Change the Docker Data Root">
+<meta property="og:description" content="Moving /var/lib/docker to a bigger disk: stop the daemon and socket, rsync the data, set data-root in /etc/docker/daemon.json, fix SELinux labels and verify.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-change-docker-data-root-storage-location/how-to-change-docker-data-root-storage-location.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-change-docker-data-root-storage-location.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Change the Docker Data Root">
+<meta name="twitter:description" content="Moving /var/lib/docker to a bigger disk: stop the daemon and socket, rsync the data, set data-root in /etc/docker/daemon.json, fix SELinux labels and verify.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-change-docker-data-root-storage-location.jpg">
+<meta property="article:published_time" content="2025-08-08">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Containers">
+<meta property="article:tag" content="SSH">
+<meta property="article:tag" content="Storage">
+<meta property="article:tag" content="Troubleshooting">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Change the Docker Data Root","description":"Moving /var/lib/docker to a bigger disk: stop the daemon and socket, rsync the data, set data-root in /etc/docker/daemon.json, fix SELinux labels and verify.","datePublished":"2025-08-08","dateModified":"2025-08-08","image":"https://nithincloudblog.pages.dev/og/how-to-change-docker-data-root-storage-location.jpg","url":"https://nithincloudblog.pages.dev/how-to-change-docker-data-root-storage-location/how-to-change-docker-data-root-storage-location.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-change-docker-data-root-storage-location/how-to-change-docker-data-root-storage-location.html","inLanguage":"en","keywords":"SSH, Storage, Troubleshooting","articleSection":"Containers","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Change the Docker Data Root","description":"Moving /var/lib/docker to a bigger disk: stop the daemon and socket, rsync the data, set data-root in /etc/docker/daemon.json, fix SELinux labels and verify.","image":"https://nithincloudblog.pages.dev/og/how-to-change-docker-data-root-storage-location.jpg","step":[{"@type":"HowToStep","name":"1 Stop Docker","text":"1 Stop Docker"},{"@type":"HowToStep","name":"2 Copy the Existing Data (If Any)","text":"Skip this on a fresh install. Otherwise copy everything, preserving ownership, permissions, hard links, ACLs and extended attributes:"},{"@type":"HowToStep","name":"3 Point Docker at the New Directory","text":"Create or edit /etc/docker/daemon.json (merge the key if the file already has settings):"},{"@type":"HowToStep","name":"4 Start Docker and Verify","text":"sudo systemctl start docker docker info --format '{{.DockerRootDir}}' docker images docker ps -a OUTPUT /mnt/docker_storage Your images and containers should all be listed. Start a container or two to be sure."},{"@type":"HowToStep","name":"5 Remove the Old Directory","text":"The copy in /var/lib/docker is no longer used, but it still takes space:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

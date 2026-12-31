@@ -176,6 +176,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/jumpserver-onboard-web-app-proxmox/jumpserver-onboard-web-app-proxmox.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="JumpServer: Onboarding a Web Application (Proxmox) as a Website Asset">
+<meta property="og:description" content="Onboard the Proxmox web UI to JumpServer as a website asset and access it through the JumpServer Client - including the six errors I hit and how I fixed each.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/jumpserver-onboard-web-app-proxmox/jumpserver-onboard-web-app-proxmox.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/jumpserver-onboard-web-app-proxmox.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="JumpServer: Onboarding a Web Application (Proxmox) as a Website Asset">
+<meta name="twitter:description" content="Onboard the Proxmox web UI to JumpServer as a website asset and access it through the JumpServer Client - including the six errors I hit and how I fixed each.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/jumpserver-onboard-web-app-proxmox.jpg">
+<meta property="article:published_time" content="2026-11-30">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Homelab">
+<meta property="article:tag" content="JumpServer">
+<meta property="article:tag" content="PAM">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Cloudflare">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"JumpServer: Onboarding a Web Application (Proxmox) as a Website Asset","description":"Onboard the Proxmox web UI to JumpServer as a website asset and access it through the JumpServer Client - including the six errors I hit and how I fixed each.","datePublished":"2026-11-30","dateModified":"2026-11-30","image":"https://nithincloudblog.pages.dev/og/jumpserver-onboard-web-app-proxmox.jpg","url":"https://nithincloudblog.pages.dev/jumpserver-onboard-web-app-proxmox/jumpserver-onboard-web-app-proxmox.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/jumpserver-onboard-web-app-proxmox/jumpserver-onboard-web-app-proxmox.html","inLanguage":"en","keywords":"JumpServer, PAM, Proxmox, Cloudflare","articleSection":"Homelab","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"JumpServer: Onboarding a Web Application (Proxmox) as a Website Asset","description":"Onboard the Proxmox web UI to JumpServer as a website asset and access it through the JumpServer Client - including the six errors I hit and how I fixed each.","image":"https://nithincloudblog.pages.dev/og/jumpserver-onboard-web-app-proxmox.jpg","step":[{"@type":"HowToStep","name":"Introduction","text":"In the previous post I added a Linux server to JumpServer and accessed it over SSH. Privileged access isn't only shells, though — admin web consoles like Proxmox, vCenter, firewalls and routers are just as sensitive. A PAM should broker those too: the user never sees the admin password, access is…"},{"@type":"HowToStep","name":"Architecture","text":"Mac (JumpServer Client) │ 1. login (https://js.lab.example.com via Cloudflare Tunnel) │ 2. open website asset → client connects to JumpServer web proxy ▼ JumpServer web proxy (koko, port 5001) ── checks authorization, records session │ 3. HTTPS to the web app (trusts internal CA) ▼ Proxmox VE…"},{"@type":"HowToStep","name":"Lab Environment","text":"Lab Environment"},{"@type":"HowToStep","name":"Step 1: Create the Website Asset","text":"Go to Console → Assets → Create → Web → Website ."},{"@type":"HowToStep","name":"Step 2: Allow the App in the Web Proxy","text":"JumpServer's web proxy only connects to hosts on an allowlist. Edit /opt/jumpserver/config/config.txt :"},{"@type":"HowToStep","name":"Step 3: Grant Access","text":"Console → Policies → Authorizations → Create : user nsunke, asset proxmox, account root, protocol http, action Connect."},{"@type":"HowToStep","name":"Step 4: Install the JumpServer Client","text":"Website assets open in the JumpServer Client , a desktop app. Check your Mac's chip first:"},{"@type":"HowToStep","name":"Step 5: Endpoints — Tell the Client Where the Web Proxy Is","text":"The client asks JumpServer which endpoint to use, then connects to that host on the web proxy port. The Default endpoint's host can't be edited — it is always the address you logged in with."},{"@type":"HowToStep","name":"Step 6: Publish the Web Proxy Through Cloudflare Tunnel","text":"From outside, only the main JumpServer site (443) is on the tunnel, so port 5001 is unreachable. I added a second public hostname:"},{"@type":"HowToStep","name":"Step 7: Connect","text":"In the JumpServer Client: Assets → proxmox → double-click. The Proxmox UI opens inside the client, and the session appears under Console → Audits → Sessions with a recording."},{"@type":"HowToStep","name":"Step 8: Optional — Autofill the Login","text":"Set Autofill to Basic on the asset:"},{"@type":"HowToStep","name":"Issues I Hit and How I Fixed Them","text":"When: clicking Connect → Client → Open in client."},{"@type":"HowToStep","name":"Make the Container Fix Permanent","text":"The CA copied into jms_koko is lost whenever the container is recreated ( jmsctl upgrade , down/up). A small script restores it:"},{"@type":"HowToStep","name":"Troubleshooting Cheat Sheet","text":"Troubleshooting Cheat Sheet"},{"@type":"HowToStep","name":"Security Best Practices","text":"Security Best Practices"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <header class="hero">

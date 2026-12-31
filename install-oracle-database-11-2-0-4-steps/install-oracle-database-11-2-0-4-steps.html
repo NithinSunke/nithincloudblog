@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/install-oracle-database-11-2-0-4-steps/install-oracle-database-11-2-0-4-steps.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install Oracle Database 11.2.0.4">
+<meta property="og:description" content="Install the 11.2.0.4 database software on OL7: the two zips you need, the preinstall RPM, the installer steps, the ins_emagent.mk fix and the root scripts.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/install-oracle-database-11-2-0-4-steps/install-oracle-database-11-2-0-4-steps.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/install-oracle-database-11-2-0-4-steps.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install Oracle Database 11.2.0.4">
+<meta name="twitter:description" content="Install the 11.2.0.4 database software on OL7: the two zips you need, the preinstall RPM, the installer steps, the ins_emagent.mk fix and the root scripts.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/install-oracle-database-11-2-0-4-steps.jpg">
+<meta property="article:published_time" content="2019-06-13">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Troubleshooting">
+<meta property="article:tag" content="Scripts">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install Oracle Database 11.2.0.4","description":"Install the 11.2.0.4 database software on OL7: the two zips you need, the preinstall RPM, the installer steps, the ins_emagent.mk fix and the root scripts.","datePublished":"2019-06-13","dateModified":"2019-06-13","image":"https://nithincloudblog.pages.dev/og/install-oracle-database-11-2-0-4-steps.jpg","url":"https://nithincloudblog.pages.dev/install-oracle-database-11-2-0-4-steps/install-oracle-database-11-2-0-4-steps.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/install-oracle-database-11-2-0-4-steps/install-oracle-database-11-2-0-4-steps.html","inLanguage":"en","keywords":"Linux, Installation, Troubleshooting, Scripts","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install Oracle Database 11.2.0.4","description":"Install the 11.2.0.4 database software on OL7: the two zips you need, the preinstall RPM, the installer steps, the ins_emagent.mk fix and the root scripts.","image":"https://nithincloudblog.pages.dev/og/install-oracle-database-11-2-0-4-steps.jpg","step":[{"@type":"HowToStep","name":"1 Install Oracle Linux 7","text":"See Oracle Linux 7 Installation ."},{"@type":"HowToStep","name":"2 Download the Software","text":"11.2.0.4 is a full release delivered as patch 13390677 on My Oracle Support. It has seven zips, but a database install needs only the first two:"},{"@type":"HowToStep","name":"3 Install the Preinstall RPM","text":"It installs the required packages, creates the oracle user and groups, and sets kernel parameters and limits:"},{"@type":"HowToStep","name":"4 OS Settings","text":"Set SELinux to permissive (or disabled) in /etc/selinux/config , and make sure the server's own hostname resolves:"},{"@type":"HowToStep","name":"5 Directories, Software and the oracle Password","text":"5 Directories, Software and the oracle Password"},{"@type":"HowToStep","name":"6 Run the Installer","text":"Log in as oracle in a graphical session (VNC or X forwarding) and run /soft/db/database/runInstaller :"},{"@type":"HowToStep","name":"7 Run the Root Scripts","text":"[root@oradbdvl01 /]# /a01/oraInventory/orainstRoot.sh Changing permissions of /a01/oraInventory. Adding read,write permissions for group. Removing read,write,execute permissions for world. Changing groupname of /a01/oraInventory to oinstall. The execution of the script is complete. [root@oradbdvl01…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

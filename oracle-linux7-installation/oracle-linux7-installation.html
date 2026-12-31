@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/oracle-linux7-installation/oracle-linux7-installation.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Oracle Linux 7 Installation">
+<meta property="og:description" content="Install Oracle Linux 7 in a VMware Workstation VM — software selection, a sensible partition layout (XFS, swap sized to RAM, a separate /u01) and first-boot…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/oracle-linux7-installation/oracle-linux7-installation.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/oracle-linux7-installation.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Oracle Linux 7 Installation">
+<meta name="twitter:description" content="Install Oracle Linux 7 in a VMware Workstation VM — software selection, a sensible partition layout (XFS, swap sized to RAM, a separate /u01) and first-boot…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/oracle-linux7-installation.jpg">
+<meta property="article:published_time" content="2019-06-13">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Linux">
+<meta property="article:tag" content="VMware">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Oracle Linux 7 Installation","description":"Install Oracle Linux 7 in a VMware Workstation VM — software selection, a sensible partition layout (XFS, swap sized to RAM, a separate /u01) and first-boot…","datePublished":"2019-06-13","dateModified":"2019-06-13","image":"https://nithincloudblog.pages.dev/og/oracle-linux7-installation.jpg","url":"https://nithincloudblog.pages.dev/oracle-linux7-installation/oracle-linux7-installation.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/oracle-linux7-installation/oracle-linux7-installation.html","inLanguage":"en","keywords":"VMware, Installation","articleSection":"Linux","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Oracle Linux 7 Installation","description":"Install Oracle Linux 7 in a VMware Workstation VM — software selection, a sensible partition layout (XFS, swap sized to RAM, a separate /u01) and first-boot…","image":"https://nithincloudblog.pages.dev/og/oracle-linux7-installation.jpg","step":[{"@type":"HowToStep","name":"1 Download the ISO","text":"Download the latest Oracle Linux 7 update ISO (the full DVD image) from yum.oracle.com or Oracle Software Delivery Cloud ( edelivery.oracle.com ). Use the newest update (7.9) rather than an early one like 7.1 — it has years of fixes already in it."},{"@type":"HowToStep","name":"2 Create the Virtual Machine","text":"2 Create the Virtual Machine"},{"@type":"HowToStep","name":"3 Start the Installer","text":"Power on the VM, select Install Oracle Linux 7.x and press Enter . Pick your language and click Continue ."},{"@type":"HowToStep","name":"4 Installation Summary","text":"4 Installation Summary"},{"@type":"HowToStep","name":"5 Partition the Disk","text":"Click Installation Destination , select the disk, choose I will configure partitioning and click Done . Choose Standard Partition (or LVM) and use + to add mount points. A sensible layout for a 40 GB lab disk:"},{"@type":"HowToStep","name":"6 Install","text":"6 Install"},{"@type":"HowToStep","name":"7 First Boot","text":"If the VM is on a working bridged network, the internet is available straight away. Check with:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

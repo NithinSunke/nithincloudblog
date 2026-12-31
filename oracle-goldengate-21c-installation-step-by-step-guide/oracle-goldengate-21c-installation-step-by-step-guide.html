@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/oracle-goldengate-21c-installation-step-by-step-guide/oracle-goldengate-21c-installation-step-by-step-guide.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="GoldenGate 21c Installation">
+<meta property="og:description" content="Install GoldenGate 21c Microservices on Linux: the software with the Universal Installer, then a Service Manager and deployment with oggca.sh, registered as…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/oracle-goldengate-21c-installation-step-by-step-guide/oracle-goldengate-21c-installation-step-by-step-guide.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/oracle-goldengate-21c-installation-step-by-step-guide.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GoldenGate 21c Installation">
+<meta name="twitter:description" content="Install GoldenGate 21c Microservices on Linux: the software with the Universal Installer, then a Service Manager and deployment with oggca.sh, registered as…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/oracle-goldengate-21c-installation-step-by-step-guide.jpg">
+<meta property="article:published_time" content="2025-04-26">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Replication">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"GoldenGate 21c Installation","description":"Install GoldenGate 21c Microservices on Linux: the software with the Universal Installer, then a Service Manager and deployment with oggca.sh, registered as…","datePublished":"2025-04-26","dateModified":"2025-04-26","image":"https://nithincloudblog.pages.dev/og/oracle-goldengate-21c-installation-step-by-step-guide.jpg","url":"https://nithincloudblog.pages.dev/oracle-goldengate-21c-installation-step-by-step-guide/oracle-goldengate-21c-installation-step-by-step-guide.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/oracle-goldengate-21c-installation-step-by-step-guide/oracle-goldengate-21c-installation-step-by-step-guide.html","inLanguage":"en","keywords":"Linux, Installation, Replication","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"GoldenGate 21c Installation","description":"Install GoldenGate 21c Microservices on Linux: the software with the Universal Installer, then a Service Manager and deployment with oggca.sh, registered as…","image":"https://nithincloudblog.pages.dev/og/oracle-goldengate-21c-installation-step-by-step-guide.jpg","step":[{"@type":"HowToStep","name":"1 Prepare the Environment","text":"Create the OS user and group (skip if the oracle user already exists from a database install) and the packages:"},{"@type":"HowToStep","name":"2 Install the Software","text":"As oracle , unzip the media and start the installer:"},{"@type":"HowToStep","name":"3 Create the Service Manager and a Deployment","text":"Run the configuration assistant from the software home's bin directory:"},{"@type":"HowToStep","name":"4 Start and Stop the Services","text":"registerServiceManager.sh creates a systemd unit, so the Service Manager — and the deployment with it — starts at boot:"},{"@type":"HowToStep","name":"5 Verify","text":"Open the Service Manager at http://<host>:9100 and log in as ggadmin . All four services of orclgg01 should be running:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

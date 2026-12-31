@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-join-linux-servers-into-windows-active-directory/how-to-join-linux-servers-into-windows-active-directory.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Join Linux Servers to Active Directory">
+<meta property="og:description" content="Join RHEL, Oracle Linux or Ubuntu servers to AD with realmd and SSSD, log in without the domain suffix, and limit logins and sudo to an AD group.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-join-linux-servers-into-windows-active-directory/how-to-join-linux-servers-into-windows-active-directory.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-join-linux-servers-into-windows-active-directory.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Join Linux Servers to Active Directory">
+<meta name="twitter:description" content="Join RHEL, Oracle Linux or Ubuntu servers to AD with realmd and SSSD, log in without the domain suffix, and limit logins and sudo to an AD group.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-join-linux-servers-into-windows-active-directory.jpg">
+<meta property="article:published_time" content="2025-04-08">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Linux">
+<meta property="article:tag" content="Active Directory">
+<meta property="article:tag" content="Windows">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Join Linux Servers to Active Directory","description":"Join RHEL, Oracle Linux or Ubuntu servers to AD with realmd and SSSD, log in without the domain suffix, and limit logins and sudo to an AD group.","datePublished":"2025-04-08","dateModified":"2025-04-08","image":"https://nithincloudblog.pages.dev/og/how-to-join-linux-servers-into-windows-active-directory.jpg","url":"https://nithincloudblog.pages.dev/how-to-join-linux-servers-into-windows-active-directory/how-to-join-linux-servers-into-windows-active-directory.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-join-linux-servers-into-windows-active-directory/how-to-join-linux-servers-into-windows-active-directory.html","inLanguage":"en","keywords":"Active Directory, Windows","articleSection":"Linux","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Join Linux Servers to Active Directory","description":"Join RHEL, Oracle Linux or Ubuntu servers to AD with realmd and SSSD, log in without the domain suffix, and limit logins and sudo to an AD group.","image":"https://nithincloudblog.pages.dev/og/how-to-join-linux-servers-into-windows-active-directory.jpg","step":[{"@type":"HowToStep","name":"1 Install the Packages","text":"1 Install the Packages"},{"@type":"HowToStep","name":"2 Join the Domain","text":"sudo realm join --user=nsunke scslabs.com # prompts for the AD password realm list id nsunke@scslabs.com realm join creates the computer account in AD, writes /etc/krb5.keytab , configures SSSD and PAM, and enables home-directory creation on first login. Add…"},{"@type":"HowToStep","name":"3 Log In Without the Domain Suffix","text":"By default users log in as nsunke@scslabs.com . To allow just nsunke :"},{"@type":"HowToStep","name":"4 Test","text":"4 Test"},{"@type":"HowToStep","name":"5 Restrict Who Can Log In, and Give sudo","text":"After the join, every domain user can log in. Limit it to a group and grant that group sudo:"},{"@type":"HowToStep","name":"Tips","text":"Related: Windows Server administration lab · DNS Server on Windows Server"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

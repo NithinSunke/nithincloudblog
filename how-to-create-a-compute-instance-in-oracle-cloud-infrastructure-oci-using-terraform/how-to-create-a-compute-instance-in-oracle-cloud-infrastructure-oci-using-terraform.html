@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="OCI Compute Instance with Terraform">
+<meta property="og:description" content="An Oracle Linux 8 flex VM with Terraform: provider, variables and tfvars, newest image and availability domain looked up automatically, plan and apply.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="OCI Compute Instance with Terraform">
+<meta name="twitter:description" content="An Oracle Linux 8 flex VM with Terraform: provider, variables and tfvars, newest image and availability domain looked up automatically, plan and apply.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.jpg">
+<meta property="article:published_time" content="2025-04-14">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Cloud">
+<meta property="article:tag" content="OCI">
+<meta property="article:tag" content="Terraform">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Scripts">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"OCI Compute Instance with Terraform","description":"An Oracle Linux 8 flex VM with Terraform: provider, variables and tfvars, newest image and availability domain looked up automatically, plan and apply.","datePublished":"2025-04-14","dateModified":"2025-04-14","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.jpg","url":"https://nithincloudblog.pages.dev/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.html","inLanguage":"en","keywords":"OCI, Terraform, Linux, Scripts","articleSection":"Cloud","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"OCI Compute Instance with Terraform","description":"An Oracle Linux 8 flex VM with Terraform: provider, variables and tfvars, newest image and availability domain looked up automatically, plan and apply.","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-compute-instance-in-oracle-cloud-infrastructure-oci-using-terraform.jpg","step":[{"@type":"HowToStep","name":"1 Provider — provider.tf","text":"1 Provider — provider.tf"},{"@type":"HowToStep","name":"2 Variables — variables.tf and terraform.tfvars","text":"2 Variables — variables.tf and terraform.tfvars"},{"@type":"HowToStep","name":"3 Image Lookup and Instance — main.tf","text":"3 Image Lookup and Instance — main.tf"},{"@type":"HowToStep","name":"4 Deploy","text":"terraform init terraform fmt terraform validate terraform plan -out tfplan terraform apply tfplan Saving the plan with -out guarantees that apply does exactly what you reviewed. Connect with ssh -i <private key> opc@<private_ip> ."},{"@type":"HowToStep","name":"5 Clean Up","text":"5 Clean Up"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Create a Linux VM in Proxmox VE">
+<meta property="og:description" content="The Create VM wizard tab by tab for an Oracle Linux 8 VM: VirtIO SCSI, thin storage, CPU type, ballooning, VirtIO networking and the QEMU guest agent.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Create a Linux VM in Proxmox VE">
+<meta name="twitter:description" content="The Create VM wizard tab by tab for an Oracle Linux 8 VM: VirtIO SCSI, thin storage, CPU type, ballooning, VirtIO networking and the QEMU guest agent.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.jpg">
+<meta property="article:published_time" content="2025-04-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Virtualization">
+<meta property="article:tag" content="Proxmox">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Networking">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Create a Linux VM in Proxmox VE","description":"The Create VM wizard tab by tab for an Oracle Linux 8 VM: VirtIO SCSI, thin storage, CPU type, ballooning, VirtIO networking and the QEMU guest agent.","datePublished":"2025-04-22","dateModified":"2025-04-22","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.jpg","url":"https://nithincloudblog.pages.dev/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.html","inLanguage":"en","keywords":"Proxmox, Linux, Networking, Storage","articleSection":"Virtualization","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Create a Linux VM in Proxmox VE","description":"The Create VM wizard tab by tab for an Oracle Linux 8 VM: VirtIO SCSI, thin storage, CPU type, ballooning, VirtIO networking and the QEMU guest agent.","image":"https://nithincloudblog.pages.dev/og/how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve.jpg","step":[{"@type":"HowToStep","name":"1 Upload the ISO","text":"Download the ISO from the distribution's site, then in the GUI: (your node) → local → ISO Images → Upload . You can also use Download from URL to let the host fetch it directly."},{"@type":"HowToStep","name":"2 General","text":"Click Create VM (top right). Pick the node, keep or set the VM ID , and give it a name — oel8 here. Tick Advanced at the bottom to see every option."},{"@type":"HowToStep","name":"3 OS","text":"Select the ISO, Guest OS type Linux , version 6.x – 2.6 Kernel ."},{"@type":"HowToStep","name":"4 System","text":"Defaults are fine: SeaBIOS, machine i440fx, SCSI controller VirtIO SCSI single . Tick Qemu Agent if you'll install the guest agent (recommended). For UEFI choose OVMF and add an EFI disk."},{"@type":"HowToStep","name":"5 Disks","text":"Bus SCSI , storage vmdata , 50 GiB, IO thread on. On thin or SSD storage tick Discard so space freed in the guest is returned to the pool."},{"@type":"HowToStep","name":"6 CPU","text":"1 socket, 2 cores. The default type x86-64-v2-AES keeps live migration between different CPUs possible; host gives the best performance on a single host."},{"@type":"HowToStep","name":"7 Memory","text":"8192 MiB here. With Ballooning Device on, a lower Minimum memory lets Proxmox reclaim RAM from the guest when the host is under pressure."},{"@type":"HowToStep","name":"8 Network","text":"Bridge vmbr0 , model VirtIO (paravirtualized) ."},{"@type":"HowToStep","name":"9 Confirm","text":"Review and click Finish (or tick Start after created )."},{"@type":"HowToStep","name":"10 Start and Install","text":"Select the VM, click Start , open Console and run the installer as usual."},{"@type":"HowToStep","name":"Convert to a Template (Optional)","text":"To reuse this VM as a base image, shut it down and choose Convert to template . Clean it first — see Cloud-Init in Proxmox VE for the steps."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

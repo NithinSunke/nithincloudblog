@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Upgrade Non-CDB 19c to CDB 21c">
+<meta property="og:description" content="Upgrade a 19c non-container database to 21c and plug it into an existing CDB as a PDB in one AutoUpgrade run — config file, analyze and deploy modes, stage…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Upgrade Non-CDB 19c to CDB 21c">
+<meta name="twitter:description" content="Upgrade a 19c non-container database to 21c and plug it into an existing CDB as a PDB in one AutoUpgrade run — config file, analyze and deploy modes, stage…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.jpg">
+<meta property="article:published_time" content="2024-05-25">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Upgrade">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Upgrade Non-CDB 19c to CDB 21c","description":"Upgrade a 19c non-container database to 21c and plug it into an existing CDB as a PDB in one AutoUpgrade run — config file, analyze and deploy modes, stage…","datePublished":"2024-05-25","dateModified":"2024-05-25","image":"https://nithincloudblog.pages.dev/og/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.jpg","url":"https://nithincloudblog.pages.dev/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.html","inLanguage":"en","keywords":"Oracle 19c, Upgrade, Installation","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Upgrade Non-CDB 19c to CDB 21c","description":"Upgrade a 19c non-container database to 21c and plug it into an existing CDB as a PDB in one AutoUpgrade run — config file, analyze and deploy modes, stage…","image":"https://nithincloudblog.pages.dev/og/steps-to-upgrade-database-from-non-cdb-19c-to-cdb-21c.jpg","step":[{"@type":"HowToStep","name":"0 Assumptions","text":"0 Assumptions"},{"@type":"HowToStep","name":"1 Get the Latest autoupgrade.jar","text":"Download the latest autoupgrade.jar from MOS note 2485457.1 and replace the copy in the 21c home. If you don't have MOS access, skip this step and use the version that ships with the home."},{"@type":"HowToStep","name":"2 Create the Config File","text":"Generate a sample config file:"},{"@type":"HowToStep","name":"3 Run AutoUpgrade in Analyze Mode","text":"Analyze mode only checks the database. It changes nothing and needs no downtime."},{"@type":"HowToStep","name":"4 Run AutoUpgrade in Deploy Mode","text":"/u01/app/oracle/product/21c/dbhome_1/jdk/bin/java -jar \\ /u01/app/oracle/product/21c/dbhome_1/rdbms/admin/autoupgrade.jar \\ -config /nfsshare/oracle/upgrade/ncdb19c.cfg -mode deploy Use lsj at the upg> prompt to follow the job through its stages:"},{"@type":"HowToStep","name":"5 Validate the New PDB","text":"Connect to the 21c CDB as SYSDBA ( ss here is a shell alias for sqlplus / as sysdba ) and check the PDBs:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

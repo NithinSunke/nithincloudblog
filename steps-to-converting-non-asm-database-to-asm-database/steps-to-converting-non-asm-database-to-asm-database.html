@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-converting-non-asm-database-to-asm-database/steps-to-converting-non-asm-database-to-asm-database.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Convert Non-ASM Database to ASM">
+<meta property="og:description" content="Move a file-system database into Oracle ASM with RMAN — restore the control file into +DATA, backup as copy, switch to copy, move the temp file and redo…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-converting-non-asm-database-to-asm-database/steps-to-converting-non-asm-database-to-asm-database.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-converting-non-asm-database-to-asm-database.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Convert Non-ASM Database to ASM">
+<meta name="twitter:description" content="Move a file-system database into Oracle ASM with RMAN — restore the control file into +DATA, backup as copy, switch to copy, move the temp file and redo…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-converting-non-asm-database-to-asm-database.jpg">
+<meta property="article:published_time" content="2019-06-24">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="RAC &amp; ASM">
+<meta property="article:tag" content="RMAN">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Backup">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Convert Non-ASM Database to ASM","description":"Move a file-system database into Oracle ASM with RMAN — restore the control file into +DATA, backup as copy, switch to copy, move the temp file and redo…","datePublished":"2019-06-24","dateModified":"2019-06-24","image":"https://nithincloudblog.pages.dev/og/steps-to-converting-non-asm-database-to-asm-database.jpg","url":"https://nithincloudblog.pages.dev/steps-to-converting-non-asm-database-to-asm-database/steps-to-converting-non-asm-database-to-asm-database.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-converting-non-asm-database-to-asm-database/steps-to-converting-non-asm-database-to-asm-database.html","inLanguage":"en","keywords":"RMAN, Migration, Backup","articleSection":"RAC & ASM","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Convert Non-ASM Database to ASM","description":"Move a file-system database into Oracle ASM with RMAN — restore the control file into +DATA, backup as copy, switch to copy, move the temp file and redo…","image":"https://nithincloudblog.pages.dev/og/steps-to-converting-non-asm-database-to-asm-database.jpg","step":[{"@type":"HowToStep","name":"1 Set the Environment","text":"1 Set the Environment"},{"@type":"HowToStep","name":"2 Check the Size of the Database","text":"2 Check the Size of the Database"},{"@type":"HowToStep","name":"3 Check Free Space in ASM","text":"As the grid user, confirm the disk groups have room for the database:"},{"@type":"HowToStep","name":"4 Note the Current File Locations","text":"4 Note the Current File Locations"},{"@type":"HowToStep","name":"5 Back Up the spfile and pfile","text":"5 Back Up the spfile and pfile"},{"@type":"HowToStep","name":"6 Point the Parameters at ASM","text":"alter system set control_files='+DATA' scope=spfile; alter system set db_create_file_dest='+DATA' scope=spfile; alter system set db_recovery_file_dest='+FRA' scope=spfile; db_create_file_dest makes new files (data files, redo, temp) Oracle-managed files in +DATA , which is why later commands can…"},{"@type":"HowToStep","name":"7 Restart in NOMOUNT","text":"7 Restart in NOMOUNT"},{"@type":"HowToStep","name":"8 Restore the Control File into ASM","text":"8 Restore the Control File into ASM"},{"@type":"HowToStep","name":"9 Mount the Database","text":"9 Mount the Database"},{"@type":"HowToStep","name":"10 Copy the Data Files into ASM","text":"10 Copy the Data Files into ASM"},{"@type":"HowToStep","name":"11 Switch to the Copies and Open","text":"RMAN> switch database to copy; RMAN> run { set newname for tempfile 1 to '+DATA'; switch tempfile all; } RMAN> alter database open; OUTPUT datafile 1 switched to datafile copy \"+DATA/asmrac/datafile/system.270.1011814335\" datafile 2 switched to datafile copy…"},{"@type":"HowToStep","name":"12 Move the Online Redo Logs","text":"Add an ASM member to each redo group:"},{"@type":"HowToStep","name":"13 Check the Fast Recovery Area","text":"show parameter db_recovery db_recovery_file_dest string +FRA db_recovery_file_dest_size big integer 4182M New archived logs and backups now go to +FRA . Anything already in the old /o01/home/oracle/fra stays there — keep it until it's no longer needed for recovery."},{"@type":"HowToStep","name":"14 Verify Everything Is in ASM","text":"14 Verify Everything Is in ASM"},{"@type":"HowToStep","name":"Finishing Touches","text":"Finishing Touches"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

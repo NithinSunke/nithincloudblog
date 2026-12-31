@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Non-CDB to PDB with Refreshable Clones">
+<meta property="og:description" content="Clone a non-CDB over a database link as a refreshable PDB, keep it in sync, and let AutoUpgrade convert it at a cutover time you choose.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Non-CDB to PDB with Refreshable Clones">
+<meta name="twitter:description" content="Clone a non-CDB over a database link as a refreshable PDB, keep it in sync, and let AutoUpgrade convert it at a cutover time you choose.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.jpg">
+<meta property="article:published_time" content="2025-08-18">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Upgrade">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Cloning">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Non-CDB to PDB with Refreshable Clones","description":"Clone a non-CDB over a database link as a refreshable PDB, keep it in sync, and let AutoUpgrade convert it at a cutover time you choose.","datePublished":"2025-08-18","dateModified":"2025-08-18","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.jpg","url":"https://nithincloudblog.pages.dev/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.html","inLanguage":"en","keywords":"Upgrade, Migration, Cloning","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Non-CDB to PDB with Refreshable Clones","description":"Clone a non-CDB over a database link as a refreshable PDB, keep it in sync, and let AutoUpgrade convert it at a cutover time you choose.","image":"https://nithincloudblog.pages.dev/og/migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones.jpg","step":[{"@type":"HowToStep","name":"1 Get the Latest AutoUpgrade","text":"Download the newest autoupgrade.jar from My Oracle Support (Doc ID 2485457.1) — refreshable-clone support improves with each release. I used 25.4."},{"@type":"HowToStep","name":"2 Prepare the Source and the Database Link","text":"The source must be in ARCHIVELOG mode (the clone is refreshed from redo). Create a user for the link:"},{"@type":"HowToStep","name":"3 Create the AutoUpgrade Config File","text":"3 Create the AutoUpgrade Config File"},{"@type":"HowToStep","name":"4 Analyze","text":"$ORACLE_HOME/jdk/bin/java -jar /home/oracle/mig/autoupgrade.jar -config /home/oracle/mig/autoupgrade_refresh.cfg -mode analyze Review /home/oracle/mig/logs/cfgtoollogs/upgrade/auto/status/status.html and fix anything it flags."},{"@type":"HowToStep","name":"5 Deploy","text":"$ORACLE_HOME/jdk/bin/java -jar /home/oracle/mig/autoupgrade.jar -config /home/oracle/mig/autoupgrade_refresh.cfg -mode deploy AutoUpgrade creates the clone (CLONEPDB) and refreshes it (REFRESHPDB) until start_time . Leave the AutoUpgrade session running. To move the cutover, use proceed -job <n>…"},{"@type":"HowToStep","name":"6 Validate","text":"Then point the applications at the new PDB's service, take a full backup of the CDB, and keep the source non-CDB (untouched by this method) until you're sure you won't fall back."},{"@type":"HowToStep","name":"Pros and Cons","text":"Pros and Cons"},{"@type":"HowToStep","name":"Best Practices","text":"Other ways to move a non-CDB into a PDB: AutoUpgrade · AutoUpgrade with refreshable clones · Data Pump export/import · M5 transportable tablespaces · Remote clone over a database link · Manual conversion"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

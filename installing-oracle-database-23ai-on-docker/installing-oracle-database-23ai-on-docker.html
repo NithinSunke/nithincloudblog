@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/installing-oracle-database-23ai-on-docker/installing-oracle-database-23ai-on-docker.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Oracle Database 23ai on Docker">
+<meta property="og:description" content="Run Oracle Database Free (23ai) in Docker with a Portainer stack, keep the data in a volume, and connect with SQL Developer.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/installing-oracle-database-23ai-on-docker/installing-oracle-database-23ai-on-docker.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/installing-oracle-database-23ai-on-docker.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Oracle Database 23ai on Docker">
+<meta name="twitter:description" content="Run Oracle Database Free (23ai) in Docker with a Portainer stack, keep the data in a volume, and connect with SQL Developer.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/installing-oracle-database-23ai-on-docker.jpg">
+<meta property="article:published_time" content="2024-06-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Containers">
+<meta property="article:tag" content="Oracle 23ai">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Storage">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Oracle Database 23ai on Docker","description":"Run Oracle Database Free (23ai) in Docker with a Portainer stack, keep the data in a volume, and connect with SQL Developer.","datePublished":"2024-06-04","dateModified":"2024-06-04","image":"https://nithincloudblog.pages.dev/og/installing-oracle-database-23ai-on-docker.jpg","url":"https://nithincloudblog.pages.dev/installing-oracle-database-23ai-on-docker/installing-oracle-database-23ai-on-docker.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/installing-oracle-database-23ai-on-docker/installing-oracle-database-23ai-on-docker.html","inLanguage":"en","keywords":"Oracle 23ai, Installation, Storage","articleSection":"Containers","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Oracle Database 23ai on Docker","description":"Run Oracle Database Free (23ai) in Docker with a Portainer stack, keep the data in a volume, and connect with SQL Developer.","image":"https://nithincloudblog.pages.dev/og/installing-oracle-database-23ai-on-docker.jpg","step":[{"@type":"HowToStep","name":"1 Pull the Image","text":"In Portainer, Images → Pull image : container-registry.oracle.com/database/free:latest — or from the shell:"},{"@type":"HowToStep","name":"2 Create the Stack","text":"In Portainer, Stacks → Add stack , paste the compose file and add the environment variables:"},{"@type":"HowToStep","name":"3 Wait Until It's Healthy","text":"The first start creates the database, which takes a few minutes. The container reports healthy when it's ready ( docker logs -f oracle23ai-app-1 shows \"DATABASE IS READY TO USE!\"):"},{"@type":"HowToStep","name":"4 Change the Passwords (Optional)","text":"To change the SYS, SYSTEM and PDBADMIN passwords later, use the script in the image:"},{"@type":"HowToStep","name":"5 Connect","text":"From SQL Developer (or any client): host = the Docker host, port 1521, service name FREE for the CDB or FREEPDB1 for the pluggable database:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

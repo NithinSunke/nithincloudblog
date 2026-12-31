@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-apply-the-patch-on-oracle-goldengate-21c/steps-to-apply-the-patch-on-oracle-goldengate-21c.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Patch Oracle GoldenGate 21c">
+<meta property="og:description" content="Patch GoldenGate 21c Microservices from 21.3 to 21.14 with OPatch — update OPatch, stop the processes and Service Manager, check conflicts, apply, restart…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-apply-the-patch-on-oracle-goldengate-21c/steps-to-apply-the-patch-on-oracle-goldengate-21c.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-apply-the-patch-on-oracle-goldengate-21c.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Patch Oracle GoldenGate 21c">
+<meta name="twitter:description" content="Patch GoldenGate 21c Microservices from 21.3 to 21.14 with OPatch — update OPatch, stop the processes and Service Manager, check conflicts, apply, restart…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-apply-the-patch-on-oracle-goldengate-21c.jpg">
+<meta property="article:published_time" content="2024-06-25">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Patching">
+<meta property="article:tag" content="Replication">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Patch Oracle GoldenGate 21c","description":"Patch GoldenGate 21c Microservices from 21.3 to 21.14 with OPatch — update OPatch, stop the processes and Service Manager, check conflicts, apply, restart…","datePublished":"2024-06-25","dateModified":"2024-06-25","image":"https://nithincloudblog.pages.dev/og/steps-to-apply-the-patch-on-oracle-goldengate-21c.jpg","url":"https://nithincloudblog.pages.dev/steps-to-apply-the-patch-on-oracle-goldengate-21c/steps-to-apply-the-patch-on-oracle-goldengate-21c.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-apply-the-patch-on-oracle-goldengate-21c/steps-to-apply-the-patch-on-oracle-goldengate-21c.html","inLanguage":"en","keywords":"Patching, Replication","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Patch Oracle GoldenGate 21c","description":"Patch GoldenGate 21c Microservices from 21.3 to 21.14 with OPatch — update OPatch, stop the processes and Service Manager, check conflicts, apply, restart…","image":"https://nithincloudblog.pages.dev/og/steps-to-apply-the-patch-on-oracle-goldengate-21c.jpg","step":[{"@type":"HowToStep","name":"1 Check the Current Version","text":"The Administration Service banner shows the running version, 21.3.0.0.0:"},{"@type":"HowToStep","name":"2 Stage the Patch and the Latest OPatch","text":"Download the GoldenGate patch and the latest OPatch (patch 6880880, the 12.2.0.1.x release) from My Oracle Support, read the patch README, and copy both to the server:"},{"@type":"HowToStep","name":"3 Update OPatch in the GoldenGate Home","text":"3 Update OPatch in the GoldenGate Home"},{"@type":"HowToStep","name":"4 Stop the Replication Processes","text":"Stop everything running from this home. A sensible order:"},{"@type":"HowToStep","name":"5 Stop the Service Manager","text":"As root , stop the systemd service. That stops the Service Manager and every deployment service (Admin, Distribution, Receiver and Performance Metrics):"},{"@type":"HowToStep","name":"6 Check for Patch Conflicts","text":"6 Check for Patch Conflicts"},{"@type":"HowToStep","name":"7 Apply the Patch","text":"cd /u01/soft/36661469 $ORACLE_HOME/OPatch/opatch apply OUTPUT Oracle Home : /u01/app/ogg/gg_home Central Inventory : /u01/app/oraInventory OPatch version : 12.2.0.1.42 ... Applying interim patch '36661469' to OH '/u01/app/ogg/gg_home' Patching component oracle.oggcore.services.ora21c, 21.1.0.0.0…"},{"@type":"HowToStep","name":"8 Start the Service Manager","text":"8 Start the Service Manager"},{"@type":"HowToStep","name":"9 Restart Extract and Replicat","text":"Start them in the reverse order — Extract first, then any paths, then Replicat. The Admin Client now reports 21.14:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

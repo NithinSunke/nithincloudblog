@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="DNS Server on Windows Server">
+<meta property="og:description" content="Install the DNS Server role, create forward and reverse lookup zones, add A and PTR records and test them — in Server Manager and PowerShell.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DNS Server on Windows Server">
+<meta name="twitter:description" content="Install the DNS Server role, create forward and reverse lookup zones, add A and PTR records and test them — in Server Manager and PowerShell.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.jpg">
+<meta property="article:published_time" content="2024-05-20">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Windows">
+<meta property="article:tag" content="DNS">
+<meta property="article:tag" content="Installation">
+<meta property="article:tag" content="Networking">
+<meta property="article:tag" content="Administration">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"DNS Server on Windows Server","description":"Install the DNS Server role, create forward and reverse lookup zones, add A and PTR records and test them — in Server Manager and PowerShell.","datePublished":"2024-05-20","dateModified":"2024-05-20","image":"https://nithincloudblog.pages.dev/og/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.jpg","url":"https://nithincloudblog.pages.dev/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.html","inLanguage":"en","keywords":"DNS, Installation, Networking, Administration","articleSection":"Windows","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"DNS Server on Windows Server","description":"Install the DNS Server role, create forward and reverse lookup zones, add A and PTR records and test them — in Server Manager and PowerShell.","image":"https://nithincloudblog.pages.dev/og/installing-and-configuring-dns-server-in-windows-server-step-by-step-guide.jpg","step":[{"@type":"HowToStep","name":"1 Install the DNS Server Role","text":"Server Manager: Manage → Add Roles and Features → Role-based or feature-based installation → select the server → tick DNS Server → Add Features → Next through to Install → Close when it finishes."},{"@type":"HowToStep","name":"2 Create a Forward Lookup Zone","text":"A forward lookup zone maps names to IP addresses. Open Server Manager → Tools → DNS , expand the server, right-click Forward Lookup Zones → New Zone :"},{"@type":"HowToStep","name":"3 Create a Reverse Lookup Zone","text":"A reverse lookup zone maps IP addresses back to names (PTR records). Right-click Reverse Lookup Zones → New Zone : Primary zone → IPv4 Reverse Lookup Zone → Network ID 192.168.1 → zone file → dynamic update choice → Finish . The zone is named 1.168.192.in-addr.arpa ."},{"@type":"HowToStep","name":"4 Add Records","text":"Right-click the forward zone → New Host (A or AAAA) , enter the name and IP address, tick Create associated pointer (PTR) record , and click Add Host . The same with PowerShell:"},{"@type":"HowToStep","name":"Common Record Types","text":"Common Record Types"},{"@type":"HowToStep","name":"5 Test Name Resolution","text":"C:\\> nslookup web01.scslabs.com 192.168.1.10 Server: dc01.scslabs.com Address: 192.168.1.10 Name: web01.scslabs.com Address: 192.168.1.20 C:\\> nslookup 192.168.1.20 192.168.1.10 Name: web01.scslabs.com Address: 192.168.1.20 PS> Resolve-DnsName web01.scslabs.com -Server 192.168.1.10 A forward lookup…"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

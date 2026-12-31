@@ -8,6 +8,29 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-install-postgresql-in-oel7/steps-to-install-postgresql-in-oel7.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Install PostgreSQL on Oracle Linux 7">
+<meta property="og:description" content="Install PostgreSQL 12 on Oracle Linux 7 from the PGDG Yum repository — add the repo, install the server, initdb, enable and start the service, connect with…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-install-postgresql-in-oel7/steps-to-install-postgresql-in-oel7.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-install-postgresql-in-oel7.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Install PostgreSQL on Oracle Linux 7">
+<meta name="twitter:description" content="Install PostgreSQL 12 on Oracle Linux 7 from the PGDG Yum repository — add the repo, install the server, initdb, enable and start the service, connect with…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-install-postgresql-in-oel7.jpg">
+<meta property="article:published_time" content="2022-02-05">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="PostgreSQL">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Installation">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Install PostgreSQL on Oracle Linux 7","description":"Install PostgreSQL 12 on Oracle Linux 7 from the PGDG Yum repository — add the repo, install the server, initdb, enable and start the service, connect with…","datePublished":"2022-02-05","dateModified":"2022-02-05","image":"https://nithincloudblog.pages.dev/og/steps-to-install-postgresql-in-oel7.jpg","url":"https://nithincloudblog.pages.dev/steps-to-install-postgresql-in-oel7/steps-to-install-postgresql-in-oel7.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-install-postgresql-in-oel7/steps-to-install-postgresql-in-oel7.html","inLanguage":"en","keywords":"Linux, Installation","articleSection":"PostgreSQL","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Install PostgreSQL on Oracle Linux 7","description":"Install PostgreSQL 12 on Oracle Linux 7 from the PGDG Yum repository — add the repo, install the server, initdb, enable and start the service, connect with…","image":"https://nithincloudblog.pages.dev/og/steps-to-install-postgresql-in-oel7.jpg","step":[{"@type":"HowToStep","name":"1 Pick the Version and Platform","text":"Go to postgresql.org/download/linux/redhat and select the version, platform and architecture. The page generates the setup script for you."},{"@type":"HowToStep","name":"2 Install the PGDG Repository","text":"Run these as root (or with sudo ):"},{"@type":"HowToStep","name":"3 Install the PostgreSQL Server","text":"yum install -y postgresql12-server Yum imports the PGDG signing key and installs the server along with the client and libraries:"},{"@type":"HowToStep","name":"4 Initialise the Database Cluster","text":"/usr/pgsql-12/bin/postgresql-12-setup initdb This creates the data directory at /var/lib/pgsql/12/data , owned by the postgres OS user that the package created."},{"@type":"HowToStep","name":"5 Enable and Start the Service","text":"systemctl enable postgresql-12 systemctl start postgresql-12 systemctl status postgresql-12 The service is enabled at boot and running on port 5432."},{"@type":"HowToStep","name":"6 Connect and List the Databases","text":"Switch to the postgres user and open psql :"},{"@type":"HowToStep","name":"7 Optional: Allow Remote Connections","text":"Out of the box PostgreSQL only listens on localhost (you can see 127.0.0.1 and ::1 in the status output). To reach it from other machines:"},{"@type":"HowToStep","name":"Quick Reference","text":"Quick Reference"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

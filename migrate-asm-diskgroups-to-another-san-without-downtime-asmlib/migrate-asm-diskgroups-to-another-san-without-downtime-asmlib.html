@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Migrate ASM Disk Groups to New Storage">
+<meta property="og:description" content="Moving an ASM disk group to a new SAN while databases stay open: label the new LUNs with ASMLIB, add and drop disks in one rebalance, monitor it and clean up.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Migrate ASM Disk Groups to New Storage">
+<meta name="twitter:description" content="Moving an ASM disk group to a new SAN while databases stay open: label the new LUNs with ASMLIB, add and drop disks in one rebalance, monitor it and clean up.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.jpg">
+<meta property="article:published_time" content="2019-06-26">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="RAC &amp; ASM">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Storage">
+<meta property="article:tag" content="Monitoring">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Migrate ASM Disk Groups to New Storage","description":"Moving an ASM disk group to a new SAN while databases stay open: label the new LUNs with ASMLIB, add and drop disks in one rebalance, monitor it and clean up.","datePublished":"2019-06-26","dateModified":"2019-06-26","image":"https://nithincloudblog.pages.dev/og/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.jpg","url":"https://nithincloudblog.pages.dev/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.html","inLanguage":"en","keywords":"Migration, Storage, Monitoring","articleSection":"RAC & ASM","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Migrate ASM Disk Groups to New Storage","description":"Moving an ASM disk group to a new SAN while databases stay open: label the new LUNs with ASMLIB, add and drop disks in one rebalance, monitor it and clean up.","image":"https://nithincloudblog.pages.dev/og/migrate-asm-diskgroups-to-another-san-without-downtime-asmlib.jpg","step":[{"@type":"HowToStep","name":"1 Label the New Disks with ASMLIB","text":"1 Label the New Disks with ASMLIB"},{"@type":"HowToStep","name":"2 Check ASM Can See Them","text":"-- on every ASM instance (+ASM1, +ASM2 ...) show parameter asm_diskstring -- asm_diskstring string ORCL:* SQL set lines 200 col path for a30 select path, header_status, os_mb from v$asm_disk order by path; -- new disks: HEADER_STATUS = PROVISIONED (ASMLIB-labelled, not yet in a disk group) -- old…"},{"@type":"HowToStep","name":"3 Swap the Disks in One Operation","text":"-- one statement: add the new disks and drop the old ones -> a single rebalance alter diskgroup DATA add disk 'ORCL:ASMDISK_NEW_SAN_1', 'ORCL:ASMDISK_NEW_SAN_2', 'ORCL:ASMDISK_NEW_SAN_3', 'ORCL:ASMDISK_NEW_SAN_4', 'ORCL:ASMDISK_NEW_SAN_5', 'ORCL:ASMDISK_NEW_SAN_6', 'ORCL:ASMDISK_NEW_SAN_7'…"},{"@type":"HowToStep","name":"4 Wait for the Rebalance","text":"select group_number, operation, state, power, sofar, est_work, est_minutes from gv$asm_operation; -- no rows selected = rebalance finished select name, path, header_status, mount_status from v$asm_disk order by path; -- old disks now show HEADER_STATUS = FORMER The old disks stay in the disk group…"},{"@type":"HowToStep","name":"5 Clean Up the Old Disks","text":"# only after the old disks show FORMER on every node oracleasm deletedisk ASMDISK_OLD_SAN_1 # on one node oracleasm scandisks # on the others Only then ask the storage team to unmap the old LUNs, and remove their multipath entries."},{"@type":"HowToStep","name":"Rules","text":"Based on My Oracle Support Doc ID 1918350.1, Exact Steps to Migrate ASM Diskgroups to Another SAN/Disk-Array/DAS/etc without Downtime (When ASMLIB Devices Are Involved) , summarized in my own words."}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

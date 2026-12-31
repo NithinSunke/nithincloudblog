@@ -8,6 +8,31 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Windows Non-CDB to Linux PDB via Remote Clone">
+<meta property="og:description" content="Clone a 19c non-CDB on Windows into a PDB on Linux with a refreshable remote clone — including the ORA-29548 Java fix, datapatch, noncdb_to_pdb.sql and TDE.">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Windows Non-CDB to Linux PDB via Remote Clone">
+<meta name="twitter:description" content="Clone a 19c non-CDB on Windows into a PDB on Linux with a refreshable remote clone — including the ORA-29548 Java fix, datapatch, noncdb_to_pdb.sql and TDE.">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.jpg">
+<meta property="article:published_time" content="2025-04-04">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="Oracle Database">
+<meta property="article:tag" content="Windows">
+<meta property="article:tag" content="Linux">
+<meta property="article:tag" content="Oracle 19c">
+<meta property="article:tag" content="Cloning">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Windows Non-CDB to Linux PDB via Remote Clone","description":"Clone a 19c non-CDB on Windows into a PDB on Linux with a refreshable remote clone — including the ORA-29548 Java fix, datapatch, noncdb_to_pdb.sql and TDE.","datePublished":"2025-04-04","dateModified":"2025-04-04","image":"https://nithincloudblog.pages.dev/og/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.jpg","url":"https://nithincloudblog.pages.dev/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.html","inLanguage":"en","keywords":"Windows, Linux, Oracle 19c, Cloning","articleSection":"Oracle Database","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Windows Non-CDB to Linux PDB via Remote Clone","description":"Clone a 19c non-CDB on Windows into a PDB on Linux with a refreshable remote clone — including the ORA-29548 Java fix, datapatch, noncdb_to_pdb.sql and TDE.","image":"https://nithincloudblog.pages.dev/og/migrate-non-cdb-database-from-windows-to-linux-machine-cdb-database-using-remote-clone-via-db_link.jpg","step":[{"@type":"HowToStep","name":"1 Check Plug-In Compatibility","text":"On the source, describe the database to an XML file:"},{"@type":"HowToStep","name":"2 TNS Entry and Database Link","text":"On the Linux server, add a TNS entry for the Windows database and test it:"},{"@type":"HowToStep","name":"3 Create a Refreshable Clone","text":"The clone is refreshed from the source's redo every minute:"},{"@type":"HowToStep","name":"4 Cutover: Final Refresh","text":"Stop the applications and make sure nothing is still connected to the source:"},{"@type":"HowToStep","name":"5 Fix the Java Version Mismatch","text":"The PDB's Java classes were still at 19.3 while the CDB binaries were at 19.25:"},{"@type":"HowToStep","name":"6 Run datapatch for the PDB","text":"6 Run datapatch for the PDB"},{"@type":"HowToStep","name":"7 Run noncdb_to_pdb.sql","text":"This converts the non-CDB's data dictionary into a PDB's:"},{"@type":"HowToStep","name":"8 Open the PDB Normally","text":"8 Open the PDB Normally"},{"@type":"HowToStep","name":"9 Enable TDE in the PDB","text":"The CDB uses TDE, so the new PDB needs its own master key, and then its tablespaces can be encrypted online:"},{"@type":"HowToStep","name":"10 Post-Migration","text":"10 Post-Migration"},{"@type":"HowToStep","name":"The datapatch Failure","text":"When I first ran datapatch without fixing Java, every Spatial and OLAP script that touches Java failed with ORA-29548 (shortened):"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->

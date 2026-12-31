@@ -8,6 +8,30 @@
 <script src="../theme.js"></script>
 <link rel="stylesheet" href="../post-glass.css?v=18">
 <script src="../post-nav.js?v=7" defer></script>
+<!-- seo:start -->
+<link rel="canonical" href="https://nithincloudblog.pages.dev/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.html">
+<link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
+<meta property="og:site_name" content="Nithin Cloud Blog">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Replicate Tables with GoldenGate 21c">
+<meta property="og:description" content="Replicate a table between two Oracle PDBs with GoldenGate 21c Microservices — trandata, an integrated CDC extract, a parallel replicat, an initial load…">
+<meta property="og:url" content="https://nithincloudblog.pages.dev/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.html">
+<meta property="og:image" content="https://nithincloudblog.pages.dev/og/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Replicate Tables with GoldenGate 21c">
+<meta name="twitter:description" content="Replicate a table between two Oracle PDBs with GoldenGate 21c Microservices — trandata, an integrated CDC extract, a parallel replicat, an initial load…">
+<meta name="twitter:image" content="https://nithincloudblog.pages.dev/og/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.jpg">
+<meta property="article:published_time" content="2024-06-22">
+<meta property="article:author" content="Sunke Nithin">
+<meta property="article:section" content="GoldenGate">
+<meta property="article:tag" content="Replication">
+<meta property="article:tag" content="Migration">
+<meta property="article:tag" content="Troubleshooting">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"BlogPosting","headline":"Replicate Tables with GoldenGate 21c","description":"Replicate a table between two Oracle PDBs with GoldenGate 21c Microservices — trandata, an integrated CDC extract, a parallel replicat, an initial load…","datePublished":"2024-06-22","dateModified":"2024-06-22","image":"https://nithincloudblog.pages.dev/og/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.jpg","url":"https://nithincloudblog.pages.dev/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.html","mainEntityOfPage":"https://nithincloudblog.pages.dev/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.html","inLanguage":"en","keywords":"Replication, Migration, Troubleshooting","articleSection":"GoldenGate","author":{"@type":"Person","name":"Sunke Nithin"},"publisher":{"@type":"Organization","name":"Nithin Cloud Blog","url":"https://nithincloudblog.pages.dev/"}}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"HowTo","name":"Replicate Tables with GoldenGate 21c","description":"Replicate a table between two Oracle PDBs with GoldenGate 21c Microservices — trandata, an integrated CDC extract, a parallel replicat, an initial load…","image":"https://nithincloudblog.pages.dev/og/steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c.jpg","step":[{"@type":"HowToStep","name":"0 Assumptions","text":"0 Assumptions"},{"@type":"HowToStep","name":"1 Create a Test Table on the Source","text":"I'm using the HR schema in the source PDB:"},{"@type":"HowToStep","name":"2 Add Schema Trandata","text":"Supplemental logging lets the Extract capture the key columns of every change. In the Administration Service, open Configuration → TRANDATA Information , choose Schema and enter HRDB.HR , then submit. Search for it again to confirm the schema's tables are prepared for instantiation."},{"@type":"HowToStep","name":"3 Create the CDC Extract","text":"On the Overview page click + next to Extracts, choose Integrated Extract , and fill in the options: process name emp_ext , begin Now , trail name AA , register to PDB HRDB , and the source credential alias."},{"@type":"HowToStep","name":"4 Create the CDC Replicat — but Don't Start It","text":"Add a Replicat of type Parallel Replicat → Integrated , named EMPT , reading trail AA with the target credential and a checkpoint table:"},{"@type":"HowToStep","name":"5 Initial Load","text":"There are several ways to copy the existing data:"},{"@type":"HowToStep","name":"6 Start the CDC Replicat","text":"When I started EMPT it abended with ORA-00001: unique constraint (HR.SYS_C007769) violated . That's expected: the CDC Extract was started before the initial load, so the 2 test rows are in both trails — EMRIL already inserted them, and EMPT tried to insert them again."},{"@type":"HowToStep","name":"7 Troubleshooting: OGG-02022","text":"When I first started the Extract, it stopped with:"}]}</script>
+<!-- seo:end -->
 </head>
 <body>
 <!-- ===== Paste everything from here to the END marker into Blogger's HTML view ===== -->
