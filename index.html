@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0b0f1a">
 
 <script src="theme.js"></script>
-<link rel="stylesheet" href="style.css?v=27">
+<link rel="stylesheet" href="style.css?v=28">
 </head>
 
 <body class="home no-js">
@@ -8092,6 +8092,47 @@
     });
   }
 
+  // A short excerpt of the post text around the first match, shown under the card's summary.
+  function snippet(post) {
+    var el = post._snip;
+    if (!words.length || !full || !full[post._slug]) { if (el) el.hidden = true; return; }
+    var low = full[post._slug], title = post._title.toLowerCase();
+    if (words.every(function (w) { return title.indexOf(w) !== -1; })) { if (el) el.hidden = true; return; }
+    var at = -1;
+    for (var i = 0; i < words.length && at < 0; i++) at = low.indexOf(words[i]);
+    if (at < 0) { if (el) el.hidden = true; return; }
+    if (!el) {
+      el = post._snip = document.createElement('p');
+      el.className = 'snippet';
+      var more = post.querySelector('a.more');
+      more.parentNode.insertBefore(el, more);
+    }
+    var start = Math.max(0, at - 70), end = Math.min(low.length, at + 150);
+    var raw = full.__raw[post._slug].slice(start, end);
+    el.textContent = '';
+    if (start > 0) el.appendChild(document.createTextNode('… '));
+    var re = new RegExp('(' + words.map(escapeRe).join('|') + ')', 'gi');
+    raw.split(re).forEach(function (part, i) {
+      if (!part) return;
+      if (i % 2) { var m = document.createElement('mark'); m.textContent = part; el.appendChild(m); }
+      else el.appendChild(document.createTextNode(part));
+    });
+    if (end < low.length) el.appendChild(document.createTextNode(' …'));
+    el.hidden = false;
+  }
+
+  // Post bodies for "search inside posts": fetched once, the first time someone types.
+  function loadFull() {
+    if (full || fullLoading) return;
+    fullLoading = true;
+    fetch('search.json').then(function (r) { return r.json(); }).then(function (raw) {
+      full = { __raw: raw };
+      Object.keys(raw).forEach(function (k) { full[k] = raw[k].toLowerCase(); });
+      fullLoading = false;
+      render();
+    }).catch(function () { fullLoading = false; });
+  }
+
   // One topic per category, biggest first. Every post has exactly one.
   var topics = (function () {
     var byName = Object.create(null);
@@ -8110,6 +8151,9 @@
   var page       = 1;
   var topic      = null;   // the category being shown, or null for all
   var openSeries = null;   // the series being read, or null
+  var tagSel     = null;   // a tag chosen from a card, or null
+  var full       = null;   // slug -> lower-cased post text, loaded on first search
+  var fullLoading = false;
 
   function plural(n) { return n + (n === 1 ? ' post' : ' posts'); }
 
@@ -8118,9 +8162,11 @@
     var base = openSeries ? openSeries.posts
              : topic ? topic.posts
              : order;
+    if (tagSel) base = base.filter(function (p) { return p._tags.indexOf(tagSel) !== -1; });
     if (!words.length) return base;
     return base.filter(function (p) {
-      return words.every(function (w) { return p._hay.indexOf(w) !== -1; });
+      var body = full && full[p._slug];
+      return words.every(function (w) { return p._hay.indexOf(w) !== -1 || (body && body.indexOf(w) !== -1); });
     });
   }
 
@@ -8196,6 +8242,7 @@
     slice.forEach(function (post) {
       post.hidden = false;
       highlight(post);
+      snippet(post);
       list.appendChild(post);        // moved, not copied
     });
 
@@ -8213,17 +8260,19 @@
 
     renderPager(total, picked.length);
 
-    var filtering = !!topic || !!openSeries || words.length > 0;
+    var filtering = !!topic || !!openSeries || !!tagSel || words.length > 0;
     resetBtn.hidden = !filtering;
     emptyMsg.hidden = picked.length !== 0;
     emptyMsg.textContent = words.length
       ? 'Nothing matches “' + searchEl.value.trim() + '”' +
         (topic ? ' in ' + topic.name : openSeries ? ' in ' + openSeries.name : '') + '.'
       : 'No posts match that filter.';
+    if (words.length && !full && fullLoading) statusEl.textContent = 'Searching inside posts…';
     statusEl.textContent = words.length
       ? picked.length + (picked.length === 1 ? ' post matches' : ' posts match')
       : '';
-    headingEl.textContent = openSeries ? openSeries.name
+    headingEl.textContent = tagSel ? 'Tagged: ' + tagSel + (topic ? ' · ' + topic.name : '')
+                          : openSeries ? openSeries.name
                           : topic ? topic.name
                           : 'Latest posts';
     countEl.textContent = filtering
@@ -8300,6 +8349,7 @@
 
   function setQuery(value) {
     words = value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (words.length) loadFull();
     page = 1;
     render();
   }
@@ -8329,7 +8379,35 @@
     }
   });
 
+  /* click a tag on a card to list every post with it */
+  function pickTag(name) {
+    tagSel = name; openSeries = null; topic = null; page = 1;
+    var u = new URL(location.href); u.searchParams.set('tag', name); u.searchParams.delete('series'); u.searchParams.delete('q');
+    history.replaceState(null, '', u.pathname + u.search + u.hash);
+    render();
+    var h = document.getElementById('posts') || headingEl;
+    var bar = document.querySelector('.home .masthead .bar');
+    window.scrollTo(0, h.getBoundingClientRect().top + window.pageYOffset - (bar ? bar.getBoundingClientRect().bottom + 14 : 90));
+  }
+  posts.forEach(function (post) {
+    [].forEach.call(post.querySelectorAll('.chips li.tag'), function (li) {
+      li.tabIndex = 0; li.setAttribute('role', 'button'); li.title = 'Show every post tagged ' + li.textContent.trim();
+    });
+  });
+  list.addEventListener('click', function (e) {
+    var li = e.target.closest && e.target.closest('.chips li.tag');
+    if (li) pickTag(li.textContent.trim());
+  });
+  list.addEventListener('keydown', function (e) {
+    var li = e.target.closest && e.target.closest('.chips li.tag');
+    if (li && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); pickTag(li.textContent.trim()); }
+  });
+  var wantTag = new URLSearchParams(location.search).get('tag');
+  if (wantTag) { tagSel = wantTag; }
+
   resetBtn.addEventListener('click', function () {
+    tagSel = null;
+    if (location.search) history.replaceState(null, '', location.pathname + location.hash);
     topic = null;
     openSeries = null;
     searchEl.value = '';

@@ -1638,3 +1638,9 @@ body.home { --max: 96rem; }
 .nf-chips a { display: inline-block; padding: .4rem .85rem; border-radius: 999px; font-size: .88rem; text-decoration: none; color: var(--fg); background: var(--chip); border: 1px solid var(--border-soft); }
 .nf-chips a:hover { border-color: #a78bfa; }
 .nf-btn:focus-visible, .nf-chips a:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+
+/* ---- clickable tags + search snippets ---- */
+.home .post .chips li.tag { cursor: pointer; transition: background .15s, color .15s; }
+.home .post .chips li.tag:hover, .home .post .chips li.tag:focus-visible { background: var(--accent-soft); color: var(--fg); outline: none; box-shadow: 0 0 0 1px var(--accent); }
+.home .post .snippet { margin: .5rem 0 0; padding: .55rem .8rem; border-left: 3px solid var(--accent); border-radius: 0 10px 10px 0; background: rgba(var(--t-wc), calc(.05 * var(--t-k))); font-size: .85rem; line-height: 1.5; color: var(--muted); }
+.home .post .snippet mark, .home .post h3 mark { background: rgba(250, 204, 21, .35); color: inherit; border-radius: 3px; padding: 0 .1em; }
