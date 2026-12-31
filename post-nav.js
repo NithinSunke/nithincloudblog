@@ -116,7 +116,7 @@
       '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14"/></svg><span>Contents</span></button>' +
       '<nav class="toc-panel" id="toc-panel"><p class="toc-title">On this page</p><ol>' +
       hs.map(function (h) {
-        return '<li><a href="#' + esc2(h.id) + '">' + esc2([].map.call(h.childNodes, function (n) { return n.textContent; }).join(' ').replace(/\s+/g, ' ').trim()) + '</a></li>';
+        return '<li><a href="#' + esc2(h.id) + '">' + esc2([].map.call(h.childNodes, function (n) { return n.nodeType === 1 && n.classList.contains('h-link') ? '' : n.textContent; }).join(' ').replace(/\s+/g, ' ').trim()) + '</a></li>';
       }).join('') + '</ol></nav>';
     document.body.appendChild(box);
     var fab = box.querySelector('.toc-fab');
@@ -180,6 +180,33 @@
     endBox.appendChild(sec);
   }
 
+  /* ---------- heading links: hover a heading, click # to copy a link to that section ---------- */
+  (function () {
+    var scope = document.querySelector('.tsn-post') || document.querySelector('main') || document.body;
+    var used = {};
+    [].forEach.call(document.querySelectorAll('[id]'), function (e) { used[e.id] = 1; });
+    [].forEach.call(scope.querySelectorAll('h2, h3'), function (h) {
+      if (h.closest('.post-nav,.post-end,.toc,.series-banner') || !h.textContent.trim()) return;
+      if (!h.id) {
+        var id = h.textContent.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 48) || 'section';
+        var base = id, n = 2; while (used[id]) id = base + '-' + n++;
+        h.id = id;
+      }
+      used[h.id] = 1;
+      var a = document.createElement('a');
+      a.className = 'h-link'; a.href = '#' + h.id; a.setAttribute('aria-label', 'Copy link to this section'); a.textContent = '#';
+      a.addEventListener('click', function (e) {
+        e.preventDefault();
+        var url = location.origin + location.pathname + '#' + h.id;
+        history.replaceState(null, '', '#' + h.id);
+        h.scrollIntoView({ block: 'start' });
+        var done = function () { a.classList.add('is-copied'); a.setAttribute('data-tip', 'Link copied'); setTimeout(function () { a.classList.remove('is-copied'); a.removeAttribute('data-tip'); }, 1500); };
+        if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(url).then(done, function () {});
+      });
+      h.appendChild(a);
+    });
+  })();
+
   /* ---------- copy buttons (only where a post doesn't already have one) ---------- */
   [].forEach.call(document.querySelectorAll('pre'), function (pre) {
     if (pre.closest('.post-nav,.post-end')) return;
@@ -213,6 +240,36 @@
     }
     window.addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; upd(); }); } }, { passive: true });
     window.addEventListener('resize', upd); upd();
+  })();
+
+  /* ---------- long output blocks collapse (Show all N lines) ---------- */
+  [].forEach.call(document.querySelectorAll('pre'), function (pre) {
+    if (pre.closest('.post-nav,.post-end')) return;
+    var lines = (pre.textContent || '').replace(/\s+$/, '').split('\n').length;
+    if (lines < 30) return;
+    pre.classList.add('is-collapsed');
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'cp-more'; b.textContent = 'Show all ' + lines + ' lines'; b.setAttribute('aria-expanded', 'false');
+    pre.parentNode.insertBefore(b, pre.nextSibling);
+    b.addEventListener('click', function () {
+      var open = pre.classList.toggle('is-collapsed') === false;
+      b.textContent = open ? 'Collapse' : 'Show all ' + lines + ' lines'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  /* ---------- remember what you have read (shown as dots on the home page's series tiles) ---------- */
+  (function () {
+    var key = rootSlug || slug, done = false;
+    function mark() {
+      if (done) return; done = true;
+      try { var a = JSON.parse(localStorage.getItem('nbRead') || '[]'); if (a.indexOf(key) < 0) { a.push(key); localStorage.setItem('nbRead', JSON.stringify(a)); } } catch (e) {}
+    }
+    function check() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      if (max <= 0 || window.pageYOffset / max > 0.6) mark();
+    }
+    window.addEventListener('scroll', check, { passive: true });
+    setTimeout(check, 4000);
   })();
 
   buildToc();

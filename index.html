@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0b0f1a">
 
 <script src="theme.js"></script>
-<link rel="stylesheet" href="style.css?v=32">
+<link rel="stylesheet" href="style.css?v=36">
 <!-- seo:start -->
 <link rel="canonical" href="https://nithincloudblog.pages.dev/">
 <link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
@@ -84,6 +84,20 @@
     </dl>
   </div>
 </header>
+
+<div class="wrap discover" id="discover">
+  <section class="start-here" id="start-here" aria-labelledby="start-h" hidden>
+    <h2 class="section" id="start-h">Start here</h2>
+    <div class="start-grid" id="start-grid"></div>
+  </section>
+  <section class="series-tiles" id="series" aria-labelledby="series-h">
+    <div class="section-head">
+      <h2 class="section" id="series-h">Read a series</h2>
+      <span class="n">Multi-part walkthroughs, in order</span>
+    </div>
+    <div class="series-strip" id="series-strip"></div>
+  </section>
+</div>
 
 <div class="wrap layout">
 
@@ -8019,12 +8033,6 @@
     <p class="search-status" id="search-status" aria-live="polite"></p>
     <button type="button" id="reset" hidden>Clear filters</button>
 
-    <section class="panel panel-series" id="series">
-      <h2 class="panel-head">Read a series</h2>
-      <p class="panel-note">Multi-part walkthroughs, in order.</p>
-      <div class="series-strip" id="series-strip"></div>
-    </section>
-
     <section class="panel panel-about" id="about">
       <h2 class="panel-head">About</h2>
       <p>
@@ -8283,6 +8291,7 @@
 
     var filtering = !!topic || !!openSeries || !!tagSel || words.length > 0;
     resetBtn.hidden = !filtering;
+    var sh = document.getElementById('start-here'); if (sh) sh.dataset.off = filtering ? '1' : '';
     emptyMsg.hidden = picked.length !== 0;
     emptyMsg.textContent = words.length
       ? 'Nothing matches “' + searchEl.value.trim() + '”' +
@@ -8334,6 +8343,27 @@
     });
   }
 
+  var readSet = {};
+  try { (JSON.parse(localStorage.getItem('nbRead') || '[]')).forEach(function (sl) { readSet[sl] = 1; }); } catch (e) {}
+
+  // "Start here": a short hand-picked list (BLOG_START in series.js), built from the cards themselves.
+  function renderStart() {
+    var grid = document.getElementById('start-grid'), box = document.getElementById('start-here');
+    var list = (window.BLOG_START || []).map(function (sl) { return bySlug[sl]; }).filter(Boolean);
+    if (!list.length) return;
+    grid.textContent = '';
+    list.forEach(function (p) {
+      var a = document.createElement('a');
+      a.className = 'start-card'; a.href = p._link.getAttribute('href');
+      var t = document.createElement('span'); t.className = 'start-topic'; t.textContent = p._cats[0] || '';
+      var h = document.createElement('span'); h.className = 'start-title'; h.textContent = p._title;
+      var ex = p.querySelector('.excerpt'); var d = document.createElement('span'); d.className = 'start-desc';
+      d.textContent = ex ? ex.textContent.replace(/\s+/g, ' ').trim() : '';
+      a.appendChild(t); a.appendChild(h); a.appendChild(d); grid.appendChild(a);
+    });
+    box.hidden = false;
+  }
+
   function renderSeries() {
     seriesEl.textContent = '';
     SERIES.forEach(function (s) {
@@ -8354,11 +8384,18 @@
 
       var n = document.createElement('span');
       n.className = 'series-count';
-      n.textContent = s.posts.length + ' parts';
+      var done = s.slugs.filter(function (sl) { return readSet[sl]; }).length;
+      n.textContent = s.posts.length + ' parts' + (done ? ' · ' + done + ' read' : '');
+
+      var dots = document.createElement('span');
+      dots.className = 'series-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      s.slugs.forEach(function (sl) { var i = document.createElement('i'); if (readSet[sl]) i.className = 'on'; dots.appendChild(i); });
 
       card.appendChild(h);
       card.appendChild(b);
       card.appendChild(n);
+      card.appendChild(dots);
       card.addEventListener('click', function () {
         openSeries = openSeries === s ? null : s;
         topic = null;
@@ -8436,6 +8473,7 @@
   });
 
   renderBar();
+  renderStart();
   renderSeries();
 
   var years = posts.map(function (p) { return p._year; }).filter(Boolean).sort();
@@ -8469,10 +8507,11 @@
   function auto(){
     var posts=sec['#posts'],series=sec['#series'],about=sec['#about'];
     if(!posts||!series||!about)return '#posts';
-    var sideBySide=Math.abs(top(series)-top(posts))<300;      // desktop: sidebar beside the posts
+    var wide=innerWidth>864;                                    // About sits in the sidebar on wide screens
     if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)return '#about';
-    if(!sideBySide&&top(about)<innerHeight*0.55&&top(about)<top(series))return '#about';      // side by side, About sits in the sidebar: only the page bottom counts
-    if(!sideBySide&&top(series)<innerHeight*0.45&&top(series)<top(about)&&top(posts)<-200)return '#series';
+    if(!wide&&top(about)<innerHeight*0.55&&top(about)<top(posts)+posts.offsetHeight)return '#about';
+    if(top(posts)<innerHeight*0.45)return '#posts';
+    if(top(series)<innerHeight*0.45&&top(series)>-series.offsetHeight*0.6)return '#series';
     return '#posts';
   }
   function refresh(){

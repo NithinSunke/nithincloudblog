@@ -126,6 +126,14 @@ window.BLOG_SERIES = [
               'installing-oracle-database-23ai-on-docker',
               'deploy-adw-on-docker'] }
   ];
+/* "Start here" on the home page: hand-picked first reads. Edit this list freely. */
+window.BLOG_START = [
+  'open-source-pam-jumpserver-cyberark-style-build-guide',
+  'homelab-architecture-proxmox-oci-cloudflare-zero-trust',
+  'dataguard-setup',
+  'two-node-rac-installation-steps-using-virtual-box'
+];
+
 window.BLOG_TITLES = {
  "A-comprehensive-guide-to-mongoexport-and-mongoimport-in-mongodb-steps-use-cases": "A Comprehensive Guide to mongoexport and mongoimport in MongoDB: Steps, Use Cases, and Limitations",
  "active-directory-domain-services-ad-ds-the-backbone-of-enterprise-identity": "Active Directory Domain Services (AD DS): The Backbone of Enterprise Identity",

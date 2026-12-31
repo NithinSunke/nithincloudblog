@@ -72,6 +72,8 @@ for name, body in re.findall(r"name: '([^']+)'.*?slugs: \[(.*?)\]", js, re.S):
         if sl not in slugs: err(f'series.js: "{name}" lists {sl}, which has no card')
         if sl in seen: err(f'series.js: {sl} is in both "{seen[sl]}" and "{name}"')
         seen[sl] = name
+for sl in re.findall(r"'([^']+)'", (re.search(r'BLOG_START\s*=\s*\[(.*?)\]', js, re.S) or [0, ''])[1]):
+    if sl not in slugs: err(f'series.js: BLOG_START lists {sl}, which has no card')
 titles = set(re.findall(r"""^\s*['"]([^'"]+)['"]\s*:""", js[js.find('BLOG_TITLES'):], re.M))
 for sl in seen:
     if sl not in titles: err(f'series.js: no BLOG_TITLES entry for {sl}')
