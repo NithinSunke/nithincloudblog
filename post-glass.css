@@ -98,3 +98,40 @@ body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   body .tsn-post { background: #141a2b; }
 }
+
+/* ---- shared menu bar (injected by post-nav.js) ---- */
+.post-nav { position: sticky; top: 0; z-index: 60; padding: .7rem .8rem 0; font: 15px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; }
+.pn-bar {
+  max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
+  padding: .45rem .6rem .45rem .9rem; border-radius: 999px;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+  box-shadow: 0 8px 32px rgba(0,0,0,.35);
+  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
+}
+.pn-brand { display: inline-flex; align-items: center; gap: .55rem; margin-right: auto; color: #e8ecf6 !important; text-decoration: none; font-size: 1.05rem; }
+.pn-mark { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 8px; color: #fff; font-weight: 800; background: linear-gradient(135deg, #7c3aed, #06b6d4); }
+.pn-name strong { font-weight: 800; }
+.pn-links { display: flex; gap: .15rem; padding: .18rem; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); }
+.pn-links a { padding: .38rem .9rem; border-radius: 999px; color: #aab1c8 !important; text-decoration: none; font-size: .88rem; font-weight: 500; }
+.pn-links a:hover { color: #fff !important; background: rgba(255,255,255,.12); }
+.pn-search input {
+  width: 14rem; padding: .45rem .9rem; font: inherit; font-size: .88rem; color: #e8ecf6;
+  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 999px;
+}
+.pn-search input::placeholder { color: #8d95ae; }
+.pn-search input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167,139,250,.25); }
+.pn-brand:focus-visible, .pn-links a:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.pn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (max-width: 640px) {
+  .pn-bar { border-radius: 22px; }
+  .pn-search { flex: 1 1 100%; } .pn-search input { width: 100%; }
+  .pn-links { order: 2; } .pn-brand { margin-right: 0; }
+}
+
+/* phones: don't pin a 3-row bar over the article; let it scroll away */
+@media (max-width: 640px) {
+  .post-nav { position: static; }
+  .pn-links { order: 0; }
+  .pn-brand { margin-right: auto; }
+  .pn-search { order: 3; }
+}

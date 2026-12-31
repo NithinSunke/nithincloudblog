@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0f1a">
 
-<link rel="stylesheet" href="style.css?v=14">
+<link rel="stylesheet" href="style.css?v=15">
 </head>
 
 <body class="home no-js">
@@ -8338,6 +8338,9 @@
   }
 
   searchEl.addEventListener('input', function () { setQuery(searchEl.value); });
+  /* arrive from a post's menu bar: index.html?q=term */
+  var qs = new URLSearchParams(location.search).get('q');
+  if (qs) { searchEl.value = qs; setQuery(qs); }
 
   searchEl.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { searchEl.value = ''; setQuery(''); searchEl.blur(); }
