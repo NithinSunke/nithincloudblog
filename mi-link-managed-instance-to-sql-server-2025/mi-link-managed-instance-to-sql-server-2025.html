@@ -8,7 +8,7 @@
 <style>
   :root{
     --bg:#f7f8fa; --card:#ffffff; --ink:#1d2330; --muted:#5b6474; --line:#e3e7ee;
-    --accent:#0f6cbd; --accent-soft:#e6f0fa; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828;
+    --accent:#0b6e66; --accent-soft:#e6f0fa; --ok:#1a7f37; --warn:#9a6700; --bad:#c62828;
     --code-bg:#0f172a; --code-ink:#e2e8f0;
   }
   @media (prefers-color-scheme: dark){
@@ -17,7 +17,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
-  header.hero{background:linear-gradient(135deg,#0f6cbd,#2b3a67);color:#fff;padding:48px 16px 40px}
+  header.hero{background:linear-gradient(135deg,#0b6e66,#2b3a67);color:#fff;padding:48px 16px 40px}
   .wrap{max-width:900px;margin:0 auto;padding:0 16px}
   .hero h1{margin:0 0 12px;font-size:clamp(1.6rem,3.5vw,2.3rem);line-height:1.25}
   .hero p{margin:0;opacity:.9}
@@ -113,22 +113,22 @@
   <figure>
     <svg viewBox="0 0 860 470" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Architecture: VNet with MI subnet and VM subnet linked over TCP 5022">
       <defs>
-        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0f6cbd"/></marker>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#0b6e66"/></marker>
         <marker id="ag" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#1a7f37"/></marker>
       </defs>
       <rect x="10" y="10" width="840" height="450" rx="14" fill="none" stroke="#8a96a8" stroke-dasharray="6 5"/>
       <text x="28" y="38" font-size="15" font-weight="600" fill="#5b6474">Resource group rg-milink-lab · Region (single)</text>
-      <rect x="30" y="55" width="800" height="330" rx="12" fill="#e6f0fa" fill-opacity=".55" stroke="#0f6cbd"/>
-      <text x="48" y="80" font-size="14" font-weight="600" fill="#0f6cbd">VNet vnet-milink · 10.50.0.0/16</text>
+      <rect x="30" y="55" width="800" height="330" rx="12" fill="#e6f0fa" fill-opacity=".55" stroke="#0b6e66"/>
+      <text x="48" y="80" font-size="14" font-weight="600" fill="#0b6e66">VNet vnet-milink · 10.50.0.0/16</text>
 
       <rect x="50" y="95" width="330" height="270" rx="10" fill="#ffffff" stroke="#6b7a90"/>
       <text x="66" y="118" font-size="13" font-weight="600" fill="#1d2330">snet-sqlmi · 10.50.1.0/24</text>
       <text x="66" y="136" font-size="11" fill="#5b6474">Delegated: Microsoft.Sql/managedInstances</text>
-      <rect x="80" y="155" width="270" height="110" rx="10" fill="#dbeafe" stroke="#0f6cbd"/>
+      <rect x="80" y="155" width="270" height="110" rx="10" fill="#dbeafe" stroke="#0b6e66"/>
       <text x="215" y="185" text-anchor="middle" font-size="14" font-weight="700" fill="#0f2b4d">Azure SQL Managed Instance</text>
       <text x="215" y="205" text-anchor="middle" font-size="12" fill="#0f2b4d">sqlmi-src-01 · General Purpose 4 vCore</text>
       <text x="215" y="223" text-anchor="middle" font-size="12" fill="#0f2b4d">Update policy: SQL Server 2025</text>
-      <text x="215" y="245" text-anchor="middle" font-size="12" font-weight="600" fill="#0f6cbd">Initial PRIMARY (NovaBank)</text>
+      <text x="215" y="245" text-anchor="middle" font-size="12" font-weight="600" fill="#0b6e66">Initial PRIMARY (NovaBank)</text>
       <rect x="80" y="282" width="270" height="62" rx="8" fill="#fff7e6" stroke="#9a6700"/>
       <text x="215" y="304" text-anchor="middle" font-size="12" font-weight="600" fill="#5c3d00">NSG nsg-sqlmi + route table</text>
       <text x="215" y="322" text-anchor="middle" font-size="11" fill="#5c3d00">In: 5022, 1433, 11000-11999 · Out: 5022</text>
@@ -147,8 +147,8 @@
       <text x="645" y="322" text-anchor="middle" font-size="11" fill="#5c3d00">In: 5022 from 10.50.1.0/24, 3389</text>
       <text x="645" y="337" text-anchor="middle" font-size="11" fill="#5c3d00">Firewall rule profile: Any</text>
 
-      <line x1="352" y1="190" x2="508" y2="190" stroke="#0f6cbd" stroke-width="3" marker-end="url(#ar)"/>
-      <text x="430" y="180" text-anchor="middle" font-size="12" font-weight="600" fill="#0f6cbd">MI → VM : 5022</text>
+      <line x1="352" y1="190" x2="508" y2="190" stroke="#0b6e66" stroke-width="3" marker-end="url(#ar)"/>
+      <text x="430" y="180" text-anchor="middle" font-size="12" font-weight="600" fill="#0b6e66">MI → VM : 5022</text>
       <line x1="508" y1="230" x2="352" y2="230" stroke="#1a7f37" stroke-width="3" marker-end="url(#ag)"/>
       <text x="430" y="250" text-anchor="middle" font-size="12" font-weight="600" fill="#1a7f37">VM → MI : 5022, 1433, 11000-11999</text>
 
