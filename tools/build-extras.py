@@ -42,6 +42,7 @@ def shell(title, desc, path, body, script=''):
         <a href="/#series">Series</a>
         <a href="/paths.html"{' aria-current="page"' if path == 'paths.html' else ''}>Paths</a>
         <a href="/cheatsheet.html"{' aria-current="page"' if path == 'cheatsheet.html' else ''}>Cheatsheet</a>
+        <a href="/about.html"{' aria-current="page"' if path == 'about.html' else ''}>About</a>
       </nav>
       <form class="search-box" role="search" action="/index.html" method="get">
         <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 20l-4.2-4.2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
@@ -215,7 +216,40 @@ def build_paths():
     open('paths.html', 'w', encoding='utf-8').write(shell('Learning paths', 'Five ordered routes through the series: Oracle DBA, homelab, Windows and Azure, containers to Kubernetes, MongoDB.', 'paths.html', '\n'.join(out), script))
     return len(PATHS), n_steps
 
+
+# ---------------------------------------------------------------- about
+# Edit the text here; the numbers, topics and series are filled in from the posts.
+BIO = [
+    "I&rsquo;m Sunke Nithin. I write up cloud, database and network builds in enough detail that you could repeat them &mdash; including the parts that went wrong.",
+    "Most posts start as notes from my own lab: a database that had to be recovered, a server that had to be built twice, a network that would not route. I clean the notes up, keep the real commands, and say what I would do differently.",
+]
+HOW = [
+    ("Hands-on first", "Every walkthrough is something I built, so the commands and screenshots come from a working setup, not from documentation."),
+    ("Failures included", "Where something broke, the post says what the error was and what fixed it."),
+    ("Versions matter", "Posts name the product versions they were written against. Check the date on the page: older posts may need small changes on newer releases."),
+]
+GITHUB = 'https://github.com/NithinSunke/nithincloudblog'
+
+def build_about():
+    import collections
+    cats = collections.Counter(p['c'] for p in posts)
+    years = sorted({p['d'][:4] for p in posts if p.get('d')})
+    out = ['<main class="wrap extra-wrap">', '<div class="extra-head"><h1 class="extra-title">About this blog</h1>']
+    out += [f'<p class="extra-lead">{b}</p>' for b in BIO]
+    out.append('</div>')
+    out.append(f'<dl class="about-stats"><div><dt>Posts</dt><dd>{len(posts)}</dd></div><div><dt>Topics</dt><dd>{len(cats)}</dd></div>'
+               f'<div><dt>Series</dt><dd>{len(series)}</dd></div><div><dt>Written</dt><dd>{years[0]}&ndash;{years[-1]}</dd></div></dl>')
+    out.append('<section class="about-sec"><h2 class="section">How the posts are written</h2><ul class="about-how">'
+               + ''.join(f'<li><strong>{esc(t)}</strong><span>{d}</span></li>' for t, d in HOW) + '</ul></section>')
+    out.append('<section class="about-sec"><h2 class="section">What I write about</h2><ul class="cs-jump about-topics">'
+               + ''.join(f'<li><a href="/index.html?q={esc(c.replace(" ", "%20").replace("&", "%26"))}">{esc(c)} <span>{n}</span></a></li>' for c, n in cats.most_common()) + '</ul></section>')
+    out.append('<section class="about-sec"><h2 class="section">Where to start</h2><p class="extra-lead">New here? The <a href="/paths.html">learning paths</a> put the series in order, and the <a href="/cheatsheet.html">command cheatsheet</a> is the quick way back to a command you half remember.</p></section>')
+    out.append(f'<section class="about-sec"><h2 class="section">Follow and contribute</h2><p class="extra-lead">New posts appear in the <a href="/feed.xml">RSS feed</a>. The whole site is plain HTML in a <a href="{GITHUB}" rel="noopener">public GitHub repository</a>; if you spot a mistake in a post, an issue there is the best way to report it.</p></section>')
+    out.append('</main>')
+    open('about.html', 'w', encoding='utf-8').write(shell('About', 'Who writes Nithin Cloud Blog, how the posts are written, and where to start.', 'about.html', '\n'.join(out)))
+
 if __name__ == '__main__':
     t, c = build_cheatsheet()
     a, b = build_paths()
+    build_about()
     print(f'cheatsheet: {t} commands in {c} topics; paths: {a} paths, {b} steps')
