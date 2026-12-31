@@ -1555,3 +1555,10 @@ body.home::before {
   .home .masthead .site-nav { order: 2; }
   .home .masthead .search-box { order: 3; min-width: 0; width: 100%; }
 }
+
+/* many series: keep the sidebar list scrollable instead of endless */
+.home .series-strip { max-height: 34rem; overflow-y: auto; padding-right: .25rem; scrollbar-width: thin; scrollbar-color: rgba(255,255,255,.25) transparent; }
+
+/* only the pill bar floats; intro + topics scroll away with the page */
+.home header.site, .home .masthead { display: contents; }
+.home .masthead .bar { position: sticky; top: .8rem; z-index: 30; }
