@@ -1,39 +1,35 @@
+@import url("theme.css?v=4");
 /* Aurora Glass for post pages. Linked LAST in every post's <head>; inline page
    styles live in <body>, so custom properties here use !important to win. */
 
-html { color-scheme: dark; }
 body {
-  background: #0b0f1a !important;
-  color: #e8ecf6;
+  background: var(--t-bg) !important;
+  color: var(--t-text);
   min-height: 100vh;
 }
 body::before {
   content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
-  background:
-    radial-gradient(40rem 32rem at 6% -6%, rgba(124, 58, 237, .5), transparent 65%),
-    radial-gradient(36rem 30rem at 100% 30%, rgba(6, 182, 212, .34), transparent 65%),
-    radial-gradient(34rem 28rem at 40% 108%, rgba(236, 72, 153, .26), transparent 65%),
-    #0b0f1a;
+  background: var(--t-aurora), var(--t-bg);
 }
 
 /* ---- palette for hero-style pages + shared style.css pages ---- */
 :root {
-  --bg: #0b0f1a !important; --surface: rgba(255,255,255,.07) !important;
-  --text: #e8ecf6 !important; --fg: #e8ecf6 !important;
-  --muted: #aab1c8 !important; --faint: #8d95ae !important;
-  --line: rgba(255,255,255,.14) !important; --border: rgba(255,255,255,.14) !important;
-  --border-soft: rgba(255,255,255,.09) !important;
-  --accent: #a5b4fc !important; --accent-soft: rgba(124,58,237,.24) !important;
-  --chip: rgba(255,255,255,.08) !important; --code-bg: #0a0e18 !important; --code-text: #dbe7f3 !important;
-  --ok: #6fd39a !important; --ok-soft: rgba(111,211,154,.14) !important;
-  --warn: #f0c668 !important; --warn-soft: rgba(240,198,104,.14) !important;
+  --bg: var(--t-bg) !important; --surface: rgba(var(--t-wc), calc(.07 * var(--t-k))) !important;
+  --text: var(--t-text) !important; --fg: var(--t-text) !important;
+  --muted: var(--t-muted) !important; --faint: var(--t-faint) !important;
+  --line: rgba(var(--t-bc), .14) !important; --border: rgba(var(--t-bc), .14) !important;
+  --border-soft: rgba(var(--t-bc), .09) !important;
+  --accent: var(--t-link) !important; --accent-soft: rgba(124,58,237,.24) !important;
+  --chip: rgba(var(--t-wc), calc(.08 * var(--t-k))) !important; --code-bg: #0a0e18 !important; --code-text: #dbe7f3 !important;
+  --ok: var(--t-ok) !important; --ok-soft: rgba(111,211,154,.14) !important;
+  --warn: var(--t-warn) !important; --warn-soft: rgba(240,198,104,.14) !important;
 }
 
 /* ---- hero template ---- */
 header.hero {
   background: linear-gradient(135deg, rgba(124,58,237,.55), rgba(6,182,212,.35)) !important;
   -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
-  border-bottom: 1px solid rgba(255,255,255,.16);
+  border-bottom: 1px solid rgba(var(--t-bc), .16);
 }
 header.hero h1 {
   background: linear-gradient(120deg, #fff, #c7d2fe 60%, #67e8f9);
@@ -43,26 +39,26 @@ main, article, .content, .wrap > section, .card-body {
   /* page body panels get glass below via the generic selectors */
 }
 .wrap > main, main.wrap, article.wrap, .doc, .post-body, .article {
-  background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14);
+  background: rgba(var(--t-wc), calc(.06 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .14);
   border-radius: 22px; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px);
 }
-.toc, .note, .callout { background: rgba(124,58,237,.14) !important; border-color: rgba(167,139,250,.5) !important; color: #e8ecf6; }
+.toc, .note, .callout { background: rgba(124,58,237,.14) !important; border-color: rgba(167,139,250,.5) !important; color: var(--t-text); }
 table { background: transparent !important; }
-th { background: rgba(124,58,237,.22) !important; color: #e8ecf6 !important; }
-td, th { border-color: rgba(255,255,255,.14) !important; }
-pre, pre.code { background: #0a0e18 !important; border: 1px solid rgba(255,255,255,.1); }
-a { color: #a5b4fc; }
+th { background: rgba(124,58,237,.22) !important; color: var(--t-text) !important; }
+td, th { border-color: rgba(var(--t-bc), .14) !important; }
+pre, pre.code { background: #0a0e18 !important; border: 1px solid rgba(var(--t-bc), .1); }
+a { color: var(--t-link); }
 
 /* ---- tsn-post template (165 pages): turn the whole post into one glass sheet ---- */
 body .tsn-post {
-  --ink: #e8ecf6 !important; --muted: #aab1c8 !important;
-  --accent: #a78bfa !important; --accent-soft: rgba(124,58,237,.25) !important; --accent-ink: #ddd6fe !important;
-  --line: rgba(255,255,255,.14) !important; --code-bg: #0a0e18 !important; --code-ink: #e6edf3 !important;
+  --ink: var(--t-text) !important; --muted: var(--t-muted) !important;
+  --accent: var(--t-accent) !important; --accent-soft: rgba(124,58,237,.25) !important; --accent-ink: var(--t-link2) !important;
+  --line: rgba(var(--t-bc), .14) !important; --code-bg: #0a0e18 !important; --code-ink: #e6edf3 !important;
   --note-bg: rgba(6,182,212,.14) !important; --note-line: #22d3ee !important;
-  --warn-bg: rgba(240,198,104,.14) !important; --warn-line: #f0c668 !important;
-  color: #e8ecf6 !important;
-  background: rgba(255,255,255,.06);
-  border: 1px solid rgba(255,255,255,.14);
+  --warn-bg: rgba(240,198,104,.14) !important; --warn-line: var(--t-warn) !important;
+  color: var(--t-text) !important;
+  background: rgba(var(--t-wc), calc(.06 * var(--t-k)));
+  border: 1px solid rgba(var(--t-bc), .14);
   border-radius: 22px;
   box-shadow: 0 8px 32px rgba(0,0,0,.35);
   -webkit-backdrop-filter: blur(16px) saturate(150%); backdrop-filter: blur(16px) saturate(150%);
@@ -71,29 +67,29 @@ body .tsn-post {
   max-width: 880px;
 }
 body .tsn-post h1 {
-  background: linear-gradient(120deg, #fff, #c7d2fe 60%, #67e8f9);
+  background: var(--t-h1);
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-body .tsn-post h2, body .tsn-post h3, body .tsn-post strong, body .tsn-post th { color: #f4f6fc; }
-body .tsn-post .lead { background: rgba(255,255,255,.07) !important; color: #e8ecf6; }
-body .tsn-post code { background: rgba(255,255,255,.1) !important; color: #e8ecf6; }
+body .tsn-post h2, body .tsn-post h3, body .tsn-post strong, body .tsn-post th { color: var(--t-strong); }
+body .tsn-post .lead { background: rgba(var(--t-wc), calc(.07 * var(--t-k))) !important; color: var(--t-text); }
+body .tsn-post code { background: rgba(var(--t-wc), calc(.1 * var(--t-k))) !important; color: var(--t-text); }
 body .tsn-post .code pre code, body .tsn-post pre code { background: none !important; }
 body .tsn-post th { background: rgba(124,58,237,.22) !important; }
-body .tsn-post td, body .tsn-post th, body .tsn-post table { border-color: rgba(255,255,255,.14) !important; background-color: transparent; }
-body .tsn-post .note, body .tsn-post .warn, body .tsn-post .tip { color: #e8ecf6; }
+body .tsn-post td, body .tsn-post th, body .tsn-post table { border-color: rgba(var(--t-bc), .14) !important; background-color: transparent; }
+body .tsn-post .note, body .tsn-post .warn, body .tsn-post .tip { color: var(--t-text); }
 body .tsn-post img { border-radius: 12px; max-width: 100%; height: auto; }
-body .tsn-post a { color: #a5b4fc; }
-body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #fff"] { background: rgba(255,255,255,.06) !important; }
+body .tsn-post a { color: var(--t-link); }
+body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #fff"] { background: rgba(var(--t-wc), calc(.06 * var(--t-k))) !important; }
 
 /* ---- back-to-home pill, injected into every page by the build step ---- */
 .glass-home {
   position: fixed; top: .8rem; left: .8rem; z-index: 50;
   padding: .45rem .9rem; border-radius: 999px; font: 600 .85rem/1 system-ui, sans-serif;
-  color: #e8ecf6 !important; text-decoration: none;
-  background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.2);
+  color: var(--t-text) !important; text-decoration: none;
+  background: rgba(var(--t-wc), calc(.1 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .2);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
 }
-.glass-home:hover { background: rgba(255,255,255,.2); }
+.glass-home:hover { background: rgba(var(--t-wc), calc(.2 * var(--t-k))); }
 
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   body .tsn-post { background: #141a2b; }
@@ -104,21 +100,21 @@ body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #
 .pn-bar {
   max-width: 1000px; margin: 0 auto; display: flex; align-items: center; gap: .8rem; flex-wrap: wrap;
   padding: .45rem .6rem .45rem .9rem; border-radius: 999px;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16);
+  background: rgba(var(--t-wc), calc(.08 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .16);
   box-shadow: 0 8px 32px rgba(0,0,0,.35);
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
 }
-.pn-brand { display: inline-flex; align-items: center; gap: .55rem; margin-right: auto; color: #e8ecf6 !important; text-decoration: none; font-size: 1.05rem; }
+.pn-brand { display: inline-flex; align-items: center; gap: .55rem; margin-right: auto; color: var(--t-text) !important; text-decoration: none; font-size: 1.05rem; }
 .pn-mark { display: grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 8px; color: #fff; font-weight: 800; background: linear-gradient(135deg, #7c3aed, #06b6d4); }
 .pn-name strong { font-weight: 800; }
-.pn-links { display: flex; gap: .15rem; padding: .18rem; border-radius: 999px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.09); }
-.pn-links a { padding: .38rem .9rem; border-radius: 999px; color: #aab1c8 !important; text-decoration: none; font-size: .88rem; font-weight: 500; }
-.pn-links a:hover { color: #fff !important; background: rgba(255,255,255,.12); }
+.pn-links { display: flex; gap: .15rem; padding: .18rem; border-radius: 999px; background: rgba(var(--t-wc), calc(.06 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .09); }
+.pn-links a { padding: .38rem .9rem; border-radius: 999px; color: var(--t-muted) !important; text-decoration: none; font-size: .88rem; font-weight: 500; }
+.pn-links a:hover { color: var(--t-strong) !important; background: rgba(var(--t-wc), calc(.12 * var(--t-k))); }
 .pn-search input {
-  width: 14rem; padding: .45rem .9rem; font: inherit; font-size: .88rem; color: #e8ecf6;
-  background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.16); border-radius: 999px;
+  width: 14rem; padding: .45rem .9rem; font: inherit; font-size: .88rem; color: var(--t-text);
+  background: rgba(var(--t-wc), calc(.08 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .16); border-radius: 999px;
 }
-.pn-search input::placeholder { color: #8d95ae; }
+.pn-search input::placeholder { color: var(--t-faint); }
 .pn-search input:focus { outline: none; border-color: #a78bfa; box-shadow: 0 0 0 3px rgba(167,139,250,.25); }
 .pn-brand:focus-visible, .pn-links a:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
 .pn-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -143,39 +139,140 @@ body .tsn-post [style*="background:#fff"], body .tsn-post [style*="background: #
   background: linear-gradient(135deg, rgba(124,58,237,.28), rgba(6,182,212,.18));
   border: 1px solid rgba(167,139,250,.35);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
-  font: 500 .85rem/1.3 -apple-system, "Segoe UI", system-ui, sans-serif; color: #e8ecf6;
+  font: 500 .85rem/1.3 -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--t-text);
 }
-.sb-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; color: #c4b5fd; font-weight: 700; }
-.sb-name { color: #fff !important; font-weight: 700; text-decoration: none; }
+.sb-kicker { text-transform: uppercase; letter-spacing: .12em; font-size: .68rem; color: var(--t-link2); font-weight: 700; }
+.sb-name { color: var(--t-strong) !important; font-weight: 700; text-decoration: none; }
 .sb-name:hover { text-decoration: underline; }
-.sb-part { color: #c7d2fe; margin-right: auto; }
+.sb-part { color: var(--t-link2); margin-right: auto; }
 .sb-dots { display: inline-flex; gap: 4px; flex-wrap: wrap; max-width: 12rem; }
-.sb-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,.28); }
-.sb-dots i.on { background: #67e8f9; box-shadow: 0 0 0 2px rgba(103,232,249,.35); }
+.sb-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--t-wc), calc(.28 * var(--t-k))); }
+.sb-dots i.on { background: var(--t-cyan); box-shadow: 0 0 0 2px rgba(103,232,249,.35); }
 
-.series-foot { max-width: 880px; margin: 1.5rem auto 3rem; padding: 0 .8rem; font: 15px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; color: #e8ecf6; }
-.sf-head { margin: 0 0 .6rem; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; color: #c4b5fd; font-weight: 700; }
+.series-foot { max-width: 880px; margin: 1.5rem auto 3rem; padding: 0 .8rem; font: 15px/1.4 -apple-system, "Segoe UI", system-ui, sans-serif; color: var(--t-text); }
+.sf-head { margin: 0 0 .6rem; text-transform: uppercase; letter-spacing: .1em; font-size: .72rem; color: var(--t-link2); font-weight: 700; }
 .sf-row { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; }
 .sf-btn {
   display: flex; flex-direction: column; gap: .25rem; padding: 1rem 1.1rem; border-radius: 18px; text-decoration: none;
-  background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.16);
+  background: rgba(var(--t-wc), calc(.07 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .16);
   -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); transition: transform .15s, border-color .15s;
 }
 .sf-btn:hover { transform: translateY(-2px); border-color: #a78bfa; }
-.sf-btn small { color: #a5b4fc; font-weight: 600; }
-.sf-btn span { color: #fff; font-weight: 600; }
+.sf-btn small { color: var(--t-link); font-weight: 600; }
+.sf-btn span { color: var(--t-strong); font-weight: 600; }
 .sf-next { text-align: right; align-items: flex-end; grid-column: 2; }
 .sf-prev { grid-column: 1; }
-.sf-done { grid-column: 2; text-align: right; color: #aab1c8; align-self: center; }
-.sf-done a, .sf-all { color: #a5b4fc !important; }
+.sf-done { grid-column: 2; text-align: right; color: var(--t-muted); align-self: center; }
+.sf-done a, .sf-all { color: var(--t-link) !important; }
 .sf-all { display: inline-block; margin-top: .8rem; font-size: .88rem; }
 @media (max-width: 640px) {
   .sf-row { grid-template-columns: 1fr; } .sf-next, .sf-prev, .sf-done { grid-column: auto; }
   .series-banner { border-radius: 14px; }
 }
-.sb-part a{color:#a5b4fc!important}
+.sb-part a{color:var(--t-link)!important}
 
 /* ---- wider reading column so posts fill big screens too ---- */
 body .tsn-post { max-width: 1100px; }
 header.hero .wrap, .wrap { max-width: 1100px !important; }
 .pn-bar, .series-banner, .series-foot { max-width: 1160px; }
+
+/* ---- light theme specifics for posts ---- */
+:root[data-theme="light"] header.hero {
+  background: linear-gradient(135deg, #5b21b6, #0e7490) !important;
+}
+:root[data-theme="light"] .pn-bar, :root[data-theme="light"] body .tsn-post { box-shadow: 0 8px 28px rgba(40, 50, 110, .12); }
+:root[data-theme="light"] .series-banner { background: linear-gradient(135deg, rgba(124,58,237,.14), rgba(6,182,212,.12)); border-color: rgba(91,33,182,.3); }
+:root[data-theme="light"] .toc, :root[data-theme="light"] .note, :root[data-theme="light"] .callout { background: rgba(124,58,237,.08) !important; border-color: rgba(91,33,182,.35) !important; }
+:root[data-theme="light"] th, :root[data-theme="light"] body .tsn-post th { background: rgba(124,58,237,.14) !important; }
+:root[data-theme="light"] .sf-btn small { color: var(--t-link); }
+.pn-bar .theme-toggle { width: 2.2rem; height: 2.2rem; }
+
+/* ---- notebook posts: helper boxes that hardcode white/light fills or a green text colour ---- */
+body .tsn-post .flow span, body .tsn-post .lab div, body .tsn-post .card, body .tsn-post .why div,
+body .tsn-post .methods div, body .tsn-post .comps div, body .tsn-post .mnemonic div, body .tsn-post .status span,
+body .tsn-post .who, body .tsn-post .who div, body .tsn-post .order .s, body .tsn-post .tools div, body .tsn-post ol.tasks a {
+  background: rgba(var(--t-wc), calc(.07 * var(--t-k))) !important;
+  border-color: rgba(var(--t-bc), .16) !important;
+}
+body .tsn-post .flow span, body .tsn-post .lab div, body .tsn-post .card, body .tsn-post .why div,
+body .tsn-post .methods div, body .tsn-post .comps div, body .tsn-post .mnemonic div, body .tsn-post .status span,
+body .tsn-post .who, body .tsn-post .who div, body .tsn-post .order .s, body .tsn-post .tools div { color: var(--t-text) !important; }
+body .tsn-post ol.tasks a { color: var(--t-link) !important; }
+body .tsn-post .tag { color: var(--t-link2) !important; }
+body .tsn-post .step, body .tsn-post .card strong, body .tsn-post .methods strong, body .tsn-post .status .s3, body .tsn-post h4 { color: var(--t-ok) !important; }
+body .tsn-post .flow b { color: var(--t-link) !important; }
+/* white text on a purple badge needs a darker purple than the accent used for borders */
+body .tsn-post .code .lbl, body .tsn-post h2 .num { background: #6d28d9 !important; color: #fff !important; }
+
+/* ---- per-post pastel helper colours -> translucent tints of the same hue (works on dark and light) ---- */
+body .tsn-post {
+  --danger-bg: rgba(253,236,234,.16) !important;
+  --err-bg: rgba(253,236,234,.16) !important;
+  --ext-soft: rgba(252,232,230,.16) !important;
+  --go-soft: rgba(230,244,234,.16) !important;
+  --gold-soft: rgba(253,246,231,.16) !important;
+  --int-soft: rgba(230,244,234,.16) !important;
+  --no-soft: rgba(255,244,229,.16) !important;
+}
+body .tsn-post { --go: var(--t-ok) !important; --no: var(--t-warn) !important; --int: var(--t-link) !important; --ext: var(--t-cyan) !important; --gold: var(--t-warn) !important; }
+
+/* remaining fixed-light helper boxes */
+body .tsn-post .status .s1, body .tsn-post .status .s2, body .tsn-post .status .s3, body .tsn-post .who.root,
+body .tsn-post .crud div, body .tsn-post .ids div, body .tsn-post .itype, body .tsn-post .methods > div,
+body .tsn-post h3 .where, body .tsn-post h3 .n1, body .tsn-post h3 .n2, body .tsn-post h3 .lvl,
+body .tsn-post .src, body .tsn-post .nfs, body .tsn-post .ex {
+  background: rgba(var(--t-wc), calc(.09 * var(--t-k))) !important; color: var(--t-text) !important;
+  border-color: rgba(var(--t-bc), .2) !important;
+}
+body .shot img, body figure .shot { background: rgba(var(--t-wc), calc(.9 * var(--t-k))) !important; }
+/* OCI fundamentals page (own inline palette) */
+.ocif, .ocif h1, .ocif h2, .ocif h3, .ocif p, .ocif li, .ocif b, .ocif strong, .ocif .meta { color: var(--t-text) !important; }
+.ocif .meta, .ocif p.meta { color: var(--t-muted) !important; }
+.ocif .box, .ocif-q, .ocif-opt { background: rgba(var(--t-wc), calc(.08 * var(--t-k))) !important; color: var(--t-text) !important; border-color: rgba(var(--t-bc), .22) !important; }
+.ocif .box.dba, .ocif-opt.ok { background: rgba(34,197,94,.16) !important; }
+.ocif .box.exam, .ocif-opt.bad { background: rgba(239,68,68,.16) !important; }
+.ocif .box.warn { background: rgba(240,198,104,.16) !important; }
+.ocif a { color: var(--t-link) !important; }
+
+/* inline green/red text colours that assume a light card */
+body .tsn-post { --danger-line: var(--t-err) !important; --err-line: var(--t-err) !important; }
+body .tsn-post .yes h3, body .tsn-post .crud strong, body .tsn-post .yes strong { color: var(--t-ok) !important; }
+body .tsn-post .no h3, body .tsn-post .no strong { color: var(--t-warn) !important; }
+body .tsn-post .danger strong, body .tsn-post .cause strong, body .tsn-post .label.l-sym, .label.l-sym { color: var(--t-err) !important; }
+/* white text on a purple badge/button must use a deep purple, not the light accent */
+body .tsn-post a.start, body .tsn-post .tn, body .tsn-post .sb-track b { background: #6d28d9 !important; color: #fff !important; }
+.ocif .card, .ocif .grid > div { background: rgba(var(--t-wc), calc(.08 * var(--t-k))) !important; color: var(--t-text) !important; border-color: rgba(var(--t-bc), .2) !important; }
+.ocif .card p, .ocif .card span, .ocif .card small, .ocif .card li { color: var(--t-muted) !important; }
+
+/* ---- light theme: code ---- */
+:root[data-theme="light"] :not(pre) > code, :root[data-theme="light"] body .tsn-post :not(pre) > code {
+  background: rgba(67, 56, 202, .10) !important; color: #3730a3 !important; border: 0;
+}
+:root[data-theme="light"] td code, :root[data-theme="light"] th code { color: #3730a3 !important; }
+/* code inside a dark <pre> stays light-on-dark in both themes */
+pre code, pre.code code, pre .cmd, .cmd code, .code code { color: #dbe7f3 !important; background: transparent !important; }
+pre .cmt, .code .cmt { color: #8b98b5 !important; }
+
+/* ---- light theme: leftovers found by the audit ---- */
+:root { --card: rgba(var(--t-wc), calc(.07 * var(--t-k))) !important; }
+:root[data-theme="light"] body:has(header.hero) span.step { color: #fff !important; }
+:root[data-theme="light"] body .tsn-post { --accent-soft: rgba(124,58,237,.12) !important; }
+:root[data-theme="light"] div.step, :root[data-theme="light"] .step-h h3, :root[data-theme="light"] .step-h * { color: var(--t-text); }
+:root[data-theme="light"] .step-h h3 { color: var(--t-strong); }
+:root[data-theme="light"] .part { filter: brightness(.62) saturate(1.2); }
+pre .lang { color: #9fb0d0 !important; }
+pre .copy, .code .copy, .tsn-post .copy { background: #3a4252 !important; color: #dbe7f3 !important; border-color: rgba(255,255,255,.25) !important; }
+:root[data-theme="light"] .diagram svg g.sv-m text { fill: var(--t-muted); }
+
+:root[data-theme="light"] { --t-ok: #166534; }
+:root[data-theme="light"] span.step { color: var(--t-strong); }
+:root[data-theme="light"] body:has(header.hero) span.step { color: #fff !important; }
+:root[data-theme="light"] .part { filter: brightness(.5) saturate(1.3); }
+:root[data-theme="light"] .label { color: var(--t-strong); }
+
+/* ---- phones: never scroll the page sideways ---- */
+:not(pre) > code { overflow-wrap: anywhere; word-break: break-word; }
+@media (max-width: 640px) {
+  .tsn-post > table, .tsn-post > section > table { display: block; max-width: 100%; overflow-x: auto; }
+  figcaption, li, p, td { overflow-wrap: anywhere; }
+}

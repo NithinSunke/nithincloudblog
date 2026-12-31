@@ -1,0 +1,63 @@
+/* Theme tokens shared by the home page (style.css) and every post (post-glass.css).
+   <html data-theme="dark|light"> is set by a tiny inline script in each page's <head>
+   (saved choice, else the visitor's system setting). No attribute = dark. */
+
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --t-bg: #0b0f1a;
+  --t-text: #e8ecf6;
+  --t-strong: #f4f6fc;
+  --t-muted: #aab1c8;
+  --t-faint: #8d95ae;
+  --t-link: #a5b4fc;
+  --t-link2: #c4b5fd;
+  --t-accent: #a78bfa;
+  --t-cyan: #67e8f9;
+  --t-ok: #6fd39a;
+  --t-err: #fca5a5;
+  --t-warn: #f0c668;
+  --t-wc: 255, 255, 255;     /* fill tint for glass panels */
+  --t-k: 1;                  /* fill strength multiplier */
+  --t-bc: 255, 255, 255;     /* border tint */
+  --t-h1: linear-gradient(120deg, #fff, #c7d2fe 60%, #67e8f9);
+  --t-aurora:
+    radial-gradient(40rem 32rem at 6% -6%, rgba(124, 58, 237, .5), transparent 65%),
+    radial-gradient(36rem 30rem at 100% 30%, rgba(6, 182, 212, .34), transparent 65%),
+    radial-gradient(34rem 28rem at 40% 108%, rgba(236, 72, 153, .26), transparent 65%);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --t-bg: #f2f4fb;
+  --t-text: #1c2340;
+  --t-strong: #0e1330;
+  --t-muted: #4a5373;
+  --t-faint: #556080;
+  --t-link: #4338ca;
+  --t-link2: #5b21b6;
+  --t-accent: #6d28d9;
+  --t-cyan: #0e7490;
+  --t-ok: #166534;
+  --t-err: #b91c1c;
+  --t-warn: #92400e;
+  --t-wc: 255, 255, 255;
+  --t-k: 9;
+  --t-bc: 30, 40, 100;
+  --t-h1: linear-gradient(120deg, #1e1b4b, #4338ca 55%, #0e7490);
+  --t-aurora:
+    radial-gradient(40rem 32rem at 6% -6%, rgba(167, 139, 250, .45), transparent 65%),
+    radial-gradient(36rem 30rem at 100% 30%, rgba(103, 232, 249, .38), transparent 65%),
+    radial-gradient(34rem 28rem at 40% 108%, rgba(244, 114, 182, .26), transparent 65%);
+}
+
+/* ---- theme toggle button (home bar + post bar) ---- */
+.theme-toggle {
+  flex: 0 0 auto; display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; padding: 0;
+  color: var(--t-text); cursor: pointer; border-radius: 50%;
+  background: rgba(var(--t-wc), calc(.08 * var(--t-k))); border: 1px solid rgba(var(--t-bc), .18);
+  transition: background .15s, border-color .15s;
+}
+.theme-toggle:hover { border-color: #a78bfa; }
+.theme-toggle:focus-visible { outline: 2px solid #a78bfa; outline-offset: 2px; }
+.theme-toggle svg { width: 1.15rem; height: 1.15rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+:root[data-theme="light"] .theme-toggle .i-sun, :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
