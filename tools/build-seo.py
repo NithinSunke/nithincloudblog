@@ -143,6 +143,8 @@ for c in cards:
 hm = {'title': NAME, 'desc': re.search(r'<meta name="description" content="([^"]*)"', idx).group(1), 'updated': ''}
 inject('index.html', block('home', 'index.html', hm, None, 'og-default.jpg'))
 
+for extra in ('paths.html', 'cheatsheet.html'):
+    if os.path.exists(extra): sitemap.append((SITE + '/' + extra, today))
 with open('sitemap.xml', 'w', encoding='utf-8') as f:
     f.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n')
     for u, d in sitemap: f.write(f'  <url><loc>{esc(u)}</loc>' + (f'<lastmod>{d}</lastmod>' if d else '') + '</url>\n')

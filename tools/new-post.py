@@ -121,7 +121,7 @@ imgdir = os.path.join(os.path.dirname(src), 'images')
 if os.path.isdir(imgdir) and re.search(r'(src|href)="images/', raw): shutil.copytree(imgdir, f'{slug}/images')
 open('index.html', 'w', encoding='utf-8').write(idx[:pos] + card + idx[pos:])
 if newjs != js: open('series.js', 'w', encoding='utf-8').write(newjs)
-for cmd in (['tools/build-index.py'], ['tools/build-seo.py']):
+for cmd in (['tools/build-index.py'], ['tools/build-extras.py'], ['tools/build-seo.py']):
     r = subprocess.run([sys.executable, *cmd], capture_output=True, text=True); print(r.stdout.strip() or r.stderr.strip())
 r = subprocess.run([sys.executable, 'tools/check.py'], capture_output=True, text=True); print('\n'.join(r.stdout.strip().splitlines()[-6:]))
 print(f'\nDone. Preview: http://localhost:8080/{href}\nThen:  git add -A {slug} index.html series.js posts.json search.json sitemap.xml feed.xml og && git commit && git push')

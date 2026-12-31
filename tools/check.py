@@ -84,7 +84,7 @@ cache = {}
 def page_ids(p):
     if p not in cache: cache[p] = ids_of(open(p, encoding='utf-8', errors='ignore').read())
     return cache[p]
-for p in ['index.html', '404.html'] + allpages:
+for p in ['index.html', '404.html', 'cheatsheet.html', 'paths.html'] + allpages:
     s = open(p, encoding='utf-8', errors='ignore').read()
     s_nocode = re.sub(r'(?is)<(script|style|pre|code)\b.*?</\1>|<!--.*?-->', ' ', s)
     for attr, url in re.findall(r'\s(href|src)=["\']([^"\']+)["\']', s_nocode):
