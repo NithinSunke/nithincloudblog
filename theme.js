@@ -28,4 +28,14 @@
     var onChange = function () { if (!saved()) apply(system()); };
     if (mq.addEventListener) mq.addEventListener('change', onChange);
   }
+
+  // phones: a shorter placeholder so the search box isn't cut off
+  document.addEventListener('DOMContentLoaded', function () {
+    if (!window.matchMedia || !matchMedia('(max-width: 640px)').matches) return;
+    [].forEach.call(document.querySelectorAll('input[type="search"][placeholder]'), function (i) { i.setAttribute('placeholder', 'Search'); });
+  });
+  window.addEventListener('load', function () {
+    if (!window.matchMedia || !matchMedia('(max-width: 640px)').matches) return;
+    [].forEach.call(document.querySelectorAll('input[type="search"][placeholder]'), function (i) { i.setAttribute('placeholder', 'Search'); });
+  });
 })();

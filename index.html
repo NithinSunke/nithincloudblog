@@ -12,7 +12,7 @@
 <meta name="theme-color" content="#0b0f1a">
 
 <script src="theme.js"></script>
-<link rel="stylesheet" href="style.css?v=30">
+<link rel="stylesheet" href="style.css?v=32">
 <!-- seo:start -->
 <link rel="canonical" href="https://nithincloudblog.pages.dev/">
 <link rel="alternate" type="application/rss+xml" title="Nithin Cloud Blog" href="https://nithincloudblog.pages.dev/feed.xml">
@@ -66,10 +66,17 @@
   </div>
 
   <div class="wrap intro">
-    <p class="tagline">
-      Hands-on notes from building and breaking things on Oracle Cloud
-      Infrastructure, networking, and a homelab that refuses to stay simple.
-    </p>
+    <div class="hero-copy">
+      <h1 class="hero-title">Hands-on cloud, database and homelab notes</h1>
+      <p class="tagline">
+        Step-by-step labs from building and breaking Oracle, Azure, Linux and homelab
+        systems &mdash; written as I do them, with the commands that worked and the ones that didn&rsquo;t.
+      </p>
+      <p class="hero-cta">
+        <a class="btn-primary" href="#series">Start with a series</a>
+        <a class="btn-ghost" href="#posts">Browse the latest</a>
+      </p>
+    </div>
     <dl class="stats">
       <div><dt>Posts</dt><dd id="stat-posts">&mdash;</dd></div>
       <div><dt>Topics</dt><dd id="stat-cats">&mdash;</dd></div>
@@ -8464,7 +8471,7 @@
     if(!posts||!series||!about)return '#posts';
     var sideBySide=Math.abs(top(series)-top(posts))<300;      // desktop: sidebar beside the posts
     if(innerHeight+scrollY>=document.documentElement.scrollHeight-4)return '#about';
-    if(top(about)<innerHeight*0.55&&(sideBySide||top(about)<top(series)))return '#about';
+    if(!sideBySide&&top(about)<innerHeight*0.55&&top(about)<top(series))return '#about';      // side by side, About sits in the sidebar: only the page bottom counts
     if(!sideBySide&&top(series)<innerHeight*0.45&&top(series)<top(about)&&top(posts)<-200)return '#series';
     return '#posts';
   }
