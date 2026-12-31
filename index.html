@@ -14,7 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#0b0f1a">
 
-<link rel="stylesheet" href="style.css?v=17">
+<link rel="stylesheet" href="style.css?v=20">
 </head>
 
 <body class="home no-js">
@@ -8019,6 +8019,7 @@
   </div>
 </footer>
 
+<script src="series.js"></script>
 <script>
 (function () {
   document.body.classList.remove('no-js');
@@ -8035,133 +8036,9 @@
   var headingEl= document.getElementById('list-heading');
 
   // Multi-part walkthroughs, in reading order. A post can only sit in one.
-  var SERIES = [
-    { name: 'Open-source PAM', blurb: 'CyberArk-style PAM with JumpServer',
-      slugs: ['open-source-pam-jumpserver-cyberark-style-build-guide', 'install-jumpserver-ce-on-proxmox-vm',
-              'jumpserver-users-mfa', 'jumpserver-cloudflare-tunnel-lets-encrypt',
-              'zero-trust-oci-homelab-jumpserver'] },
-    { name: 'Azure SQL migrations', blurb: 'Seven ways in and out of Azure SQL Database',
-      slugs: ['azure-sql-database', 'sqlserver-to-azure-sql-bacpac', 'sqlserver-to-azure-sql-dms',
-              'sqlserver-to-azure-sql-dacpac-bcp', 'sqlserver-to-azure-sql-replication',
-              'azure-sql-to-sqlserver-bacpac-tde', 'azure-sql-to-sqlserver-dacpac-bcp-tde',
-              'azure-sql-to-sqlserver-dacpac-change-tracking'] },
-    { name: 'Proxmox VE', blurb: 'Bare metal to scheduled backups',
-      slugs: ['how-to-install-proxmox-ve-on-a-bare-metal-server-or-virtual-machine',
-              'how-to-add-additional-storage-disks-to-proxmox-ve',
-              'how-to-create-a-linux-virtual-machine-vm-in-proxmox-ve',
-              'how-to-create-a-windows-virtual-machine-vm-in-proxmox-ve',
-              'how-to-configure-cloud-init-in-proxmox-ve',
-              'install-and-configure-proxmox-backup-server-pbs-step-by-step-guide',
-              'how-to-schedule-automatic-backups-for-vms-in-proxmox-ve-with-proxmox-backup-server-pbs',
-              'how-to-restore-a-vm-from-proxmox-backup-server-pbs-backup-and-create-a-new-vm',
-              'download-and-create-proxmox-ve-a-step-by-step-guide'] },
-    { name: 'MongoDB from scratch', blurb: 'Install, model, secure, replicate',
-      slugs: ['introduction-to-mongodb', 'how-to-install-mongodb-on-oracle-enterprise-linux-8-oel-8',
-              'connecting-to-mongodb-on-oracle-enterprise-linux-8-shell-and-gui-methods',
-              'creating-a-database-in-mongodb', 'understanding-collections-in-mongodb',
-              'mastering-crud-operations-in-mongodb', 'understanding-indexes-in-mongodb',
-              'dropping-a-database-in-mongod', 'enable-authentication-in-mongodb',
-              'mongodb-user-management-a-comprehensive-guide-to-creating-and-managing-users',
-              'creating-user-defined-roles-in-mongodb-a-comprehensive-guide',
-              'database-backup-and-restore-using-mongodump-and-mongorestore-in-mongodb',
-              'A-comprehensive-guide-to-mongoexport-and-mongoimport-in-mongodb-steps-use-cases',
-              'setting-up-mongodb-replication-a-step-by-step-guide',
-              'migrating-mongodb-to-oracle-autonomous-database',
-              'migrating-mongodb-to-oracle-autonomous-database-with-oracle-goldengate'] },
-    { name: 'Non-CDB to PDB', blurb: 'Five routes off the deprecated non-CDB',
-      slugs: ['migrating-oracle-19c-non-cdb-to-pdb-using-autoupgrade',
-              'migrating-oracle-non-cdb-to-pdb-with-autoupgrade-using-refreshable-clones',
-              'migrating-oracle-19c-non-cdb-to-pdb-using-export-and-import',
-              'migrating-oracle-19c-non-cdb-to-pdb-using-the-m5-transportable-tablespaces-method',
-              'converting-oracle-19c-non-cdb-to-pdb-using-a-shell-script',
-              'steps-to-convert-non-cdb-database-to-cdb-in-19c-manually'] },
-    { name: 'GoldenGate 21c and 23ai', blurb: 'Install, configure, patch, replicate',
-      slugs: ['understand-oracle-goldengate-architecture-purposeuse-cases',
-              'steps-to-install-goldengate-21c-on-oel7', 'oracle-goldengate-21c-installation-step-by-step-guide',
-              'setup-for-oracle-databases-involved-in-goldengate-configuration',
-              'steps-to-migrate-replicate-tables-in-oracle-database-using-oracle-goldengate-21c',
-              'steps-to-add-a-new-table-tables-to-ongoing-replication',
-              'steps-to-apply-the-patch-on-oracle-goldengate-21c',
-              'how-to-uninstall-oracle-goldengate-21c-microservices-step-by-step',
-              'steps-to-install-goldengate-23ai', 'steps-to-add-database-connections-to-goldengate-23ai',
-              'oracle-goldengate-23ai-building-a-docker-image-from-oracle-github',
-              'how-to-export-a-docker-image-oracle-goldengate-23ai-example'] },
-    { name: 'VMware vSphere', blurb: 'ESXi, vCenter, certificates, upgrades',
-      slugs: ['how-to-install-vmware-esxi-7-step-by-step-guide-for-beginners',
-              'how-to-install-vcenter-server-7-vcsa-step-by-step-guide',
-              'steps-to-upgrade-vcenter-server-7-to-vcenter-8',
-              'certificate-renewal-of-esxi-8-host',
-              'how-to-configure-vmware-esxi-to-use-pfsense'] },
-    { name: 'Windows Server admin lab', blurb: 'Build a domain: AD, DNS, DHCP, GPOs (17 hands-on tasks)',
-      slugs: ['building-a-windows-server-administration-lab-in-your-homelab',
-              'implementation-steps-for-homelab',
-              'installing-windows-server-2016',
-              'installing-and-configuring-dns-server-in-windows-server-step-by-step-guide',
-              'active-directory-domain-services-ad-ds-the-backbone-of-enterprise-identity'] },
-    { name: 'Azure hands-on labs', blurb: 'Subscription, networking, DNS and storage labs',
-      slugs: ['getting-started-with-free-azure-subscription',
-              'creating-administrative-users-for-azure-cloud-management',
-              'enable-multi-factor-authentication-for-azure-accounts',
-              'azure-resource-hierarchy',
-              'azure-compute-services',
-              'azure-network-security-groups-nsg',
-              'azure-vnet-peering',
-              'azure-hub-spoke-vpn-gateway-point-to-site',
-              'azure-nat-gateway',
-              'azure-public-dns',
-              'azure-private-dns',
-              'azure-blob-storage',
-              'azure-files'] },
-    { name: 'Cloudflare Zero Trust homelab', blurb: 'Access, SSO, WARP and tunnels for a Proxmox lab',
-      slugs: ['homelab-architecture-proxmox-oci-cloudflare-zero-trust',
-              'homelab-oci-cloudflare-zero-trust',
-              'entra-id-cloudflare-zero-trust-sso',
-              'cloudflare-access-sso-homelab-apps',
-              'ssh-cloudflare-access-entra-id-browser-ssh',
-              'cloudflare-access-ssh-file-transfer-scp-rsync-sftp',
-              'ssh-over-cloudflare-warp-private-ip-vs-cloudflared',
-              'cloudflare-warp-split-tunnel-home-lan',
-              'cloudflare-warp-mesh-return-routing-proxmox',
-              'cloudflare-mesh-node-and-cloudflared-same-host'] },
-    { name: 'Homelab CA with Vault', blurb: 'Your own PKI: Vault CA, host certs, HTTPS apps',
-      slugs: ['homelab-ca-vault-pki-proxmox-acme',
-              'issue-host-certificates-vault-ca',
-              'portainer-https-vault-certificate',
-              'jumpserver-onboard-vault-ui'] },
-    { name: 'Data Guard 19c lab', blurb: 'Standby, broker, failover, cascades and recovery',
-      slugs: ['dataguard-setup',
-              'oracle-dataguard-configuration-shell-script',
-              'configure-dataguard-broker-on-different-server',
-              'cascade-standby-configuration',
-              'fast-start-failover-setup-for-oracle-database-19c',
-              'fast-start-failover-observer',
-              'automatic-flashback-of-standby-database-in-oracle-19c',
-              'recover-standby-database-using-increment-backups'] },
-    { name: 'RAC & ASM lab', blurb: 'Install RAC, manage ASM disks, migrate and patch',
-      slugs: ['two-node-rac-installation-steps-using-virtual-box',
-              'add-new-asm-disk-to-diskgroup',
-              'migrate-asm-diskgroups-to-another-san-without-downtime-asmlib',
-              'steps-to-converting-non-asm-database-to-asm-database',
-              'database-migration-to-asm-with-short-downtime',
-              'converting-single-instance-asm-database-to-rac-instance',
-              'stop-and-start-rac-database',
-              'oracle-grid-and-database-19c-home-out-of-place-patching',
-              'oracle-grid-infrastructure-19c-using-out-of-place-patching-switchgridhome'] },
-    { name: 'Kubernetes basics', blurb: 'Architecture, Minikube, Pods, ReplicaSets, Deployments',
-      slugs: ['understanding-kubernetes-architecture-a-comprehensive-guide-to-container-orchest',
-              'steps-to-install-minikube-on-oracle-linux-8',
-              'understanding-kubernetes-pods',
-              'replication-controllers-and-replicasets-in-kubernetes-a-detailed-overview',
-              'deployments-in-kubernetes'] },
-    { name: 'Docker on Oracle Linux', blurb: 'Install, relocate storage, script it, run Oracle in containers',
-      slugs: ['steps-to-install-docker-on-oel8-using-curl',
-              'how-to-change-docker-data-root-storage-location',
-              'shell-script-to-stop-all-running-docker-containers',
-              'shell-script-to-take-export-of-docker-image-docker-image-restore-sh',
-              'installing-oracle-database-23ai-on-docker',
-              'deploy-adw-on-docker'] }
-  ];
-
+  var SERIES = window.BLOG_SERIES.map(function (s) {
+    return { name: s.name, blurb: s.blurb, slugs: s.slugs.slice() };
+  });
   // Read each post once. The visible chips stay the single source of truth
   // for the post list, the filter bar and the sidebar counts.
   posts.forEach(function (post) {
@@ -8429,6 +8306,14 @@
   /* arrive from a post's menu bar: index.html?q=term */
   var qs = new URLSearchParams(location.search).get('q');
   if (qs) { searchEl.value = qs; setQuery(qs); }
+  /* arrive from a post's series banner: index.html?series=Name */
+  var wantSeries = new URLSearchParams(location.search).get('series');
+  if (wantSeries) {
+    setTimeout(function () {
+      var sc = [].slice.call(document.querySelectorAll('.series-card')).filter(function (c) { return c.dataset.name === wantSeries; })[0];
+      if (sc && sc.getAttribute('aria-pressed') !== 'true') sc.click();
+    }, 0);
+  }
 
   searchEl.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') { searchEl.value = ''; setQuery(''); searchEl.blur(); }
