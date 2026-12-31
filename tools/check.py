@@ -78,6 +78,15 @@ titles = set(re.findall(r"""^\s*['"]([^'"]+)['"]\s*:""", js[js.find('BLOG_TITLES
 for sl in seen:
     if sl not in titles: err(f'series.js: no BLOG_TITLES entry for {sl}')
 
+def runtime_heading_ids(path):
+    # post-nav.js gives every h2/h3 without an id one made from its text: mirror that rule here
+    txt = open(path, encoding='utf-8', errors='ignore').read()
+    out = set()
+    for m in re.finditer(r'(?is)<h[23]\b[^>]*>(.*?)</h[23]>', txt):
+        t = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', ' ', m.group(1)))).strip().lower()
+        out.add((re.sub(r'^-|-$', '', re.sub(r'[^a-z0-9]+', '-', t))[:48]) or 'section')
+    return out
+
 # --- links, images, anchors
 def ids_of(s): return set(re.findall(r'\sid=["\']([^"\']+)["\']', s))
 cache = {}
@@ -98,7 +107,7 @@ for p in ['index.html', '404.html', 'cheatsheet.html', 'paths.html'] + allpages:
         if os.path.isdir(tgt): tgt = os.path.join(tgt, 'index.html')
         if not os.path.exists(tgt):
             (warn if (p, url) in KNOWN_BROKEN else err)(f'{p}: broken {attr} → {url}'); continue
-        if u.fragment and tgt.endswith('.html') and attr == 'href' and u.fragment not in page_ids(tgt):
+        if u.fragment and tgt.endswith('.html') and attr == 'href' and u.fragment not in page_ids(tgt) and u.fragment not in runtime_heading_ids(tgt):
             # headings get ids at runtime on some pages; only flag when the target page is static-id based
             warn(f'{p}: anchor #{u.fragment} not found in {tgt}')
 
